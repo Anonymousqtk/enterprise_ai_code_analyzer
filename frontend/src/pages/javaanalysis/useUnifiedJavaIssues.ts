@@ -5,27 +5,41 @@ import type { JavaFinding,JavaRun, PmdFinding,SourceEngineFinding,
   SourceEngineId,SourceEngineRun,PmdRun } from '../../features/javaanalysis/api/javaAnalysis'
 
 export type IssueEngine='AST'|'PMD'|'Checkstyle'|'Semgrep'
+export type IssueCategory='security'|'reliability'|'maintainability'|'style'
 export type ScanIssue={
   id:string;findingId:string;engine:IssueEngine;runId:string;snapshotId:string;
-  ruleCode:string;path:string;lineNumber:number;severity:string;
+  ruleCode:string;path:string;lineNumber:number;severity:string;category:IssueCategory;
   description:string;confidence:string;createdAt:string
 }
 export type EngineScanStatus={
   engine:IssueEngine;status:string;time?:string;message?:string
 }
-const severityFromPriority=(priority:number)=>
-  priority===1?'CRITICAL':priority===2?'HIGH':priority===3?'MEDIUM':'LOW'
+const severityFromPriority=(priority:number,engine:IssueEngine)=>
+  engine==='Checkstyle'?'LOW':
+  engine==='PMD'?(priority<=1?'HIGH':priority<=3?'MEDIUM':'LOW'):
+  priority<=2?'HIGH':priority===3?'MEDIUM':'LOW'
+const categoryFor=(engine:IssueEngine,rule:string):IssueCategory=>{
+  const r=rule.toLowerCase()
+  if(engine==='Checkstyle'||r.includes('unusedimport'))return 'style'
+  if(engine==='Semgrep'||r.includes('sql')||r.includes('secret')||
+      r.includes('injection')||r.includes('crypto')||r.includes('exec'))return 'security'
+  if(r.includes('resource')||r.includes('exception')||r.includes('null')||
+      r.includes('close')||r.includes('catch'))return 'reliability'
+  return 'maintainability'
+}
 const fromPmd=(rows:PmdFinding[],run:PmdRun):ScanIssue[]=>
   rows.map(item=>({id:'PMD:'+run.id+':'+item.id,findingId:item.id,
     engine:'PMD',runId:run.id,snapshotId:run.snapshotId,ruleCode:item.ruleCode,
-    path:item.path,lineNumber:item.lineNumber,severity:severityFromPriority(item.priority),
+    path:item.path,lineNumber:item.lineNumber,severity:severityFromPriority(item.priority,'PMD'),
+    category:categoryFor('PMD',item.ruleCode),
     description:item.description,confidence:'NEEDS_REVIEW',createdAt:run.createdAt}))
 const fromSource=(rows:SourceEngineFinding[],run:SourceEngineRun):ScanIssue[]=>
   rows.map(item=>({id:run.engineId+':'+run.id+':'+item.id,findingId:item.id,
     engine:run.engineId==='checkstyle'?'Checkstyle':'Semgrep',
     runId:run.id,snapshotId:run.snapshotId,ruleCode:item.ruleCode,
     path:item.path,lineNumber:item.lineNumber,
-    severity:severityFromPriority(item.priority),description:item.description,
+    severity:severityFromPriority(item.priority,run.engineId==='checkstyle'?'Checkstyle':'Semgrep'),
+    category:categoryFor(run.engineId==='checkstyle'?'Checkstyle':'Semgrep',item.ruleCode),description:item.description,
     confidence:'NEEDS_REVIEW',createdAt:run.createdAt}))
 const lastFor=(runs:{snapshotId:string;createdAt:string}[],snapshot:string)=>
   runs.filter(run=>run.snapshotId===snapshot)
@@ -101,7 +115,8 @@ export function useUnifiedJavaIssues(org:string,project:string,snapshot:string,
     id:'AST:'+run.id+':'+item.id,findingId:item.id,engine:'AST',runId:run.id,
     snapshotId:run.snapshotId,ruleCode:item.ruleCode,path:item.path,
     lineNumber:item.lineNumber,severity:item.severity,
-    description:item.description,confidence:item.confidence,createdAt:run.createdAt
+    category:categoryFor('AST',item.ruleCode),description:item.description,
+    confidence:item.confidence,createdAt:run.createdAt
   })):[]
   return {issues:[...primary,...extra],status,loading,warning}
 }
