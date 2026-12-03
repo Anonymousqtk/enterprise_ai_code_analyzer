@@ -7,6 +7,9 @@ on:
       - "backend/**"
       - "frontend/**"
       - "scripts/quality/p10_browser_smoke.py"
+      - "scripts/quality/p10_engine_capabilities_gate.py"
+      - "config/java-analysis/**"
+      - "docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md"
       - ".github/workflows/p10-java-analysis.yml"
 permissions:
   contents: read
@@ -21,6 +24,8 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - name: Verify Java engine capability truth contract
+        run: python3 scripts/quality/p10_engine_capabilities_gate.py
       - name: Java unit, integration, and P00–P09 backend regression
         run: mvn -B -ntp -f backend/pom.xml clean verify
   frontend-java:
