@@ -1,6 +1,6 @@
 # Project delivery: one verifiable result and one screen per phase
 
-P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 was tested and accepted by the project owner. P04 Catalog Management was tested and accepted by the owner; P05 organization/project lifecycle is in implementation and technical review. P06 onward remain planned.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 was tested and accepted by the project owner. P04 Catalog Management was tested and accepted by the owner; P05 Projects was tested and accepted by the owner. P06 secure source intake is under technical review. P07 onward remain planned.
 
 | Phase | Outcome | Screen |
 |---|---|---|
@@ -10,7 +10,7 @@ P00 is the **development governance stage**. It has a real read-only Development
 | P03 (implementation) | PostgreSQL IAM, scoped grants and revocations, audit, negative cross-tenant tests | **Role & Permission Matrix** |
 | P04 (implementation) | Organization-scoped Catalog DB/view/Flyway, RBAC read/manage, audit and optimistic updates | **Catalog Management** |
 | P05 (implementation) | Organization discovery/rename and project CRUD, real resource-scoped authorization, optimistic version and audit | **Projects & Organizations** |
-| P06 | Secure ZIP/file/GitHub/snippet ingestion | New Analysis |
+| P06 (implementation) | Bounded ZIP/file/snippet and pinned public GitHub snapshot intake, project-scoped quarantine + integrity | **New Analysis** |
 | P07 | Language discovery, parsing and dependency indexing | Source Explorer |
 | P08 | Plugin registry, sandbox execution, coverage contracts | Plugin Center |
 | P09 | Versioned rules/profiles/policy snapshots | Rule & Policy Center |

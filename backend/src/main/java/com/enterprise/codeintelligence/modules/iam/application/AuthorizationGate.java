@@ -26,7 +26,7 @@ public class AuthorizationGate {
         }
         // project:read requires a concrete project. project:manage manages the
         // organization's project registry and therefore requires org-level scope.
-        boolean projectScopedRead = "project:read".equals(permission);
+        boolean projectScopedRead = "project:read".equals(permission) || "source:import".equals(permission);
         if (projectScopedRead != (project != null)) {
             return false;
         }
