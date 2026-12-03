@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
 import { isUuid } from '../../features/iam/api/iam'
-import { capabilities,type JavaEngineCapabilities } from '../../features/javaanalysis/api/javaAnalysis'
+import { capabilities,pmdConfig,sourceEngineConfig,type JavaEngineCapabilities } from '../../features/javaanalysis/api/javaAnalysis'
 
 const statusLabel={
   IMPLEMENTED_LIMITED:'Có thể chạy · Giới hạn',
@@ -11,15 +11,22 @@ const statusLabel={
 export function JavaEngineReadiness({org,project}:{org:string;project:string}){
   const [data,setData]=useState<JavaEngineCapabilities|null>(null)
   const [error,setError]=useState('')
+  const [workerReady,setWorkerReady]=useState<Record<string,boolean>>({})
   const [loading,setLoading]=useState(false)
   useEffect(()=>{
     const controller=new AbortController()
-    setData(null);setError('')
+    setData(null);setError('');setWorkerReady({})
     if(!isUuid(org)||!isUuid(project))return
     setLoading(true)
-    capabilities(org,project,controller.signal).then(result=>{
-      if(!controller.signal.aborted)setData(result)
-    }).catch(reason=>{
+    Promise.all([capabilities(org,project,controller.signal),
+      pmdConfig(org,project,controller.signal),
+      sourceEngineConfig(org,project,'checkstyle',controller.signal),
+      sourceEngineConfig(org,project,'semgrep',controller.signal)])
+      .then(([result,pmd,checkstyle,semgrep])=>{
+        if(controller.signal.aborted)return
+        setData(result)
+        setWorkerReady({'pmd-java':pmd.ready,checkstyle:checkstyle.ready,semgrep:semgrep.ready})
+      }).catch(reason=>{
       if(!controller.signal.aborted)setError(
         reason instanceof Error?reason.message:'Không tải được năng lực engine.')
     }).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
@@ -53,9 +60,10 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
             <div className="p10-engine-item-top">
               <strong>{engine.name}</strong>
               <span className={'p10-tag '+(engine.status==='IMPLEMENTED_LIMITED'
-                ?'p10-tag--ok':engine.status==='EXPERIMENTAL_OPT_IN'
+                ||workerReady[engine.id]?'p10-tag--ok':engine.status==='EXPERIMENTAL_OPT_IN'
                   ?'p10-tag--warn':'p10-tag--muted')}>
-                {statusLabel[engine.status]}</span>
+                {workerReady[engine.id]?'Worker sẵn sàng · Chưa nghiệm thu Deep Scan':
+                  statusLabel[engine.status]}</span>
             </div>
             <p>{engine.limitation}</p>
             <small>{engine.phase} · {engine.requiresBuild===true
