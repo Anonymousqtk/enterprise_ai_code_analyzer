@@ -13,6 +13,7 @@ export function RemediationIssue({issue,org,project}:{
   const [context,setContext]=useState<FindingSourceContext|null>(null)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
+  const [copyFeedback,setCopyFeedback]=useState('')
   const remediation=remediationFor(issue.ruleCode,issue.engine)
   const originalLine=context?.code.split('\n').find(value=>
     value.startsWith(issue.lineNumber+'  '))?.slice((issue.lineNumber+'  ').length)
@@ -29,6 +30,28 @@ export function RemediationIssue({issue,org,project}:{
       setContext(result)
     }catch(e){setError(e instanceof Error?e.message:'Không lấy được đoạn mã nguồn.')}
     finally{setBusy(false)}
+  }
+  async function copyReviewPrompt(){
+    if(!context)return
+    const prompt=[
+      'Yêu cầu rà soát và đề xuất sửa mã Java trong dự án hiện có.',
+      'Không tự áp dụng thay đổi; trước hết kiểm tra ngữ cảnh đầy đủ và quy tắc coding hiện tại.',
+      'Engine: '+issue.engine+'; rule: '+issue.ruleCode+'; độ ưu tiên: '+issue.severity,
+      'File: '+issue.path+'; dòng: '+issue.lineNumber,
+      'Nhận định: '+remediation.cause,
+      'Hướng xử lý: '+remediation.steps.join(' / '),
+      'Đoạn nguồn hiện tại (được giới hạn và có thể đã ẩn dữ liệu nhạy cảm):',
+      context.code,
+      'Hãy kiểm tra toàn bộ hàm/class và các nơi sử dụng; sau đó đề xuất unified diff cụ thể,',
+      'giải thích ảnh hưởng logic, bảo mật, hiệu năng, các test cần bổ sung.',
+      'Không điền hoặc suy đoán giá trị secret đã ẩn. Không xóa hành vi nếu chưa có test.'
+    ].join('\n')
+    try{
+      await navigator.clipboard.writeText(prompt)
+      setCopyFeedback('Đã sao chép yêu cầu; hãy kiểm tra nội dung trước khi đưa vào AI Agent.')
+    }catch{
+      setCopyFeedback('Không thể sao chép tự động. Hãy kiểm tra quyền clipboard của trình duyệt.')
+    }
   }
   return <article className="p10-remediation-issue">
     <div className="p10-remediation-issue-top">
@@ -61,7 +84,10 @@ export function RemediationIssue({issue,org,project}:{
           {busy?<p>Đang tải đoạn mã theo đúng vị trí finding…</p>:
             context?<><pre className="p10-code-preview"><code>{context.code}</code></pre>
               <small>File: {context.path} · dòng {context.startLine}–{context.endLine}
-                {context.redacted?' · Đã ẩn dữ liệu có thể nhạy cảm':''}</small></>:
+                {context.redacted?' · Đã ẩn dữ liệu có thể nhạy cảm':''}</small>
+              <button type="button" className="p10-remediation-toggle"
+                onClick={()=>void copyReviewPrompt()}>Sao chép yêu cầu sửa code cho AI Agent</button>
+              {copyFeedback&&<p role="status" className="p10-source-feedback">{copyFeedback}</p>}</>:
             error?<p className="p10-source-feedback p10-source-feedback--error">{error}</p>:
             <p>Chưa có đoạn mã nguồn được xác minh.</p>}
         </div>
