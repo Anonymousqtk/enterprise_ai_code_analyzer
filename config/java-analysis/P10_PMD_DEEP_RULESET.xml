@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="P10 Enterprise Java Deep Source Checks"
+  xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>
+    P10 source-only PMD analysis with explicitly excluded package-coupling rule
+    which requires per-project configuration. This is not a taint/dataflow scan.
+  </description>
+  <rule ref="category/java/errorprone.xml"/>
+  <rule ref="category/java/bestpractices.xml"/>
+  <rule ref="category/java/design.xml">
+    <exclude name="LoosePackageCoupling"/>
+  </rule>
+  <rule ref="category/java/performance.xml"/>
+  <rule ref="category/java/multithreading.xml"/>
+  <rule ref="category/java/security.xml"/>
+</ruleset>
