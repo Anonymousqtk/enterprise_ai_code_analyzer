@@ -3,7 +3,7 @@ type Props={index:SourceIndex|null;loading:boolean}
 export function LanguageScope({index,loading}:Props){
   const languages=(index?.languages??[]).filter(lang=>lang.files>0)
   const total=index?.fileCount??0
-  return <section className="panel p10-languages" aria-labelledby="p10-language-title">
+  return <section id="p10-languages" className="panel p10-languages" aria-labelledby="p10-language-title">
     <div className="p10-section-head"><div>
       <span className="micro-label">PHẠM VI MÃ NGUỒN / P07</span>
       <h2 id="p10-language-title">Dự án sử dụng những ngôn ngữ nào?</h2>
