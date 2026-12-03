@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-JAVA-ANALYSIS",
+  "taskId": "P10-COVERAGE-VERIFICATION",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
+  "step": "coverage-verification-implemented-ci-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -17,25 +17,32 @@
     "Java Analysis UI with live API and recorded findings",
     "P10 Flyway V10 schema, scanner tests and integration tests authored",
     "P10 GitHub Actions and acceptance guidance authored",
-    "P10 technical CI verified at dd85b9d79897: backend 70/70 tests, frontend, Chromium browser smoke PASS"
+    "P10 technical CI verified at dd85b9d79897: backend 70/70 tests, frontend, Chromium browser smoke PASS",
+    "P10 V11 per-file and per-rule immutable coverage manifests with server-side reconciliation",
+    "P10 project-scoped /runs/{id}/coverage endpoint and Verification UI",
+    "P10 distinguishes non-Java files, disabled/unsupported rules, skipped file reasons, old runs without evidence",
+    "P10 negative coverage tests for missing manifest, no Java, wrong tenant and malformed encoding"
   ],
   "pending": [
-    "Owner Java Analysis test on Java snapshot",
-    "P08 metadata-probe regression after P10 startup",
-    "Production hardened analyzer worker architecture remains future work"
+    "P10 V11 coverage CI needs final verification on newest commit",
+    "Owner local authenticated re-run with P09 policy v1 and optionally v2",
+    "P10 reviewer acceptance of actual full Java-file lexical coverage",
+    "Production-grade Java AST/dataflow and non-Java analyzers remain future work"
   ],
   "approvalRequired": [
     "Owner P10 authenticated browser acceptance",
     "Dedicated worker/AST/taint security review before claiming broad Java coverage"
   ],
-  "nextAction": "Owner tests Java Analysis #java-analysis using an indexed Java snapshot and P09 policy; confirm PARTIAL/Findings/audit, then approve P10.",
+  "nextAction": "Verify P10 V11 workflow, then update local branch, restart backend for V11 migration, rerun Java analysis and inspect /coverage.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
     "p10OwnerBrowserAcceptance": false,
     "productionReady": false,
     "p10SourceCommit": "dd85b9d79897ba043257bce71265ed8ea9a85982",
-    "p10CiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47056769647"
+    "p10CiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47056769647",
+    "p10CoverageCiPassed": false,
+    "p10CoverageOwnerAccepted": false
   },
-  "notes": "P10 implements only three first-party lexical heuristics with LOW confidence; two P09 rules remain unsupported; PARTIAL must be shown where coverage incomplete."
+  "notes": "Coverage VERIFIED_LIMITED means only all indexed Java files and enabled supported lexical heuristics executed; not an all-language or security-complete scan."
 }
