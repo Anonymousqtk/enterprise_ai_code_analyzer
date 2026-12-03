@@ -5,7 +5,7 @@ import com.enterprise.codeintelligence.modules.catalog.infrastructure.CatalogRep
 import com.enterprise.codeintelligence.modules.iam.application.AuthenticatedIdentity;
 import com.enterprise.codeintelligence.modules.iam.application.AuthorizationGate;
 import com.enterprise.codeintelligence.modules.iam.domain.IdentityKey;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;

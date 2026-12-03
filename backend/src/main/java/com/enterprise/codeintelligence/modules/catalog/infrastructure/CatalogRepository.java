@@ -1,9 +1,9 @@
 package com.enterprise.codeintelligence.modules.catalog.infrastructure;
 
 import com.enterprise.codeintelligence.modules.catalog.api.CatalogDtos.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
@@ -14,9 +14,9 @@ import org.springframework.stereotype.Repository;
 @Profile("rbac")
 public class CatalogRepository {
     private final JdbcTemplate jdbc;
-    private final ObjectMapper json;
+    private final JsonMapper json;
 
-    public CatalogRepository(JdbcTemplate jdbc, ObjectMapper json) {
+    public CatalogRepository(JdbcTemplate jdbc, JsonMapper json) {
         this.jdbc = jdbc;
         this.json = json;
     }
@@ -104,7 +104,7 @@ public class CatalogRepository {
 
     private JsonNode parse(String value) {
         try { return json.readTree(value); }
-        catch(JsonProcessingException exception) {
+        catch(JacksonException exception) {
             throw new IllegalStateException("Catalog metadata in database is invalid",exception);
         }
     }

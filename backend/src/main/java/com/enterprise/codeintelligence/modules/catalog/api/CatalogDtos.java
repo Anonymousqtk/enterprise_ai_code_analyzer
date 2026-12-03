@@ -1,6 +1,6 @@
 package com.enterprise.codeintelligence.modules.catalog.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.UUID;
 
 public final class CatalogDtos {
