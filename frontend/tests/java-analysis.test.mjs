@@ -163,3 +163,11 @@ test('P10 puts actionable code problems ahead of checkstyle and unused imports',
   assert.match(review,/Chỉ quy ước \/ định dạng/)
   assert.match(review,/styleCount/)
 })
+
+test('P10 offers explicit copy-only, source-scoped fix request without automatic code write',()=>{
+  assert.match(remediation,/navigator\.clipboard\.writeText/)
+  assert.match(remediation,/Sao chép yêu cầu sửa code cho AI Agent/)
+  assert.match(remediation,/Không tự áp dụng thay đổi/)
+  assert.match(remediation,/context\.code/)
+  assert.match(remediation,/Không điền hoặc suy đoán giá trị secret/)
+})
