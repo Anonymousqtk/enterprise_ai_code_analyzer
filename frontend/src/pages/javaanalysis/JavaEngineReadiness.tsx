@@ -1,5 +1,6 @@
 import { useEffect,useState } from 'react'
 import { isUuid } from '../../features/iam/api/iam'
+import { EngineActivationGuide } from './EngineActivationGuide'
 import { capabilities,pmdConfig,sourceEngineConfig,type JavaEngineCapabilities } from '../../features/javaanalysis/api/javaAnalysis'
 
 const statusLabel={
@@ -68,6 +69,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
             <p>{engine.limitation}</p>
             <small>{engine.phase} · {engine.requiresBuild===true
               ?'Cần bản biên dịch được cấp phép':engine.input}</small>
+            <EngineActivationGuide engine={engine}/>
           </article>)}
         </div>
         <p className="p10-engine-note">Để được đánh giá toàn diện, cần engine bảo mật
