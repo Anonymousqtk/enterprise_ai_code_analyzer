@@ -155,6 +155,47 @@ class JavaAnalysisIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from java_analysis_finding",
             Integer.class)).isEqualTo(3);
     }
+    @Test void verifiedLimitedRequiresEveryEnabledRuleSupportedAndAllJavaFilesScanned()
+        throws Exception{
+        jdbc.update("""
+            update policy_revision_rule set enabled=false
+            where rule_code in ('JAVA_COMPLEX_METHOD','JAVA_RESOURCE_LEAK')
+            and revision_id in (select id from policy_revision where profile_id=?)
+            """,policy);
+        String result=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("COMPLETE"))
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(result).get("id").asText());
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("VERIFIED_LIMITED"))
+            .andExpect(jsonPath("$.expectedJavaFiles").value(1))
+            .andExpect(jsonPath("$.scannedFiles").value(1))
+            .andExpect(jsonPath("$.enabledRules").value(3))
+            .andExpect(jsonPath("$.executedRules").value(3))
+            .andExpect(jsonPath("$.unsupportedRules").value(0));
+    }
+    @Test void historicalRunWithoutManifestIsNotClaimedVerified() throws Exception{
+        UUID run=UUID.randomUUID();
+        String sha=jdbc.queryForObject("select sha256 from source_index where snapshot_id=?",
+            String.class,snapshot);
+        UUID revision=jdbc.queryForObject(
+            "select id from policy_revision where profile_id=?",UUID.class,policy);
+        jdbc.update("""
+            insert into java_analysis_run(id,organization_id,project_id,snapshot_id,
+                source_sha256,policy_profile_id,policy_revision_id,policy_version,analyzer_version,
+                status,java_files,scanned_files,skipped_files,finding_count,
+                actor_issuer,actor_subject)
+            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,run,org,project,snapshot,sha,policy,revision,1,"p10-lexical-1.0",
+            "COMPLETE",1,1,0,0,ISSUER,"owner");
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("UNVERIFIED"));
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
