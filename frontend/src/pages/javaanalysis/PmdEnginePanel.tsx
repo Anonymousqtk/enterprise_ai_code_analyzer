@@ -3,8 +3,8 @@ import * as api from '../../features/javaanalysis/api/javaAnalysis'
 import { isUuid } from '../../features/iam/api/iam'
 import type { PmdConfig,PmdRun,PmdFinding } from '../../features/javaanalysis/api/javaAnalysis'
 
-export function PmdEnginePanel({org,project,snapshot,javaCount}:{
-  org:string;project:string;snapshot:string;javaCount:number
+export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
+  org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void
 }){
   const [config,setConfig]=useState<PmdConfig|null>(null)
   const [runs,setRuns]=useState<PmdRun[]>([])
@@ -48,6 +48,7 @@ export function PmdEnginePanel({org,project,snapshot,javaCount}:{
       const run=await api.startPmd(org,project,snapshot)
       setRuns(prev=>[run,...prev])
       setSelected(run.id)
+      onRunComplete?.()
       setNotice(run.status==='SUCCEEDED'
         ?'PMD đã trả báo cáo. Kiểm tra số file được ghi nhận và findings phía dưới.'
         :'PMD không hoàn tất: '+(run.errorReason||run.status))
