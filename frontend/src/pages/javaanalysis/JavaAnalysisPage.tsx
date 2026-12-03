@@ -76,7 +76,7 @@ export function JavaAnalysisPage(){
 
     <footer className="p10-footer">
       <div><strong>Phạm vi kỹ thuật</strong>
-        <p>Chưa hỗ trợ AST hoặc data flow. Kết quả heuristic không chứng minh lỗ hổng
+        <p>AST kiểm tra cấu trúc Java; chưa phân giải đầy đủ symbol hoặc data flow. Tín hiệu phân tích không chứng minh lỗ hổng
           và 0 findings không đồng nghĩa mã nguồn an toàn. Cần xem bằng chứng từng file/rule.</p></div>
       {w.currentRun&&<small>Lượt phân tích: {w.currentRun.id.slice(0,8)} ·
         SHA-256: {w.currentRun.sourceSha256.slice(0,12)}… ·
