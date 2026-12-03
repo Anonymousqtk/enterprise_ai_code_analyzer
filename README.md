@@ -1,30 +1,26 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**P05 – Organizations & Projects** implementation, pending technical CI and owner browser acceptance. P00–P04 were accepted by owner and merged into `feat/v4-enterprise-foundation`. P06 is not started.
+**P06 – Secure Source Ingestion (technical implementation, awaiting CI and owner testing).** P05 was accepted by owner. P06 branch is stacked on P05; PR #6 remains open, `main` untouched. P07 language discovery is not implemented.
 
-## Start P05 on Windows
+## Run on Windows + VS Code
 ```powershell
 git fetch origin
-git switch --track origin/feat/p05-organizations-projects
+git switch --track origin/feat/p06-secure-source-ingestion
 ```
-If the branch already exists locally: `git switch feat/p05-organizations-projects` then `git pull --ff-only`.
+Existing branch: `git switch feat/p06-secure-source-ingestion` and `git pull --ff-only`.
 
-Run four separate terminals:
+Open separate terminals:
 ```powershell
 ./scripts/dev/start-keycloak.ps1
 ./scripts/dev/start-rbac.ps1
 ./scripts/dev/start-backend.ps1
 ./scripts/dev/start-frontend.ps1
 ```
-Login at `http://127.0.0.1:5173/#identity` with your P03 ORG_OWNER. Open `http://127.0.0.1:5173/#projects` to see authorized organizations and projects. Existing P03/P04 data is preserved; Flyway V4 applies automatically without resetting PostgreSQL.
+Log in to Keycloak at http://127.0.0.1:5173/#identity with a P03/P05 ORG_OWNER. Open http://127.0.0.1:5173/#analysis. Select the existing Organization and an active Project from P05, then import a small `.java` file, safe ZIP, code snippet or a **public GitHub repo pinned to 40-char commit SHA**.
 
-## P05 scope
-- Authorized organization discovery and rename.
-- Create, edit and soft-deactivate projects with optimistic version checks and audit.
-- Organization/project resource scopes enforced by existing P03 IAM DB.
-- New responsive Projects screen, negative cross-tenant security tests and CI.
+The source is saved as a **QUARANTINED snapshot** in PostgreSQL with SHA-256. No code is executed or analyzed. This local dev implementation stores unencrypted BYTEA, is restricted to **non-sensitive demo source only**, and is NOT production-ready.
 
-## Verify
+## Run tests
 ```powershell
 mvn -B -ntp -f backend/pom.xml clean verify
 npm ci --prefix frontend
@@ -33,9 +29,8 @@ npm run --prefix frontend test
 ```
 Docker required for PostgreSQL Testcontainers.
 
-- [Windows P05 guide](docs/guides/P05_PROJECTS_WINDOWS.md)
-- [Acceptance criteria](docs/acceptance/P05.md)
-- [Resource boundary model](docs/security/P05_RESOURCE_BOUNDARIES.md)
+- [P06 Windows guide](docs/guides/P06_LOCAL_WINDOWS.md)
+- [P06 acceptance](docs/acceptance/P06.md)
+- [Threat model](docs/security/P06_INGESTION_THREAT_MODEL.md)
 - [Roadmap](docs/roadmap/PHASES.md)
-
-No public organization bootstrap, P06 ingestion, source scanning or production security certification in P05.
+- [State checkpoint](.ai/state/CHECKPOINT.json)

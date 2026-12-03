@@ -1,0 +1,55 @@
+# P06 – Hướng dẫn nghiệm thu Secure Source Ingestion trên Windows
+
+## 1. Checkout P06
+Trong terminal VS Code tại thư mục dự án:
+```powershell
+git fetch origin
+git switch --track origin/feat/p06-secure-source-ingestion
+```
+Nếu đã có nhánh local: `git switch feat/p06-secure-source-ingestion`; `git pull --ff-only`.
+
+## 2. Start 4 services
+Giữ nguyên PostgreSQL/Keycloak P03-P05, không reset volume:
+1. `./scripts/dev/start-keycloak.ps1`
+2. `./scripts/dev/start-rbac.ps1`
+3. `./scripts/dev/start-backend.ps1` – Flyway V5 chạy tự động
+4. `./scripts/dev/start-frontend.ps1`
+
+## 3. Login, choose project
+Mở http://127.0.0.1:5173/#identity và đăng nhập user ORG_OWNER đã test. Mở http://127.0.0.1:5173/#analysis hoặc menu New Analysis. Chọn Organization ID và Project ID đã được tạo ở P05. Để xem lại UUID test, chạy:
+```powershell
+python scripts/dev/local_rbac.py show
+```
+Project phải đang active. Developer có role đúng project cũng có thể import; Viewer không có quyền import.
+
+## 4. Test three local inputs
+- **Snippet:** chọn Snippet, Name `Hello.java`, Code `public class Hello {}` → Tiếp nhận snapshot.
+- **File:** tạo `Hello.java` bằng VS Code rồi chọn Tệp/ZIP → upload. File tối đa 2 MiB.
+- **ZIP:** tạo ZIP nhỏ chỉ chứa file `src/Hello.java` và `README.md` (không đưa thư mục .git). Chọn ZIP và upload.
+
+Mỗi lần thành công phải có snapshot UUID, SHA-256 64 hex, số byte và trạng thái **QUARANTINED**. Trạng thái này nghĩa là dữ liệu đã lưu, KHÔNG phải đã scan hoặc có findings.
+
+## 5. Test GitHub công khai
+Chọn GitHub public. Nhập `owner`, `repository` và **commit SHA đủ 40 ký tự** của một repository công khai rất nhỏ (bản snapshot ZIP dưới 2 MiB). Không dùng branch `main`, không nhập access token và không nhập URL tuỳ ý. Backend chỉ tải archive khi được P03 cho phép `source:import`. Không thể test mạng trên máy không truy cập github.com/codeload.github.com.
+
+## 6. Negative security tests
+- User VIEWER chỉ có `project:read`: đọc danh sách snapshots được, POST bị 403.
+- User không có role: HTTP 403; chưa đăng nhập: HTTP 401.
+- Tổ chức khác hoặc Project UUID không thuộc tổ chức: HTTP 403.
+- ZIP chứa `../secret.txt` hoặc tên đường dẫn tuyệt đối: HTTP 400.
+- ZIP nén nhỏ nhưng sau giải nén vượt 8 MiB, hoặc hơn 100 entries: HTTP 400.
+- File/snippet lớn hơn 2 MiB: request bị từ chối.
+- Repository GitHub dùng tên host hay SHA không hợp lệ: HTTP 400.
+- Các source chỉ được cách ly; không có nút Run Analyzer.
+
+## 7. Verify tests
+```powershell
+mvn -B -ntp -f backend/pom.xml clean verify
+npm ci --prefix frontend
+npm run --prefix frontend check
+npm run --prefix frontend test
+```
+Docker phải chạy để Testcontainers dùng PostgreSQL. Kết quả Chrome desktop/mobile có tại Actions P06.
+
+## Security limitation
+P06 đang lưu dữ liệu test dưới dạng BYTEA trong PostgreSQL, chưa mã hóa object storage hay lifecycle TTL. Chỉ dùng mã nguồn demo/không bí mật trong môi trường này; không dùng source doanh nghiệp, secrets hoặc repo private thật. Chính sách lưu trữ mã hóa và malware scanning cần được phê duyệt trước production.

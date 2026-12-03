@@ -2,46 +2,39 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P05",
-  "taskId": "P05-ORGANIZATIONS-PROJECTS",
-  "status": "ready-for-review",
+  "phase": "P06",
+  "taskId": "P06-SECURE-SOURCE-INGESTION",
+  "status": "in-progress",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
-  "lastVerifiedBranch": "feat/p05-organizations-projects",
-  "lastVerifiedCommit": "3ca573a1fc2a35109dc8297b640a5e4eb46d7b46",
+  "step": "technical-ci-pending",
+  "lastVerifiedBranch": "feat/p06-secure-source-ingestion",
+  "lastVerifiedCommit": "b8c912fcff9a555c82fd8b5c296328b3cc3ee3ab",
   "completed": [
-    "P04 accepted by owner, merged into foundation",
-    "P05 branch from latest P04 foundation",
-    "Flyway V4 additive migration and IAM organization/project permissions",
-    "Backend organization discovery, rename and project CRUD/deactivation with optimistic locking and audit",
-    "Frontend Projects & Organizations responsive screen from real APIs",
-    "Testcontainers negative security matrix and Chromium smoke tests",
-    "Windows guide, security model and acceptance checklist",
-    "P05 backend/PostgreSQL Testcontainers, frontend, Chromium desktop/mobile passed",
-    "P00/P01/P03/P04 inherited CI passed; P02 inherited regression verified"
+    "P05 owner-tested and accepted; P06 stacked on P05 open PR #6",
+    "Flyway V5 source snapshot/audit and source:import authorities",
+    "File/snippet/ZIP bounded input validation, ZIP traversal/bomb guards",
+    "GitHub public immutable pinned commit archive fetch with restricted hosts",
+    "Project-scoped RBAC and metadata-only snapshot listing",
+    "Transactional snapshot persistence with SHA-256 and QUARANTINED status",
+    "React New Analysis screen with real endpoints and source history",
+    "Negative unit and PostgreSQL integration tests authored",
+    "P06 Windows guide and threat model authored"
   ],
   "pending": [
-    "Owner manually verifies existing organization display, create/update/deactivate project and org rename in real OIDC session",
-    "Owner confirms manager/viewer/cross-org denial and PostgreSQL data preservation",
-    "Production security and recovery policy signoff pending",
-    "P06 not started"
+    "Push code and pass actual Maven/PostgreSQL tests, frontend TypeScript and Chromium smoke",
+    "Owner tests file, ZIP, snippet and GitHub pinned public repo",
+    "Encrypted at-rest object storage, malware scanning and retention approved before production",
+    "P07 unstarted"
   ],
   "approvalRequired": [
-    "P05 owner functional and security acceptance",
-    "Production invitation/organization creation policy and project recovery lifecycle"
+    "Owner confirms P06 manual workflow",
+    "Production storage encryption, retention/backup and malware analysis policy"
   ],
-  "nextAction": "Review Draft PR #6; perform manual P05 test via Windows guide. Do not start P06 until acceptance.",
+  "nextAction": "Create draft stacked PR on P05 branch, run P06 GitHub Actions and repair CI failures, request owner browser acceptance. Do not start P07.",
   "verification": {
-    "baselineCommit": "3ca573a1fc2a35109dc8297b640a5e4eb46d7b46",
-    "p05": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624210",
-    "p04": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624279",
-    "p03": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624130",
-    "p02": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624198",
-    "p01": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624208",
-    "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624154",
-    "technicalCiPassed": true,
+    "p06Ci": "pending",
     "ownerBrowserAcceptance": false,
     "productionReady": false
   },
-  "notes": "No public organization bootstrap; P05 reuses P03 IAM roles and P04 database."
+  "notes": "P06 only quarantines bounded sample source in local PostgreSQL; no analysis engine, private Github token support or production storage."
 }
