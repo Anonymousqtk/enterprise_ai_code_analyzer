@@ -8,8 +8,8 @@ const names:Record<SourceEngineId,string>={
   checkstyle:'Checkstyle – Chuẩn coding convention',
   semgrep:'Semgrep – Phát hiện dấu hiệu bảo mật'
 }
-export function SourceEnginePanel({engine,org,project,snapshot,javaCount}:{
-  engine:SourceEngineId;org:string;project:string;snapshot:string;javaCount:number
+export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunComplete}:{
+  engine:SourceEngineId;org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void
 }){
   const [config,setConfig]=useState<SourceEngineConfig|null>(null)
   const [history,setHistory]=useState<SourceEngineRun[]>([])
@@ -53,6 +53,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount}:{
     try{
       const result=await api.startSourceEngine(org,project,engine,snapshot)
       setHistory(prev=>[result,...prev]);setRunId(result.id)
+      onRunComplete?.()
       setNotice(result.status==='SUCCEEDED'?'Đã nhận báo cáo thực tế của engine.':
         'Engine chưa quét thành công: '+(result.failureReason||result.status))
     }catch(e){setError(e instanceof Error?e.message:String(e))}
