@@ -5,6 +5,13 @@ export type ProjectContext={
   indexLoading:boolean; evidenceLoading:boolean; run?:JavaRun; coverage?:JavaCoverage|null;
   findings:JavaFinding[]
 }
+export const ruleDisplayName:Record<string,string>={
+  JAVA_UNUSED_IMPORT:'Import có thể không sử dụng',
+  JAVA_SQL_CONCAT:'Ghép chuỗi truy vấn SQL',
+  JAVA_HARDCODED_SECRET:'Thông tin bí mật có thể nằm trong mã',
+  JAVA_COMPLEX_METHOD:'Phương thức Java phức tạp',
+  JAVA_RESOURCE_LEAK:'Tài nguyên có thể chưa được đóng'
+}
 export const fileStatusLabel:Record<string,string>={
   SCANNED:'Đã quét',SKIPPED_TOO_LARGE:'File quá lớn',SKIPPED_BINARY:'File nhị phân',
   SKIPPED_FINDING_LIMIT:'Vượt giới hạn tín hiệu',SKIPPED_SCANNER_LIMIT:'Vượt giới hạn bộ quét',
