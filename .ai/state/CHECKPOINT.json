@@ -2,47 +2,39 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P08",
-  "taskId": "P08-PLUGIN-CENTER-SANDBOX",
-  "status": "ready-for-review",
+  "phase": "P09",
+  "taskId": "P09-RULE-POLICY-CENTER",
+  "status": "in-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
-  "lastVerifiedBranch": "feat/p08-plugin-center-sandbox",
+  "step": "implementation-committed-ci-pending",
+  "lastVerifiedBranch": "feat/p09-rule-policy-center",
   "completed": [
-    "P07 Source Explorer accepted by owner; P06 ZIP indexing data remains unchanged",
-    "P08 Flyway V8 approved plugin registry and append-only project-scoped run audit",
-    "plugin:run permission only for ORG_OWNER, ORG_MANAGER and DEVELOPER within project scope",
-    "One approved fixed plugin contract INDEX_METADATA with coverage ALL; no user-provided code or binary",
-    "Opt-in Docker CLI runtime: digest pinning, no network/source mount, read-only, no-new-privileges, resource limits, fixed script and timeout",
-    "Fail-closed BLOCKED audit without execution when disabled or image unpinned",
-    "React Plugin Center route and real APIs for registry/status/run/history",
-    "Negative PostgreSQL/Testcontainers authorization and default runtime tests authored",
-    "P08 Windows guide, threat model, browser smoke and workflow authored",
-    "P08 backend 61/61 tests passed including PostgreSQL IAM and fail-closed audit",
-    "P08 frontend TypeScript/Vite and plugin tests passed",
-    "P08 Chromium desktop/mobile screenshot smoke passed",
-    "P00-P07 inherited regression workflows verified on PR #11"
+    "P08 metadata probe PASS confirmed by project owner on 2026-12-03 (59 indexed files, 821ms)",
+    "P09 V9 policy tables and five planned immutable rule catalog definitions authored",
+    "P09 tenant-scoped policy profiles and append-only revision records authored",
+    "P09 policy:manage permission restricted to project-authorized owner/manager",
+    "P09 optimistic concurrency, explicit rule selection validation, revision audit",
+    "P09 Rule & Policy Center UI with live API/CSRF, create/update/history",
+    "P09 backend and frontend test suites authored",
+    "P09 GitHub Actions verification workflow authored"
   ],
   "pending": [
-    "Owner verifies Plugin Center and BLOCKED audit in an authenticated P07 project",
-    "If desired, operator manually approves and tests pinned local Docker image; CI does not run it",
-    "Production sandbox architecture, image attestation and plugin policy remain unapproved",
-    "P09 not started"
+    "P09 backend and frontend GitHub Actions PASS still pending",
+    "Owner authenticated UI acceptance of project policy create/update/history",
+    "Regression test completion and snapshot review",
+    "P10 Java checker not started"
   ],
   "approvalRequired": [
-    "Owner P08 browser acceptance",
-    "Explicit operator approval before enabling Docker image",
-    "Separate production sandbox security architecture and policy"
+    "Owner P09 browser acceptance",
+    "Explicit approval before starting P10"
   ],
-  "nextAction": "Review Draft PR #11 and P08 Windows guide; perform real Keycloak Project-scoped registry and default-disabled run acceptance. P09 not authorized.",
+  "nextAction": "Inspect P09 Actions CI, resolve failures, then verify Rule & Policy Center at #policies.",
   "verification": {
-    "p08": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47049925483",
-    "sourceCommit": "e4e5448f295c7d9b07e8ccc0f95e384ce5258007",
-    "technicalCiPassed": true,
-    "ownerBrowserAcceptance": false,
-    "externalSandboxRunVerified": false,
+    "p08OwnerMetadataProbePassed": true,
+    "p08OwnerObservation": "PASS METADATA_PROBE_OK, 59 files, 821ms",
+    "p09TechnicalCiPassed": false,
+    "p09OwnerBrowserAcceptance": false,
     "productionReady": false
   },
-  "notes": "P08 built-in metadata-only probe. Not actual Java analyzer and no untrusted source execution.",
-  "lastVerifiedCommit": "e4e5448f295c7d9b07e8ccc0f95e384ce5258007"
+  "notes": "Rules are metadata/configuration only; P10 is the first Java source analyzer."
 }
