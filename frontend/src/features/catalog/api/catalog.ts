@@ -7,7 +7,7 @@ export type CatalogItem = {
   sortOrder: number; metadata: Record<string, unknown>; version: number
 }
 export type CatalogNewItem = Omit<CatalogItem, 'id' | 'version'>
-export type CatalogUpdate = Omit<CatalogItem, 'id' | 'code'> & { expectedVersion: number }
+export type CatalogUpdate = Omit<CatalogItem, 'id' | 'code' | 'version'> & { expectedVersion: number }
 
 const root = (org: string) => '/api/v1/organizations/' + encodeURIComponent(org) + '/catalogs'
 const codePath = (value: string) => encodeURIComponent(value)
