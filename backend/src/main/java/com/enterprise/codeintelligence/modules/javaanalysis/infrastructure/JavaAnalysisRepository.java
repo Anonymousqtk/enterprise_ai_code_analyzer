@@ -1,6 +1,8 @@
 package com.enterprise.codeintelligence.modules.javaanalysis.infrastructure;
 
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
+import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.*;
+import java.util.ArrayList;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner.Finding;
 import java.util.List;
 import java.util.UUID;
@@ -54,6 +56,49 @@ public class JavaAnalysisRepository {
                 definition.severity(),finding.path(),finding.line(),
                 finding.description(),finding.evidenceKind(),finding.confidence());
         }
+    }
+    public void saveCoverage(UUID run,List<FileCoverage> files,List<RuleCoverage> rules){
+        for(var file:files){
+            jdbc.update("""
+                insert into java_analysis_file_coverage(run_id,path,status) values(?,?,?)
+                """,run,file.path(),file.status());
+        }
+        for(var rule:rules){
+            jdbc.update("""
+                insert into java_analysis_rule_coverage(run_id,rule_code,rule_version,status)
+                values(?,?,?,?)
+                """,run,rule.ruleCode(),rule.ruleVersion(),rule.status());
+        }
+    }
+    public CoverageView coverage(UUID org,UUID project,UUID id){
+        RunView run=find(org,project,id);
+        if(run==null)return null;
+        var files=jdbc.query("""
+            select path,status from java_analysis_file_coverage where run_id=? order by path
+            """,(rs,n)->new FileCoverage(rs.getString(1),rs.getString(2)),id);
+        var rules=jdbc.query("""
+            select rule_code,rule_version,status from java_analysis_rule_coverage
+            where run_id=? order by rule_code
+            """,(rs,n)->new RuleCoverage(rs.getString(1),rs.getInt(2),rs.getString(3)),id);
+        int scanned=(int)files.stream().filter(f->"SCANNED".equals(f.status())).count();
+        int skipped=files.size()-scanned;
+        int enabled=(int)rules.stream().filter(r->!"DISABLED".equals(r.status())).count();
+        int executed=(int)rules.stream().filter(r->"EXECUTED".equals(r.status())).count();
+        int unsupported=(int)rules.stream().filter(r->"UNSUPPORTED".equals(r.status())).count();
+        boolean evidence=!rules.isEmpty() && files.size()==run.javaFiles()
+            && scanned==run.scannedFiles() && skipped==run.skippedFiles()
+            && !files.isEmpty();
+        String verification=!evidence?"UNVERIFIED":(scanned==run.javaFiles()
+            && enabled>0 && enabled==executed)?"VERIFIED_LIMITED":"INCOMPLETE";
+        var limitations=new ArrayList<String>();
+        if(!evidence)limitations.add("Missing or inconsistent manifest; legacy runs require rescan");
+        if(run.javaFiles()==0)limitations.add("Snapshot has no indexed Java files");
+        if(skipped>0)limitations.add("Some Java files were skipped; inspect per-file reasons");
+        if(unsupported>0)limitations.add("Enabled policy rules have no implemented detector");
+        if(enabled==0)limitations.add("No enabled policy rules");
+        limitations.add("Only conservative lexical heuristics; NOT full Java, AST, data-flow or security verification");
+        return new CoverageView(id,verification,run.javaFiles(),scanned,skipped,
+            enabled,executed,unsupported,files,rules,limitations);
     }
     public RunView find(UUID org,UUID project,UUID id){
         return jdbc.query("""
