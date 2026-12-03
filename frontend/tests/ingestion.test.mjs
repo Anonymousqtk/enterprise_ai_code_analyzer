@@ -24,3 +24,9 @@ test('P06 screen accurately marks quarantine and scopes resources',()=>{
   assert.match(page,/isUuid\(project\)/)
   assert.match(page,/Chưa chạy phân tích mã/)
 })
+
+test('Code Analysis sidebar opens P06 New Analysis, not unsupported roadmap',()=>{
+  assert.match(app, /label: 'Code Analysis', icon: 'scan', href: '#analysis', available: true/)
+  assert.doesNotMatch(app, /label: 'Code Analysis'[^\n]*#roadmap/)
+  assert.match(app, /currentPage === 'analysis' \? <NewAnalysisPage \/>/)
+})
