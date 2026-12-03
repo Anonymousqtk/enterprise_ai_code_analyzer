@@ -41,7 +41,7 @@ public class JavaAnalysisRepository {
                 actor_issuer,actor_subject)
             values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,id,org,project,snapshot,sha,policy.profileId(),policy.revisionId(),
-            policy.version(),"p10-lexical-1.0",status,discovered,scanned,skipped,
+            policy.version(),"p10-ast-1.0",status,discovered,scanned,skipped,
             findings.size(),actorIssuer,actorSubject);
         for(Finding finding:findings){
             PolicyRule definition=policy.rules().stream().filter(r->
