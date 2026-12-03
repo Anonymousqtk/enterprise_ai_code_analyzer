@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SourceDirectory,
     [Parameter(Mandatory=$true)][string]$Image,
     [string]$ReportPath = "./p10-pmd-preview.sarif",
+    [ValidateSet("Deep","Quickstart")][string]$RulePreset = "Deep",
     [switch]$ApproveTrustedImage
 )
 $ErrorActionPreference = "Stop"
@@ -40,6 +41,9 @@ if ($LASTEXITCODE -ne 0) {
 $container = $null
 try {
     $mount = "type=bind,source=$source,target=/scan,readonly"
+    $rules = if ($RulePreset -eq "Deep") {
+        "category/java/errorprone.xml,category/java/bestpractices.xml,category/java/design.xml,category/java/performance.xml,category/java/multithreading.xml,category/java/security.xml"
+    } else { "rulesets/java/quickstart.xml" }
     $dockerArgs = @(
         "create", "--pull=never", "--network=none", "--read-only",
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -47,7 +51,7 @@ try {
         "--user=65534:65534", "--workdir=/scan",
         "--tmpfs=/tmp:rw,nosuid,size=64m", "--env", "HOME=/tmp",
         "--mount", $mount, $Image, "check", "-d", "/scan",
-        "-R", "rulesets/java/quickstart.xml", "-f", "sarif",
+        "-R", $rules, "-f", "sarif",
         "-r", "/tmp/p10-pmd-preview.sarif", "--no-fail-on-violation"
     )
     $created = & docker @dockerArgs
@@ -79,7 +83,7 @@ try {
     }
     $count = 0
     foreach ($run in $sarif.runs) { if ($run.results) { $count += @($run.results).Count } }
-    Write-Host "PMD PREVIEW COMPLETED: $count findings; $($javaFiles.Count) local Java files discovered."
+    Write-Host "PMD $RulePreset PREVIEW COMPLETED: $count findings; $($javaFiles.Count) local Java files discovered."
     Write-Host "SARIF saved to: $report"
     Write-Host "This does NOT certify P10 completion or integrate PMD into the application."
 } finally {
