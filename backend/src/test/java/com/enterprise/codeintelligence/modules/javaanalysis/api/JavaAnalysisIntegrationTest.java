@@ -314,6 +314,24 @@ class JavaAnalysisIntegrationTest {
         mvc.perform(get(base(other)+"/pmd/runs/"+run+"/findings").with(actor("owner")))
             .andExpect(status().isForbidden());
     }
+    @Test void sourceEnginesAreOffByDefaultAndForeignTenantsCannotRead() throws Exception {
+        for(String engine:new String[]{"checkstyle","semgrep"}){
+            String endpoint=base(org)+"/source-engines/"+engine;
+            mvc.perform(get(endpoint+"/config").with(actor("viewer")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ready").value(false))
+                .andExpect(jsonPath("$.reasonCode").value("DISABLED"));
+            mvc.perform(get(endpoint+"/runs").with(actor("viewer")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+            mvc.perform(post(endpoint+"/runs").with(actor("owner")).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"snapshotId\":\""+snapshot+"\"}"))
+                .andExpect(status().isServiceUnavailable());
+            mvc.perform(get(base(other)+"/source-engines/"+engine+"/config")
+                .with(actor("owner"))).andExpect(status().isForbidden());
+        }
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
