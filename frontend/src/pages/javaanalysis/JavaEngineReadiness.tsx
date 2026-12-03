@@ -4,6 +4,7 @@ import { capabilities,type JavaEngineCapabilities } from '../../features/javaana
 
 const statusLabel={
   IMPLEMENTED_LIMITED:'Có thể chạy · Giới hạn',
+  EXPERIMENTAL_OPT_IN:'PMD thử nghiệm · Cần bật',
   NOT_INTEGRATED:'Chưa tích hợp',
   FUTURE_PHASE:'Giai đoạn sau'
 }
@@ -26,6 +27,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
   },[org,project])
   const active=data?.engines.filter(item=>item.status==='IMPLEMENTED_LIMITED')??[]
   const pending=data?.engines.filter(item=>item.status==='NOT_INTEGRATED')??[]
+  const experimental=data?.engines.filter(item=>item.status==='EXPERIMENTAL_OPT_IN')??[]
   return <section id="p10-engines" className="panel p10-engine-readiness"
     aria-labelledby="p10-engine-title">
     <div className="p10-section-head"><div>
@@ -42,7 +44,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
       <>
         <div className="p10-engine-banner">
           <strong>{active.length} engine đang có</strong>
-          <span>{pending.length} engine chuyên sâu chưa tích hợp</span>
+          <span>{experimental.length} engine thử nghiệm · {pending.length} engine chưa tích hợp</span>
           <small>Trạng thái hiện tại: {data.scanReadiness==='AST_ONLY'
             ?'Chỉ AST bước đầu; chưa phải Deep Scan':data.scanReadiness}</small>
         </div>
@@ -51,7 +53,8 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
             <div className="p10-engine-item-top">
               <strong>{engine.name}</strong>
               <span className={'p10-tag '+(engine.status==='IMPLEMENTED_LIMITED'
-                ?'p10-tag--ok':'p10-tag--muted')}>
+                ?'p10-tag--ok':engine.status==='EXPERIMENTAL_OPT_IN'
+                  ?'p10-tag--warn':'p10-tag--muted')}>
                 {statusLabel[engine.status]}</span>
             </div>
             <p>{engine.limitation}</p>
