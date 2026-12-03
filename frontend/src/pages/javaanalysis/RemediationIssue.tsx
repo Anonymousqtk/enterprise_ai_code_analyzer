@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { findingSourceContext,type FindingSourceContext } from '../../features/javaanalysis/api/javaAnalysis'
+import type { ScanIssue } from './useUnifiedJavaIssues'
+import { remediationFor } from './remediationCatalog'
+
+const severityLabel:Record<string,string>={
+  CRITICAL:'Nghiêm trọng',HIGH:'Cao',MEDIUM:'Trung bình',LOW:'Thấp',INFO:'Thông tin'
+}
+export function RemediationIssue({issue,org,project}:{
+  issue:ScanIssue;org:string;project:string
+}){
+  const [expanded,setExpanded]=useState(false)
+  const [context,setContext]=useState<FindingSourceContext|null>(null)
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const remediation=remediationFor(issue.ruleCode,issue.engine)
+  async function open(){
+    if(expanded){setExpanded(false);return}
+    setExpanded(true)
+    if(context||busy||error)return
+    setBusy(true)
+    try{
+      const result=await findingSourceContext(org,project,issue.engine,
+        issue.runId,issue.findingId)
+      setContext(result)
+    }catch(e){setError(e instanceof Error?e.message:'Không lấy được đoạn mã nguồn.')}
+    finally{setBusy(false)}
+  }
+  return <article className="p10-remediation-issue">
+    <div className="p10-remediation-issue-top">
+      <span className={'p10-remediation-severity p10-remediation-severity--'+issue.severity.toLowerCase()}>
+        {severityLabel[issue.severity]||issue.severity}</span>
+      <span className="p10-remediation-rule">{issue.ruleCode}</span>
+      <span className="p10-remediation-engine">{issue.engine}</span>
+      <span className="p10-remediation-line">Dòng {issue.lineNumber}</span>
+    </div>
+    <p className="p10-remediation-description">{issue.description}</p>
+    <div className="p10-remediation-solution">
+      <span>Hướng xử lý</span>
+      <strong>{remediation.title}</strong>
+      <button type="button" className="p10-remediation-toggle"
+        aria-expanded={expanded} onClick={()=>void open()}>
+        {expanded?'Thu gọn':'Xem cách sửa và mã nguồn'}
+      </button>
+    </div>
+    {expanded&&<div className="p10-remediation-details">
+      <div className="p10-remediation-columns">
+        <div>
+          <h4>Nguyên nhân cần xác minh</h4>
+          <p>{remediation.cause}</p>
+          <h4>Các bước xử lý</h4>
+          <ol>{remediation.steps.map(step=><li key={step}>{step}</li>)}</ol>
+          <p className="p10-remediation-check"><strong>Kiểm chứng:</strong> {remediation.check}</p>
+        </div>
+        <div>
+          <h4>Đoạn code thực tế trong snapshot</h4>
+          {busy?<p>Đang tải đoạn mã theo đúng vị trí finding…</p>:
+            context?<><pre className="p10-code-preview"><code>{context.code}</code></pre>
+              <small>File: {context.path} · dòng {context.startLine}–{context.endLine}
+                {context.redacted?' · Đã ẩn dữ liệu có thể nhạy cảm':''}</small></>:
+            error?<p className="p10-source-feedback p10-source-feedback--error">{error}</p>:
+            <p>Chưa có đoạn mã nguồn được xác minh.</p>}
+        </div>
+      </div>
+      {remediation.before&&remediation.after&&
+        <div className="p10-remediation-example">
+          <h4>Mẫu sửa minh họa (không phải bản vá tự động)</h4>
+          <div className="p10-remediation-diff">
+            <div><strong>Trước (mẫu lỗi)</strong>
+              <pre className="p10-code-preview p10-code-preview--before"><code>{remediation.before}</code></pre></div>
+            <div><strong>Sau (phương án tham khảo)</strong>
+              <pre className="p10-code-preview p10-code-preview--after"><code>{remediation.after}</code></pre></div>
+          </div>
+        </div>}
+      <p className="p10-remediation-warning">
+        Đề xuất này cần kỹ sư đối chiếu dự án, classpath, transaction và các test liên quan trước khi áp dụng.
+        Hệ thống chưa tự chỉnh sửa hoặc ghi đè source code.
+      </p>
+    </div>}
+  </article>
+}
