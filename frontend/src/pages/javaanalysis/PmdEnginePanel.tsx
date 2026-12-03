@@ -76,6 +76,10 @@ export function PmdEnginePanel({org,project,snapshot,javaCount}:{
           {busy?'Đang chạy PMD…':'Phân tích bằng PMD'}
         </button>
       </div>}
+    {javaCount===0&&isUuid(snapshot)&&<p className="p10-alert" role="status">
+      Snapshot đang chọn không có file Java trong chỉ mục P07. Hãy tải một dự án Java
+      hoặc file P10GoldenFixture.java, lập chỉ mục, rồi chọn snapshot đó để thử PMD.
+    </p>}
     {error&&<p className="p10-alert" role="alert">{error}</p>}
     {notice&&<p className="p10-pmd-notice" role="status">{notice}</p>}
     {run&&<div className="p10-pmd-summary">
