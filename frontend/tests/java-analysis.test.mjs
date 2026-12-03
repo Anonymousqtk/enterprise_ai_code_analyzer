@@ -154,3 +154,12 @@ test('P10 source-context is authenticated and all engine findings stay snapshot-
   assert.match(unified,/Promise.allSettled/)
   assert.match(page,/useUnifiedJavaIssues/)
 })
+
+test('P10 puts actionable code problems ahead of checkstyle and unused imports',()=>{
+  assert.match(unified,/engine==='Checkstyle'\?'LOW'/)
+  assert.match(unified,/r\.includes\('unusedimport'\)/)
+  assert.match(review,/useState\('actionable'\)/)
+  assert.match(review,/Ưu tiên lỗi logic và bảo mật/)
+  assert.match(review,/Chỉ quy ước \/ định dạng/)
+  assert.match(review,/styleCount/)
+})
