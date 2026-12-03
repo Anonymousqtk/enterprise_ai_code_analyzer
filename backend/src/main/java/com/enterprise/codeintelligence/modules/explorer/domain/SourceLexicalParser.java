@@ -14,7 +14,9 @@ public final class SourceLexicalParser {
     private static final Pattern JS_IMPORT=Pattern.compile("(?m)\\b(?:from\\s+|require\\s*\\(\\s*|import\\s*\\(\\s*)['\"]([^'\"]+)['\"]");
     private static final Pattern CSHARP_USING=Pattern.compile("(?m)^\\s*using\\s+([\\w.]+)\\s*;");
     private static final Pattern DECLARATION=Pattern.compile("(?m)\\b(class|interface|enum|record|def|function)\\s+[A-Za-z_][\\w]*");
-    private static final Pattern PACKAGE_JSON=Pattern.compile(
+    private static final Pattern PACKAGE_SECTIONS=Pattern.compile(
+        "\"(?:dependencies|devDependencies|peerDependencies|optionalDependencies)\"\\s*:\\s*\\{([^{}]{0,65536})\\}");
+    private static final Pattern PACKAGE_ITEM=Pattern.compile(
         "\"((?:@[^\"/]+/)?[A-Za-z0-9_.-]+)\"\\s*:\\s*\"[^\"]{1,100}\"");
     private static final Pattern MAVEN_BLOCK=Pattern.compile("(?s)<dependency>\\s*(.*?)\\s*</dependency>");
     private static final Pattern MAVEN_GROUP=Pattern.compile("<groupId>\\s*([\\w.-]+)\\s*</groupId>");
@@ -45,10 +47,13 @@ public final class SourceLexicalParser {
             }
         }
         if(path.endsWith("package.json")) {
-            // Lexical hints only: package.json parsing/lock resolution is deferred to P15.
-            Matcher matcher=PACKAGE_JSON.matcher(text);
-            while(matcher.find()&&references.size()<MAX_REFERENCES_PER_FILE)
-                append(references,"MANIFEST",matcher.group(1));
+            // Only dependency sections: do not mistake package name or scripts for deps.
+            Matcher sections=PACKAGE_SECTIONS.matcher(text);
+            while(sections.find()&&references.size()<MAX_REFERENCES_PER_FILE) {
+                Matcher items=PACKAGE_ITEM.matcher(sections.group(1));
+                while(items.find()&&references.size()<MAX_REFERENCES_PER_FILE)
+                    append(references,"MANIFEST",items.group(1));
+            }
         }
         if(path.endsWith("pom.xml")) {
             Matcher matcher=MAVEN_BLOCK.matcher(text);

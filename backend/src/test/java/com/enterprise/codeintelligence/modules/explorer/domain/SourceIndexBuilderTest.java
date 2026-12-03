@@ -46,6 +46,19 @@ class SourceIndexBuilderTest {
             .isEqualTo("org.slf4j:slf4j-api");
     }
 
+    @Test void packageManifestOnlyIndexesDeclaredDependencies() throws Exception {
+        String json="""
+            {"name":"example","version":"1.0.0",
+             "scripts":{"build":"vite"},
+             "dependencies":{"react":"^19.0.0","@types/node":"^22.0.0"}}
+            """;
+        var result=SourceIndexBuilder.build("FILE","package.json",
+            new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        var refs=result.files().getFirst().dependencies().stream().map(d->d.reference()).toList();
+        assertThat(refs).containsExactlyInAnyOrder("react","@types/node");
+        assertThat(refs).doesNotContain("name","version","build");
+    }
+
     @Test void unsafeArchiveEntryRejectedEvenIfLegacySourceWasNeverGuarded() throws Exception {
         byte[] zip=archive("../secrets.txt");
         assertThatThrownBy(()->SourceIndexBuilder.build("ZIP","source.zip",

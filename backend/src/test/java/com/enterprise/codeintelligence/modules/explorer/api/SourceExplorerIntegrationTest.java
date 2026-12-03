@@ -89,9 +89,9 @@ class SourceExplorerIntegrationTest {
     private void grant(String subject,String role) {
         jdbc.update("""
             insert into iam_membership(principal_id,organization_id,project_id,role_id)
-            select u.id,?,null,r.id from iam_principal u cross join iam_role r
+            select u.id,?,?,r.id from iam_principal u cross join iam_role r
             where u.issuer=? and u.subject=? and r.code=?
-            """,org,ISSUER,subject,role);
+            """,org,"VIEWER".equals(role)?project:null,ISSUER,subject,role);
     }
     private org.springframework.test.web.servlet.request.RequestPostProcessor actor(String sub) {
         return jwt().jwt(t->t.issuer(ISSUER).subject(sub));

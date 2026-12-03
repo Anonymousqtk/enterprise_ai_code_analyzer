@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 public final class SourceIndexBuilder {
     private static final int PREVIEW_BYTES=128*1024;
     private static final int MAX_FILES=2000;
+    private static final int MAX_TOTAL_REFERENCES=10000;
     private static final long MAX_EXPANDED=100L*1024*1024;
     private SourceIndexBuilder() {}
     public record FileRecord(String path,String language,int bytes,int lines,int symbols,
@@ -27,7 +28,7 @@ public final class SourceIndexBuilder {
         List<FileRecord> files=new ArrayList<>();
         if("ZIP".equals(kind)||"GITHUB".equals(kind)) {
             try(ZipInputStream zip=new ZipInputStream(input)) {
-                ZipEntry entry;long expanded=0;
+                ZipEntry entry;long expanded=0;int totalReferences=0;
                 while((entry=zip.getNextEntry())!=null) {
                     String path=entry.getName();
                     checkPath(path);
@@ -35,7 +36,10 @@ public final class SourceIndexBuilder {
                     if(files.size()>=MAX_FILES) throw invalid("Too many source files");
                     ReadResult read=read(zip,MAX_EXPANDED-expanded);
                     expanded+=read.bytes();
-                    files.add(convert(path,read));
+                    FileRecord file=limited(convert(path,read),
+                        MAX_TOTAL_REFERENCES-totalReferences);
+                    totalReferences+=file.dependencies().size();
+                    files.add(file);
                     zip.closeEntry();
                 }
             }
@@ -78,6 +82,13 @@ public final class SourceIndexBuilder {
         var parsed=SourceLexicalParser.parse(path,language,preview);
         return new FileRecord(path,language,read.bytes(),read.lines(),parsed.symbols(),
             read.truncated(),parsed.references());
+    }
+
+    private static FileRecord limited(FileRecord file,int remaining) {
+        if(file.dependencies().size()<=remaining) return file;
+        return new FileRecord(file.path(),file.language(),file.bytes(),file.lines(),
+            file.symbols(),file.truncated(),
+            List.copyOf(file.dependencies().subList(0,Math.max(0,remaining))));
     }
 
     private static void checkPath(String name) {
