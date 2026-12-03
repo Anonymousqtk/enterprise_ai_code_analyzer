@@ -3,6 +3,7 @@ package com.enterprise.codeintelligence.modules.javaanalysis.application;
 import com.enterprise.codeintelligence.modules.iam.application.AuthenticatedIdentity;
 import com.enterprise.codeintelligence.modules.iam.application.AuthorizationGate;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
+import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.*;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner.Finding;
 import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaAnalysisRepository;
@@ -56,22 +57,52 @@ public class JavaAnalysisService {
         try{
             var source=reader.read(org,project,request.snapshotId());
             Map<String,Boolean> active=new HashMap<>();
+            List<RuleCoverage> rules=new ArrayList<>();
             boolean unsupported=false;
+            int enabledCount=0,executedCount=0;
             for(var rule:policy.rules()){
-                active.put(rule.code(),rule.enabled());
-                if(rule.enabled()&&!SUPPORTED.contains(rule.code()))unsupported=true;
+                boolean supported=SUPPORTED.contains(rule.code());
+                active.put(rule.code(),rule.enabled()&&supported);
+                String state=!rule.enabled()?"DISABLED":supported?"EXECUTED":"UNSUPPORTED";
+                rules.add(new RuleCoverage(rule.code(),rule.version(),state));
+                if(rule.enabled())enabledCount++;
+                if("EXECUTED".equals(state))executedCount++;
+                if("UNSUPPORTED".equals(state))unsupported=true;
             }
             List<Finding> findings=new ArrayList<>();
-            int scanned=0,skipped=source.skipped();
+            List<FileCoverage> files=new ArrayList<>();
+            for(var skipped:source.skippedFiles())
+                files.add(new FileCoverage(skipped.path(),skipped.status()));
+            int scanned=0,skipped=source.skippedFiles().size();
             for(var file:source.files()){
-                if(findings.size()>=MAX_FINDINGS){skipped++;continue;}
+                if(findings.size()>=MAX_FINDINGS){
+                    skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
+                    continue;
+                }
                 var candidates=JavaHeuristicScanner.scan(file.path(),file.content(),active);
                 if(candidates.size()>MAX_FINDINGS-findings.size()){
-                    skipped++;continue; // never claim full coverage for truncated results
+                    skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
+                    continue;
                 }
-                findings.addAll(candidates);scanned++;
+                findings.addAll(candidates);
+                files.add(new FileCoverage(file.path(),"SCANNED"));
+                scanned++;
             }
-            String status=unsupported||skipped>0||source.discovered()==0?"PARTIAL":"COMPLETE";
+            Set<String> indexedJava=new HashSet<>();
+            index.files().forEach(file->{
+                if("Java".equalsIgnoreCase(file.language()))indexedJava.add(file.path());
+            });
+            Set<String> accounted=new HashSet<>();
+            for(var file:files){
+                if(!accounted.add(file.path()))throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,"Duplicate file coverage evidence");
+            }
+            if(!indexedJava.equals(accounted)||source.discovered()!=accounted.size()
+                ||scanned+skipped!=source.discovered())
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Source and analysis file manifests do not reconcile");
+            String status=unsupported||skipped>0||source.discovered()==0
+                ||enabledCount==0?"PARTIAL":"COMPLETE";
             UUID id=UUID.randomUUID();
             final int scannedCount=scanned;
             final int skippedCount=skipped;
@@ -79,6 +110,7 @@ public class JavaAnalysisService {
                 repo.save(id,org,project,request.snapshotId(),index.sha256(),
                     policy,actorKey.issuer(),actorKey.subject(),status,source.discovered(),
                     scannedCount,skippedCount,findings);
+                repo.saveCoverage(id,files,rules);
                 return repo.find(org,project,id);
             });
         }finally{SLOTS.release();}
@@ -86,6 +118,12 @@ public class JavaAnalysisService {
     public List<RunView> runs(Authentication actor,UUID org,UUID project){
         gate.require(actor,org,project,"project:read");
         return repo.runs(org,project);
+    }
+    public CoverageView coverage(Authentication actor,UUID org,UUID project,UUID run){
+        gate.require(actor,org,project,"project:read");
+        if(repo.find(org,project,run)==null)throw new ResponseStatusException(
+            HttpStatus.NOT_FOUND,"Analysis run not found");
+        return repo.coverage(org,project,run);
     }
     public List<FindingView> findings(Authentication actor,UUID org,UUID project,UUID run){
         gate.require(actor,org,project,"project:read");
