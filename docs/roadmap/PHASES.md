@@ -1,39 +1,34 @@
-# Phased execution plan: one outcome + one demonstrable screen per phase
+# Project delivery: one verifiable result and one screen per phase
 
-**Foundation branch delivers only P00 design/governance.** Later phases must be separately implemented/tested, not inferred complete.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. Later phases are planned, not completed.
 
-| Phase | Verifiable outcome | Screen |
+| Phase | Outcome | Screen |
 |---|---|---|
-| P00 Lean SDD + repository | specifications, guardrails, handover and validation | Development Control Center (documented state for P00, UI later) |
-| P01 App foundation | backend/frontend skeleton, health checks, pipeline | Application Dashboard |
-| P02 Identity + JWT | OIDC login, validated tokens, lifecycle, user management | Login & Users |
-| P03 Authorization | resource/tenant scoped RBAC, permission tests | Role Permission Matrix |
-| P04 Catalog + DB | Flyway catalog tables, v_sys_catalog, API, audit | Catalog Management |
-| P05 Organization + Projects | tenant and project membership/access controls | Projects |
-| P06 Universal ingestion | secure ZIP/file/GitHub/snippet ingestion and source hashing | New Analysis |
-| P07 Source intelligence | language/framework discovery, AST/index and dependency maps | Source Explorer |
-| P08 Plugin registry | sandboxed workers, capability registry, health/coverage | Plugin Center |
-| P09 Rule/policy engine | versioned rules and project policy snapshots | Rule & Policy Center |
-| P10 Java analysis | Java quality/security adapters with evidence | Java Analysis |
-| P11 C# analysis | Roslyn and supporting adapter coverage | C# Analysis |
-| P12 Python analysis | Ruff/Bandit/etc with coverage | Python Analysis |
-| P13 JS/TS analysis | ESLint/TS etc with coverage | JS/TS Analysis |
-| P14 SQL analysis | SQLFluff/SQLGlot + plan evidence handling | SQL Analysis |
-| P15 Supply chain | SBOM, CVE, secrets, provenance, EOL/license signals | Dependency Explorer |
-| P16 Security & architecture | correlated evidence, RBAC findings, architecture issues | Security Center |
-| P17 AI semantics | gated, scoped LLM hypotheses and root-cause explanations | Analysis Center |
-| P18 Remediation | prioritized, risk-aware fix/upgrade plans and diff | Remediation Center |
-| P19 Verification | authorized rescan/regression with immutable evidence | Verification Center |
-| P20 Multi-model / GitHub | optional model comparison, PR context, MCP | Integration Center |
-| P21 Reports | traceable PDF/SARIF exports | Report Center |
-| P22 Observability/cost | scan metrics, audit, latency and token budget | Cost & Audit Center |
-| P23 Production readiness | hardened deployment, benchmark and recovery tests | Release Dashboard |
+| P00 | Lean SDD rules, specs, checkpoint/agent handover, quality CI, design foundation | **Development Control Center** (static demo) |
+| P01 | Java/TS app foundation, real health APIs, build pipeline, responsive app shell | Application Dashboard |
+| P02 | OIDC/JWT with session lifecycle and auth tests | Login / Users |
+| P03 | Tenant/project resource authorization + role/permission matrix | Role Permission Matrix |
+| P04 | Catalog DB/view/Flyway and admin API | Catalog Management |
+| P05 | Organizations/projects and member isolation | Projects |
+| P06 | Secure ZIP/file/GitHub/snippet ingestion | New Analysis |
+| P07 | Language discovery, parsing and dependency indexing | Source Explorer |
+| P08 | Plugin registry, sandbox execution, coverage contracts | Plugin Center |
+| P09 | Versioned rules/profiles/policy snapshots | Rule & Policy Center |
+| P10 | Java checkers, evidence and tests | Java Analysis |
+| P11 | C# analyzers and coverage | C# Analysis |
+| P12 | Python analyzers and coverage | Python Analysis |
+| P13 | JS/TS analyzers and coverage | JS/TS Analysis |
+| P14 | SQL/DB analysis and plan handling | SQL Analysis |
+| P15 | SBOM/advisories/secret signals | Dependency Explorer |
+| P16 | Security, architecture and authorization correlation | Security Center |
+| P17 | Optional governed AI semantic analysis | Analysis Center |
+| P18 | Root-cause remediation options and reviewed patch proposals | Remediation Center |
+| P19 | Approved tests, rescan and regression validation | Verification Center |
+| P20 | GitHub / model integrations | Integration Center |
+| P21 | Evidenced PDF and SARIF export | Report Center |
+| P22 | Cost, tokens, audit and monitoring | Cost & Audit Center |
+| P23 | Benchmarks, recovery and production hardening | Release Dashboard |
 
-### Acceptance per phase
-Each phase requires: demo, executable checks, no security regression, documented assumptions/coverage, checked-in spec/ADR updates, checkpoint/handover and an actual UI screen or a **clearly labeled documentation-state prototype for P00 only**.
+Expansion: V4.1 Go/C/C++/PHP; V4.2 Kotlin/Rust/Ruby/Swift; V4.3 Scala/Dart/Shell/PowerShell; all conditional on verified tool support and licenses.
 
-### Expansion
-V4.1 Go/C/C++/PHP; V4.2 Kotlin/Rust/Ruby/Swift; V4.3 Scala/Dart/Shell/PowerShell with per-language verified tool/edition support.
-
-### Quality evaluation
-Precision, recall, F1, false positives, per-language coverage, root-cause validity, remediation success, regression, worker reliability/latency, plugin failure rate and observed token cost. Use labeled samples, OWASP Benchmark and NIST Juliet where applicable.
+Every phase ends with a demonstrable screen, accepted spec, executable tests, authorization assessment, Git checkpoint and handover. Never mark planned features as implemented solely based on docs.

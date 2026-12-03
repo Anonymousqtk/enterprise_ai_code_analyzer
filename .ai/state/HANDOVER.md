@@ -1,10 +1,15 @@
-# Handover
+# P00 handover (canonical task context)
 
-- Project: Enterprise AI Code Intelligence & Risk Analysis Platform V4.0
-- Working branch: `feat/v4-enterprise-foundation`
-- Target: `main`
-- Scope: P00 governance/product specifications, no analyzer or UI implementation yet.
-- Read `AGENTS.md`, `.ai/constitution.md`, `docs/product/PRODUCT_SPEC_V4.md`, `docs/roadmap/PHASES.md`, `.ai/state/CHECKPOINT.json` first.
-- Validate repository branch/diff and checkpoint. Do not trust older chat as canonical.
-- Pending decisions: auth architecture/OIDC identity provider, build tooling, worker isolation, plugin license and paid usage, data retention, hosting.
-- Next: executable repository check + P00 acceptance, then P01 modular monolith + dashboard.
+Branch: `feat/v4-enterprise-foundation`. PR: https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/pull/1
+
+## Delivered in P00
+Lean SDD governance, product/architecture/security/database/plugin/review specifications, coding/reuse/complexity policies, quality tests, CI workflow, cross-agent state CLI and **read-only Development Control Center** at `p00/index.html`.
+
+## New agent must do
+1. Read AGENTS.md, .ai/constitution.md, .ai/rules/WORKFLOW.md and .ai/state/CHECKPOINT.json.
+2. Run `python scripts/ai/state.py resume`. Check branch, HEAD ancestry and dirty files. STOP on divergence.
+3. Review actual file diff and `docs/acceptance/P00.md` / `docs/architecture/DECISIONS.md`.
+4. Run `python scripts/quality/check_repository.py`, `python scripts/quality/quality_gate.py`, Python and Node unit tests; report evidence honestly.
+5. **Do not begin P01** without completing P00 gates and obtaining needed owner approval.
+
+Open: choose OIDC and JWT strategy, worker isolation/host, storage retention/tenant model, licensing, hosting/cost. Do not invent approvals. The P00 UI is a local snapshot, not a running production backend or analyzer.

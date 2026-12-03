@@ -1,33 +1,43 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**Version:** 4.0 foundation | **Status:** Architecture and governance baseline; analysis services are NOT implemented.
+**Version:** 4.0 · **Current phase:** P00 Development Foundation (review) · **Product runtime:** not implemented
 
-A language-aware, evidence-driven code intelligence platform. It accepts ZIP projects, individual source files, authorized GitHub repositories/PRs, and code snippets; discovers languages and dependencies; chooses specialized analyzers; correlates findings; suggests remediations; and verifies fixes when permitted.
+A multi-language code intelligence and risk analysis platform, not just a code-review report generator. Analyze ZIP projects, files, authorized GitHub repositories/PRs and code snippets; choose specialist analyzers; surface quality, architectural, security, dependency and performance risks; recommend remediation with evidence and verification.
 
-## Product goals
-- Explain **what / where / why / impact / remediation / verification** for each finding.
-- Analyze quality, architecture, logic, security, authorization, performance, SQL, dependencies, supply-chain, reuse, testing, IaC and compatibility.
-- Coverage-aware results: never report full-project assurance from a single snippet or a failed analyzer.
-- Safe by default: uploaded and remote source is untrusted; no arbitrary repository execution; no automatic push/merge.
-- Vietnamese and English UX, traceable evidence, SARIF/PDF exports, token usage and plugin health.
+## Run the P00 Development Control Center
+From repository root:
+```bash
+python -m http.server 8000
+```
+Open **http://localhost:8000/p00/**. This read-only dashboard demonstrates P00 governance, tracked artifacts, technical gates and architecture approvals. It is **not** a code analyzer or P01 application.
 
-## Current repository
-This commit establishes **P00: specification, AI-agent governance and validation**. It does not claim to implement the end-user analyzer, JWT login, DB views or the dashboard.
-
-## Read first
-1. [Product spec](docs/product/PRODUCT_SPEC_V4.md)
-2. [Architecture](docs/architecture/ARCHITECTURE.md)
-3. [Delivery plan](docs/roadmap/PHASES.md)
-4. [Agent rules](AGENTS.md) and [constitution](.ai/constitution.md)
-5. [Work state](.ai/state/CHECKPOINT.json)
-
-## Proposed technology (ADRs required before changes)
-Java 21 / Spring Boot modular monolith, PostgreSQL + Flyway, TypeScript / React / Vite, analyzer workers isolated by sandbox, OpenAPI, OIDC/JWT, GitHub integration. Specialty tools are selected by language, framework, capability, license, prerequisites and coverage.
-
-## Local P00 checks
+## Verify P00
 ```bash
 python scripts/quality/check_repository.py
-python -m unittest discover -s tests -p "test_*.py"
+python scripts/quality/quality_gate.py
+python -m unittest discover -s tests -p "test_*.py" -v
+node --test tests/dashboard.test.mjs
+python scripts/ai/state.py resume
 ```
+Requires Python 3.12+, Node.js 22+ (tests only), Git (resume/quality gate), no paid LLM/other runtime dependencies. CI runs these commands.
 
-See [security model](docs/security/SECURITY_MODEL.md), [plugin SDK contract](docs/plugins/PLUGIN_CONTRACT.md), and [acceptance criteria](docs/acceptance/P00.md).
+## Canonical documents
+- [Product spec V4](docs/product/PRODUCT_SPEC_V4.md)
+- [Architecture and ADR register](docs/architecture/ARCHITECTURE.md)
+- [Security model and threat matrix](docs/security/THREAT_MODEL.md)
+- [Plugin contract](docs/plugins/PLUGIN_CONTRACT.md)
+- [P00–P23 roadmap](docs/roadmap/PHASES.md)
+- [P00 acceptance](docs/acceptance/P00.md)
+- [Quality gates and test matrix](docs/quality/P00_TEST_MATRIX.md)
+- [Agent constitution and rules](AGENTS.md)
+- [Handover and token policy](docs/ai/HANDOVER_PROTOCOL.md)
+
+## AI agent workflow
+```bash
+python scripts/ai/state.py resume
+python scripts/ai/state.py handover
+```
+Incoming agents must read AGENTS.md and checkpoint, inspect Git branch/diff, and avoid changing out-of-scope files. No implicit GitHub source writes.
+
+## Product architecture (proposals, not implemented)
+Java 21 / Spring Boot modular monolith; React TypeScript; PostgreSQL/Flyway; OIDC/JWT and resource/tenant RBAC; disposable sandboxed analyzer workers; dedicated analyzers for Java, C#, Python, JS/TS, SQL and staged other languages; optional governed LLM adapters. Relevant ADRs require approval before P01. No production-grade analyzer/security guarantee is made by P00.

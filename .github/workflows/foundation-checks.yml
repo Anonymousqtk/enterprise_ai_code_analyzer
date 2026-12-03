@@ -3,17 +3,28 @@ on:
   push:
     branches: [main, "feat/**"]
   pull_request:
+permissions:
+  contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate repository foundation
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: P00 repository contract
         run: python scripts/quality/check_repository.py
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: P00 source hygiene and code limits
+        run: python scripts/quality/quality_gate.py
+      - name: P00 Python tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: P00 dashboard behavior tests
+        run: node --test tests/dashboard.test.mjs
+      - name: P00 resume smoke test
+        run: python scripts/ai/state.py resume

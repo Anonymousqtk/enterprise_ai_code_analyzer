@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "snapshotLabel": "P00 authored artifacts",
+  "phase": "P00",
+  "implementedProduct": false,
+  "deliverables": [
+    {
+      "id": "GOV",
+      "name": "Lean SDD & agent governance",
+      "outcome": "Canonical constitution, workflow, AI adapters",
+      "status": "implemented",
+      "evidence": "../AGENTS.md"
+    },
+    {
+      "id": "SPEC",
+      "name": "V4 platform specification",
+      "outcome": "Multilanguage, four inputs, risks and remediation",
+      "status": "implemented",
+      "evidence": "../docs/product/PRODUCT_SPEC_V4.md"
+    },
+    {
+      "id": "CODE",
+      "name": "Backend / frontend standards",
+      "outcome": "Coding limits and reuse/refactor policies",
+      "status": "implemented",
+      "evidence": "../.ai/rules/CODE_LIMITS.json"
+    },
+    {
+      "id": "SEC",
+      "name": "IAM, DB and security baseline",
+      "outcome": "Architecture, authorization and catalog standards",
+      "status": "implemented",
+      "evidence": "../docs/security/SECURITY_MODEL.md"
+    },
+    {
+      "id": "PLUGIN",
+      "name": "Plugin capability policy",
+      "outcome": "Language analyzers, sandbox and coverage contract",
+      "status": "implemented",
+      "evidence": "../docs/plugins/PLUGIN_CONTRACT.md"
+    },
+    {
+      "id": "HANDOVER",
+      "name": "Cross-agent state tooling",
+      "outcome": "Checkpoint, resume, handover and transfer tests",
+      "status": "implemented",
+      "evidence": "../scripts/ai/state.py"
+    },
+    {
+      "id": "GATE",
+      "name": "Executable foundation gates",
+      "outcome": "Offline checks, unit tests and GitHub CI",
+      "status": "implemented",
+      "evidence": "../scripts/quality/quality_gate.py"
+    },
+    {
+      "id": "UI",
+      "name": "Development Control Center",
+      "outcome": "Responsive, accessible static P00 status UI",
+      "status": "implemented",
+      "evidence": "./index.html"
+    },
+    {
+      "id": "ADR",
+      "name": "Approve P01 architecture ADRs",
+      "outcome": "Owner approval before product implementation",
+      "status": "approval",
+      "evidence": "../docs/architecture/DECISIONS.md"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Repository integrity",
+      "details": "Python validator checks required source files, JSON contracts, links and scope.",
+      "kind": "automated"
+    },
+    {
+      "name": "Source hygiene / code limits",
+      "details": "Offline quality gate checks tracked-file safety and file limits. Not a full SAST replacement.",
+      "kind": "automated"
+    },
+    {
+      "name": "Handover regression tests",
+      "details": "Cross-agent checkpoint, mismatch prevention, validation and atomic writes tested.",
+      "kind": "automated"
+    },
+    {
+      "name": "Dashboard behavior",
+      "details": "Node built-in tests check static UI wiring and snapshot contract; manual browser QA remains.",
+      "kind": "automated"
+    },
+    {
+      "name": "Owner architecture acceptance",
+      "details": "OIDC provider, sandbox runtime, hosting and retention decisions require an authorized owner.",
+      "kind": "manual"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Runtime & application stack",
+      "description": "Java 21/Spring Boot + React/TypeScript proposed; owner acceptance pending.",
+      "status": "proposed"
+    },
+    {
+      "id": "ADR-004",
+      "title": "Identity & token model",
+      "description": "OIDC/JWT/BFF choice and provider must pass security review.",
+      "status": "proposed"
+    },
+    {
+      "id": "ADR-006",
+      "title": "Sandbox isolation",
+      "description": "Select host, worker isolation, egress, resource budgets and build permissions.",
+      "status": "proposed"
+    },
+    {
+      "id": "ADR-007",
+      "title": "Retention & tenant isolation",
+      "description": "Source encryption, deletion periods and organization partitioning.",
+      "status": "proposed"
+    },
+    {
+      "id": "ADR-008",
+      "title": "Analyzer licensing",
+      "description": "Confirm approved tools, editions, costs, update and sandbox policies.",
+      "status": "proposed"
+    }
+  ]
+}
