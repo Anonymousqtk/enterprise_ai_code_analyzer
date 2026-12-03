@@ -9,6 +9,14 @@ export type JavaFinding={
   id:string;ruleCode:string;ruleVersion:number;severity:string;path:string;
   lineNumber:number;description:string;evidenceKind:string;confidence:string
 }
+export type JavaCoverage = {
+  runId:string;verification:'VERIFIED_LIMITED'|'INCOMPLETE'|'UNVERIFIED'
+  expectedJavaFiles:number;scannedFiles:number;skippedFiles:number;
+  enabledRules:number;executedRules:number;unsupportedRules:number;
+  files:{path:string;status:string}[];
+  rules:{ruleCode:string;ruleVersion:number;status:string}[];
+  limitations:string[]
+}
 const base=(org:string,project:string)=>'/api/v1/organizations/'+encodeURIComponent(org)
   +'/projects/'+encodeURIComponent(project)+'/java-analysis'
 async function request<T>(url:string,init:RequestInit={}):Promise<T>{
@@ -25,6 +33,8 @@ export const runs=(org:string,project:string,signal?:AbortSignal)=>
   request<JavaRun[]>(base(org,project)+'/runs',{signal})
 export const findings=(org:string,project:string,id:string,signal?:AbortSignal)=>
   request<JavaFinding[]>(base(org,project)+'/runs/'+encodeURIComponent(id)+'/findings',{signal})
+export const coverage=(org:string,project:string,id:string,signal?:AbortSignal)=>
+  request<JavaCoverage>(base(org,project)+'/runs/'+encodeURIComponent(id)+'/coverage',{signal})
 export async function start(org:string,project:string,snapshotId:string,
                             policyProfileId:string,policyVersion:number){
   return request<JavaRun>(base(org,project)+'/runs',{method:'POST',
