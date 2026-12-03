@@ -4,35 +4,38 @@
   "version": "4.0",
   "phase": "P01",
   "taskId": "P01-APPLICATION-FOUNDATION",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L2",
-  "step": "backend-frontend-integration",
+  "step": "technical-acceptance",
   "lastVerifiedBranch": "feat/p01-application-foundation",
   "lastVerifiedCommit": "a0b7e845ac7f29e7ef9ebf55fcf2dd85d1397020",
   "completed": [
-    "P00 governance and technical CI verified on parent branch",
-    "P01 branch created without modifying P00 or main",
-    "Java 21 + Spring Boot API source and tests authored",
-    "React + TypeScript + Vite dashboard source authored",
-    "P01 build/test workflow authored"
+    "P01 source and feature branch committed independently from P00",
+    "Java 21 Spring Boot 4.0.10 API and tests",
+    "React TypeScript Vite Application Dashboard with online/offline API",
+    "npm package-lock.json and CI Maven/npm quality gates",
+    "Chrome integration verified on SHA ff412c4 in push CI; newer SHA review pending",
+    "P00 inherited quality CI verified on SHA 8fc4a88"
   ],
   "pending": [
-    "Run backend and frontend CI, diagnose failures",
-    "Commit reproducible frontend lockfile",
-    "Real browser and live API integration smoke test",
-    "Review P01 requirements before any next phase"
+    "Confirm P01 CI success on final head and screenshots for online/offline states",
+    "Owner manual browser/accessibility review",
+    "P00 formal ADR and project owner acceptance remain pending",
+    "Do not start P02 until separately authorized"
   ],
   "approvalRequired": [
-    "Formal owner P00 signoff and ADR disposition",
-    "Production OIDC/JWT provider",
-    "Analyzer worker sandbox, source data retention and licensing"
+    "P00 formal signoff and recorded ADR decisions",
+    "Identity provider and JWT tenancy architecture",
+    "Source retention, analyzer sandbox and plugin licenses"
   ],
-  "nextAction": "Validate P01 CI on actual branch, package lockfile, browser and live API. Keep P01 draft until verified.",
+  "nextAction": "Inspect latest P01 CI run + screenshots, review PR #2, collect owner signoff; keep P02 unstarted.",
   "verification": {
-    "type": "source staged",
-    "backendBuildExecuted": false,
-    "frontendBuildExecuted": false,
-    "endToEndExecuted": false
+    "type": "GitHub Actions",
+    "previousSuccessfulIntegrationCommit": "ff412c4d8a22169494ea28daeb0c4cdd769ee1b5",
+    "previousIntegrationRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016594804",
+    "p00Run": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016681760",
+    "lastCheckedHead": "8fc4a88f727ad13ee97fb60bed21611d78dda46e",
+    "finalCommitChecksPending": true
   },
-  "notes": "P01 is authorized but security-sensitive ADRs remain proposed; no IAM, source analysis or data storage."
+  "notes": "Last verified commit is P00 ancestry anchor; GitHub Actions PR merge checkouts are detached and excluded from agent resume. All security-sensitive ADRs remain proposals."
 }
