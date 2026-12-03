@@ -1,0 +1,33 @@
+import { csrfHeader } from '../../../shared/api/csrf'
+
+export type JavaRun = {
+  id:string;snapshotId:string;policyProfileId:string;policyVersion:number;
+  sourceSha256:string;analyzerVersion:string;status:'COMPLETE'|'PARTIAL';
+  javaFiles:number;scannedFiles:number;skippedFiles:number;findingCount:number;createdAt:string
+}
+export type JavaFinding={
+  id:string;ruleCode:string;ruleVersion:number;severity:string;path:string;
+  lineNumber:number;description:string;evidenceKind:string;confidence:string
+}
+const base=(org:string,project:string)=>'/api/v1/organizations/'+encodeURIComponent(org)
+  +'/projects/'+encodeURIComponent(project)+'/java-analysis'
+async function request<T>(url:string,init:RequestInit={}):Promise<T>{
+  const response=await fetch(url,{credentials:'same-origin',cache:'no-store',...init,
+    headers:{Accept:'application/json',...init.headers}})
+  if(!response.ok)throw new Error(response.status===403?'Không có quyền Java analysis.'
+    :response.status===404?'Snapshot P07 hoặc policy revision không thuộc Project này.'
+    :response.status===409?'Snapshot không còn hợp lệ hoặc checksum không khớp.'
+    :response.status===429?'Hệ thống đang xử lý quá nhiều lượt phân tích.'
+    :'Java analysis API HTTP '+response.status)
+  return await response.json() as T
+}
+export const runs=(org:string,project:string,signal?:AbortSignal)=>
+  request<JavaRun[]>(base(org,project)+'/runs',{signal})
+export const findings=(org:string,project:string,id:string,signal?:AbortSignal)=>
+  request<JavaFinding[]>(base(org,project)+'/runs/'+encodeURIComponent(id)+'/findings',{signal})
+export async function start(org:string,project:string,snapshotId:string,
+                            policyProfileId:string,policyVersion:number){
+  return request<JavaRun>(base(org,project)+'/runs',{method:'POST',
+    headers:{'Content-Type':'application/json',...await csrfHeader()},
+    body:JSON.stringify({snapshotId,policyProfileId,policyVersion})})
+}
