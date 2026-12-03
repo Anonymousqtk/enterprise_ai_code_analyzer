@@ -1,7 +1,7 @@
 import type { JavaCoverage, JavaFinding, JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
 export type Action = {id:string;level:'high'|'medium'|'info';title:string;detail:string;href?:string;linkText?:string}
 export type ProjectContext={
-  hasProject:boolean; hasSnapshot:boolean; indexed:boolean; javaFilesIndexed?:number; hasPolicy:boolean;
+  hasProject:boolean; hasSnapshot:boolean; indexed:boolean; javaFilesIndexed?:number; enabledRulesConfigured?:number; hasPolicy:boolean;
   indexLoading:boolean; evidenceLoading:boolean; run?:JavaRun; coverage?:JavaCoverage|null;
   findings:JavaFinding[]
 }
@@ -38,6 +38,10 @@ export function projectActions(ctx:ProjectContext):Action[]{
   if(!ctx.hasPolicy)return [{id:'policy',level:'high',title:'Tạo chính sách phân tích',
     detail:'Thiết lập profile và phiên bản rule tại Rule & Policy Center (P09).',
     href:'#policies',linkText:'Mở quản lý chính sách'}]
+  if(ctx.enabledRulesConfigured===0)return [{id:'no-enabled',level:'high',
+    title:'Policy chưa bật quy tắc nào',
+    detail:'Cần bật ít nhất một heuristic phù hợp và lưu revision mới trong P09 trước khi chạy.',
+    href:'#policies',linkText:'Mở Policy Center'}]
   if(!ctx.run)return [{id:'run',level:'high',title:'Chạy phân tích Java lần đầu',
     detail:'Chọn snapshot và policy, sau đó nhấn Chạy phân tích để tạo bằng chứng thực tế.',
     href:'#p10-setup',linkText:'Đến khu vực chạy phân tích'}]
