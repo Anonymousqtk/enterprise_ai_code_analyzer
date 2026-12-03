@@ -54,3 +54,26 @@ export async function start(org:string,project:string,snapshotId:string,
     headers:{'Content-Type':'application/json',...await csrfHeader()},
     body:JSON.stringify({snapshotId,policyProfileId,policyVersion})})
 }
+
+export type PmdConfig={enabled:boolean;mode:string;limitation:string}
+export type PmdRun={
+  id:string;snapshotId:string;snapshotSha256:string;
+  status:'SUCCEEDED'|'FAILED'|'TIMED_OUT';engineVersion:string;engineImage:string;
+  javaFiles:number;examinedFiles:number;findingCount:number;
+  errorReason:string|null;createdAt:string
+}
+export type PmdFinding={
+  id:string;ruleCode:string;path:string;lineNumber:number;
+  priority:number;description:string;evidenceKind:string
+}
+export const pmdConfig=(org:string,project:string,signal?:AbortSignal)=>
+  request<PmdConfig>(base(org,project)+'/pmd/config',{signal})
+export const pmdRuns=(org:string,project:string,signal?:AbortSignal)=>
+  request<PmdRun[]>(base(org,project)+'/pmd/runs',{signal})
+export const pmdFindings=(org:string,project:string,id:string,signal?:AbortSignal)=>
+  request<PmdFinding[]>(base(org,project)+'/pmd/runs/'+encodeURIComponent(id)+'/findings',{signal})
+export async function startPmd(org:string,project:string,snapshotId:string){
+  return request<PmdRun>(base(org,project)+'/pmd/runs',{method:'POST',
+    headers:{'Content-Type':'application/json',...await csrfHeader()},
+    body:JSON.stringify({snapshotId})})
+}
