@@ -163,6 +163,21 @@ class IamAuthorizationIntegrationTest {
     }
 
     @Test
+    void projectScopedOwnerRoleCanBeRevokedWithoutRemovingOrganizationOwner() throws Exception {
+        String json = "{\\"issuer\\":\\""+ISSUER+"\\",\\"subject\\":\\"viewer\\",\\"roleCode\\":\\"ORG_OWNER\\",\\"projectId\\":\\""+project+"\\"}";
+        String body = mvc.perform(post(prefix(org)+"/memberships")
+                .with(principal("owner")).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(body).get("membershipId").asLong();
+        mvc.perform(delete(prefix(org)+"/memberships/"+id)
+                .with(principal("owner")).with(csrf()))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void lastOrganizationOwnerCannotBeRevoked() throws Exception {
         Long id = jdbc.queryForObject("""
             select m.id from iam_membership m join iam_role r on r.id=m.role_id

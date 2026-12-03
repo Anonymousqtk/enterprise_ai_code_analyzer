@@ -110,14 +110,15 @@ public class IamJdbcRepository {
 
     public int revokeMembership(UUID org, long membershipId) {
         // Prevent locking out the organization by removing the only active owner.
-        List<String> roles = jdbc.query("""
-            select r.code from iam_membership m join iam_role r on r.id=m.role_id
+        List<Boolean> orgOwners = jdbc.query("""
+            select (r.code='ORG_OWNER' and m.project_id is null) as owner_scope
+            from iam_membership m join iam_role r on r.id=m.role_id
             where m.id=? and m.organization_id=? and m.active=true
-            """, (rs,n) -> rs.getString(1), membershipId, org);
-        if (roles.isEmpty()) {
+            """, (rs,n) -> rs.getBoolean("owner_scope"), membershipId, org);
+        if (orgOwners.isEmpty()) {
             return 0;
         }
-        if ("ORG_OWNER".equals(roles.getFirst())) {
+        if (Boolean.TRUE.equals(orgOwners.getFirst())) {
             Integer owners = jdbc.queryForObject("""
                 select count(*) from iam_membership m join iam_role r on r.id=m.role_id
                 where m.organization_id=? and m.project_id is null and m.active=true
