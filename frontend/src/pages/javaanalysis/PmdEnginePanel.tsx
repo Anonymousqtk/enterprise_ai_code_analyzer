@@ -1,0 +1,110 @@
+import { useEffect,useState } from 'react'
+import * as api from '../../features/javaanalysis/api/javaAnalysis'
+import { isUuid } from '../../features/iam/api/iam'
+import type { PmdConfig,PmdRun,PmdFinding } from '../../features/javaanalysis/api/javaAnalysis'
+
+export function PmdEnginePanel({org,project,snapshot,javaCount}:{
+  org:string;project:string;snapshot:string;javaCount:number
+}){
+  const [config,setConfig]=useState<PmdConfig|null>(null)
+  const [runs,setRuns]=useState<PmdRun[]>([])
+  const [selected,setSelected]=useState('')
+  const [items,setItems]=useState<PmdFinding[]>([])
+  const [busy,setBusy]=useState(false)
+  const [loading,setLoading]=useState(false)
+  const [error,setError]=useState('')
+  const [notice,setNotice]=useState('')
+  const ready=isUuid(org)&&isUuid(project)
+  useEffect(()=>{
+    const controller=new AbortController()
+    setConfig(null);setRuns([]);setSelected('');setItems([]);setError('')
+    if(!ready)return
+    setLoading(true)
+    Promise.all([api.pmdConfig(org,project,controller.signal),
+      api.pmdRuns(org,project,controller.signal)]).then(([c,h])=>{
+        if(controller.signal.aborted)return
+        setConfig(c);setRuns(h)
+        setSelected(h.find(run=>run.snapshotId===snapshot)?.id||'')
+      }).catch(e=>{if(!controller.signal.aborted)setError(String(e))})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+    return ()=>controller.abort()
+  },[org,project,ready])
+  useEffect(()=>{
+    setSelected(runs.find(run=>run.snapshotId===snapshot)?.id||'')
+  },[snapshot,runs])
+  useEffect(()=>{
+    const controller=new AbortController()
+    setItems([])
+    if(!selected||!ready)return
+    api.pmdFindings(org,project,selected,controller.signal)
+      .then(rows=>{if(!controller.signal.aborted)setItems(rows)})
+      .catch(e=>{if(!controller.signal.aborted)setError(String(e))})
+    return ()=>controller.abort()
+  },[org,project,selected,ready])
+  async function start(){
+    if(!ready||!isUuid(snapshot)||!config?.enabled||busy)return
+    setBusy(true);setError('');setNotice('')
+    try{
+      const run=await api.startPmd(org,project,snapshot)
+      setRuns(prev=>[run,...prev])
+      setSelected(run.id)
+      setNotice(run.status==='SUCCEEDED'
+        ?'PMD đã trả báo cáo. Kiểm tra số file được ghi nhận và findings phía dưới.'
+        :'PMD không hoàn tất: '+(run.errorReason||run.status))
+    }catch(e){setError(e instanceof Error?e.message:String(e))}
+    finally{setBusy(false)}
+  }
+  const run=runs.find(item=>item.id===selected)
+  return <section id="p10-pmd" className="panel p10-pmd" aria-labelledby="p10-pmd-title">
+    <div className="p10-section-head"><div>
+      <span className="micro-label">P10.2 / DEEPER SOURCE RULES</span>
+      <h2 id="p10-pmd-title">PMD – Kiểm tra Java chuyên sâu hơn</h2>
+      <p>Phân tích các nhóm error-prone, thiết kế, hiệu năng, concurrency và bảo mật.
+        Kết quả được lưu riêng, chưa liên kết Policy P09 hoặc phân tích taint liên phương thức.</p>
+    </div><span className={'p10-tag '+(config?.enabled?'p10-tag--ok':'p10-tag--warn')}>
+      {config?.enabled?'Được phép chạy':'Chưa cấu hình worker'}</span></div>
+    {loading?<p className="p10-muted">Đang kiểm tra worker…</p>:
+      <div className="p10-pmd-toolbar">
+        <div className="p10-readiness">
+          <strong>{config?.enabled?'PMD Docker đã cấu hình':'PMD chưa sẵn sàng'}</strong>
+          <small>{config?.enabled
+            ?'Worker dùng Docker không mạng, image được ghim digest; kiểm chứng kết quả sau mỗi lần chạy.'
+            :'Quản trị viên cần bật P10_PMD_ENABLED và cấu hình P10_PMD_IMAGE có digest.'}</small>
+        </div>
+        <button type="button" className="p10-primary" disabled={!config?.enabled||
+          !isUuid(snapshot)||javaCount===0||busy} onClick={()=>void start()}>
+          {busy?'Đang chạy PMD…':'Phân tích bằng PMD'}
+        </button>
+      </div>}
+    {error&&<p className="p10-alert" role="alert">{error}</p>}
+    {notice&&<p className="p10-pmd-notice" role="status">{notice}</p>}
+    {run&&<div className="p10-pmd-summary">
+      <strong>{run.status==='SUCCEEDED'?'PMD hoàn thành lệnh quét':
+        run.status==='TIMED_OUT'?'PMD quá thời gian':'PMD không thành công'}</strong>
+      <span>{run.findingCount} tín hiệu · {run.examinedFiles}/{run.javaFiles} file được báo cáo</span>
+      <small>Engine: PMD {run.engineVersion} · {new Date(run.createdAt).toLocaleString('vi-VN')}</small>
+      <p>File không có cảnh báo có thể không xuất hiện trong JSON của PMD.
+        Số file báo cáo không chứng minh toàn bộ file đã được kiểm tra.
+        Chưa được công nhận hoàn tất Deep Scan của P10.</p>
+    </div>}
+    <div className="p10-pmd-history">
+      <label htmlFor="p10-pmd-run">Lịch sử PMD của snapshot đang chọn</label>
+      <select id="p10-pmd-run" value={selected} onChange={e=>setSelected(e.target.value)}>
+        <option value="">Chọn lượt PMD</option>
+        {runs.filter(item=>item.snapshotId===snapshot).map(item=>
+          <option value={item.id} key={item.id}>
+            {new Date(item.createdAt).toLocaleString('vi-VN')} · {item.status} · {item.findingCount} findings
+          </option>)}
+      </select>
+    </div>
+    {run&&<div className="p10-table-scroll"><table className="p10-table">
+      <thead><tr><th>Quy tắc PMD</th><th>Ưu tiên</th><th>Đường dẫn và dòng</th><th>Giải thích</th></tr></thead>
+      <tbody>{items.map(item=><tr key={item.id}>
+        <td><strong>{item.ruleCode}</strong></td><td>{item.priority}/5</td>
+        <td><code>{item.path}:{item.lineNumber}</code></td><td>{item.description}</td>
+      </tr>)}{items.length===0&&<tr><td colSpan={4}>
+        Không có finding trong báo cáo đã chọn; điều này không chứng minh mã nguồn an toàn.
+      </td></tr>}</tbody>
+    </table></div>}
+  </section>
+}
