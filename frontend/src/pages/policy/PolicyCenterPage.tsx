@@ -22,13 +22,21 @@ export function PolicyCenterPage(){
   const [pending,setPending]=useState(false)
   const [notice,setNotice]=useState('')
   const [refresh,setRefresh]=useState(0)
+  const [orgRefresh,setOrgRefresh]=useState(0)
+  const [orgError,setOrgError]=useState('')
   useEffect(()=>{
     const controller=new AbortController()
     organizations(controller.signal).then(items=>{
-      if(!controller.signal.aborted){setOrgs(items);setOrg(value=>value||items[0]?.id||'')}
-    }).catch(()=>setNotice('Không tải được tổ chức.'))
+      if(!controller.signal.aborted){
+        setOrgs(items);setOrg(value=>value||items[0]?.id||'');setOrgError('')
+      }
+    }).catch(error=>{
+      if(!controller.signal.aborted)setOrgError(error instanceof Error
+        ?'Không tải được danh sách tổ chức: '+error.message
+        :'Không tải được danh sách tổ chức. Kiểm tra API /api/v1/organizations.')
+    })
     return ()=>controller.abort()
-  },[])
+  },[orgRefresh])
   useEffect(()=>{
     const controller=new AbortController()
     setProjects([]);setProject('')
@@ -95,6 +103,12 @@ export function PolicyCenterPage(){
           <datalist id="p09-projects">{projectsList.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</datalist>
         </label>
       </div>
+      {orgError&&<div className="p09-notice" role="alert">
+        <span>{orgError} Bạn vẫn có thể sử dụng UUID đã biết nếu các API Project hoạt động.</span>
+        <button type="button" onClick={()=>{setOrgError('');setOrgRefresh(v=>v+1)}}>
+          Thử tải lại tổ chức
+        </button>
+      </div>}
       {notice&&<p role="status" className="p09-notice">{notice}</p>}
     </section>
     <section className="p09-layout">
