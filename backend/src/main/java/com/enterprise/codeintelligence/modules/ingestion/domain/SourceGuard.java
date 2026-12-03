@@ -1,8 +1,10 @@
 package com.enterprise.codeintelligence.modules.ingestion.domain;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -12,15 +14,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class SourceGuard {
-    public static final int MAX_BYTES=2*1024*1024;
-    private static final int MAX_EXPANDED=8*1024*1024;
-    private static final int MAX_ENTRIES=100;
+    public static final int MAX_BYTES=20*1024*1024;
+    private static final int MAX_EXPANDED=100*1024*1024;
+    private static final int MAX_ENTRIES=2000;
     private SourceGuard() {}
 
     public static int checkFile(String filename,byte[] contents) {
         checkName(filename);
         checkBytes(contents);
         for(byte value:contents) if(value==0) throw bad("Binary data is not accepted");
+        return 1;
+    }
+
+    public static int checkFile(String filename,Path content) {
+        checkName(filename);
+        byte[] buffer=new byte[8192];
+        try(InputStream in=Files.newInputStream(content)) {
+            int n;long total=0;
+            while((n=in.read(buffer))!=-1) {
+                total+=n;
+                if(total>MAX_BYTES) throw bad("Source exceeds 20 MiB");
+                for(int i=0;i<n;i++) if(buffer[i]==0) throw bad("Binary data is not accepted");
+            }
+            if(total==0) throw bad("Source must not be empty");
+        } catch(IOException failure) {
+            throw bad("Cannot inspect source file");
+        }
         return 1;
     }
 
@@ -32,18 +51,34 @@ public final class SourceGuard {
 
     public static int checkZip(byte[] archive) {
         checkBytes(archive);
-        if(archive.length<4||archive[0]!='P'||archive[1]!='K'
-           ||archive[2]!=3||archive[3]!=4) throw bad("ZIP signature required");
+        try {
+            Path temp=Files.createTempFile("source-guard-", ".zip");
+            try {
+                Files.write(temp,archive);
+                return checkZip(temp);
+            } finally {Files.deleteIfExists(temp);}
+        } catch(IOException failure) {
+            throw bad("Cannot inspect ZIP archive");
+        }
+    }
+
+    public static int checkZip(Path archive) {
+        try(InputStream header=Files.newInputStream(archive)) {
+            if(header.read()!='P'||header.read()!='K'||header.read()!=3||header.read()!=4)
+                throw bad("ZIP signature required");
+        } catch(IOException failure) {
+            throw bad("Cannot inspect ZIP archive");
+        }
         Set<String> paths=new HashSet<>();
-        int files=0;long expanded=0;
+        int entries=0;long expanded=0;
         byte[] buffer=new byte[8192];
-        try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(archive))) {
+        try(ZipInputStream zip=new ZipInputStream(Files.newInputStream(archive))) {
             ZipEntry entry;
             while((entry=zip.getNextEntry())!=null) {
                 String path=entry.getName();
                 checkPath(path);
                 if(!paths.add(path.toLowerCase(Locale.ROOT))) throw bad("Duplicate ZIP path");
-                if(++files>MAX_ENTRIES) throw bad("Too many ZIP entries");
+                if(++entries>MAX_ENTRIES) throw bad("Too many ZIP entries");
                 int n;
                 while((n=zip.read(buffer))!=-1) {
                     expanded+=n;
@@ -51,16 +86,16 @@ public final class SourceGuard {
                 }
                 zip.closeEntry();
             }
-        } catch(IOException e) {
+        } catch(IOException failure) {
             throw bad("Invalid or encrypted ZIP archive");
         }
-        if(files==0) throw bad("ZIP must have entries");
-        return files;
+        if(entries==0) throw bad("ZIP must have entries");
+        return entries;
     }
 
     private static void checkBytes(byte[] value) {
         if(value==null||value.length==0||value.length>MAX_BYTES)
-            throw bad("Source must contain 1 to 2097152 bytes");
+            throw bad("Source must contain 1 to 20971520 bytes");
     }
     public static void checkUploadName(String name) {checkName(name);}
 
@@ -80,11 +115,8 @@ public final class SourceGuard {
         if(path.startsWith("//")) throw bad("Unsafe archive root");
     }
     public static final class InvalidSourceException extends ResponseStatusException {
-        public InvalidSourceException(String reason) {
-            super(HttpStatus.BAD_REQUEST,reason);
-        }
+        public InvalidSourceException(String reason) {super(HttpStatus.BAD_REQUEST,reason);}
     }
-
     private static InvalidSourceException bad(String message) {
         return new InvalidSourceException(message);
     }
