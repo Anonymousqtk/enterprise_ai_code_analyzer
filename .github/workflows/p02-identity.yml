@@ -9,6 +9,8 @@ on:
       - ".github/workflows/p02-identity.yml"
       - "docs/acceptance/P02.md"
       - "docs/security/P02_AUTH_FLOW.md"
+      - "scripts/quality/p02_browser_smoke.py"
+      - "scripts/quality/p01_browser_smoke.py"
 permissions:
   contents: read
 jobs:
@@ -63,10 +65,14 @@ jobs:
         run: npm ci --prefix frontend --no-audit --no-fund
       - name: P01 connected/offline dashboard regression
         run: python3 scripts/quality/p01_browser_smoke.py
-      - name: Upload browser screenshots
+      - name: P02 identity login UI and unauthenticated API regression
+        run: python3 scripts/quality/p02_browser_smoke.py
+      - name: Upload P01 and P02 browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p02-browser-regression
-          path: p01-browser-artifacts/
+          name: p02-browser-identity-and-dashboard
+          path: |
+            p01-browser-artifacts/
+            p02-browser-artifacts/
           if-no-files-found: ignore
