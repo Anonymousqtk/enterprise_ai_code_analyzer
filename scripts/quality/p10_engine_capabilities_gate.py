@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config/java-analysis/P10_ENGINE_CAPABILITY_MATRIX.json"
 AST = ROOT / "backend/src/main/java/com/enterprise/codeintelligence/modules/javaanalysis/domain/JavaAstScanner.java"
-ALLOWED = {"IMPLEMENTED_LIMITED", "NOT_INTEGRATED", "FUTURE_PHASE"}
+ALLOWED = {"IMPLEMENTED_LIMITED", "EXPERIMENTAL_OPT_IN", "NOT_INTEGRATED", "FUTURE_PHASE"}
 
 
 def validate(data: dict, ast_source: str) -> list[str]:
@@ -30,8 +30,11 @@ def validate(data: dict, ast_source: str) -> list[str]:
         status = item.get("status")
         if status not in ALLOWED:
             errors.append(f"{item.get('id')}: unknown status {status}")
-        if status != "IMPLEMENTED_LIMITED" and item.get("rules"):
+        if status not in {"IMPLEMENTED_LIMITED"} and item.get("rules"):
             errors.append(f"{item.get('id')}: uninstalled engine claims executable rules")
+        if status == "EXPERIMENTAL_OPT_IN":
+            if item.get("id") != "pmd-java" or not (ROOT / "backend/src/main/java/com/enterprise/codeintelligence/modules/javaanalysis/api/PmdAnalysisController.java").is_file():
+                errors.append("Experimental PMD requires a real API controller")
         if status == "IMPLEMENTED_LIMITED" and item.get("id") != "java-ast":
             errors.append(f"{item.get('id')}: external engine requires integration proof")
         if status == "IMPLEMENTED_LIMITED":
@@ -66,9 +69,11 @@ def main() -> int:
             print("FAIL:", error)
         return 1
     available = [e["id"] for e in data["engines"] if e["status"] == "IMPLEMENTED_LIMITED"]
-    absent = [e["id"] for e in data["engines"] if e["status"] != "IMPLEMENTED_LIMITED"]
+    experimental = [e["id"] for e in data["engines"] if e["status"] == "EXPERIMENTAL_OPT_IN"]
+    absent = [e["id"] for e in data["engines"] if e["status"] in ("NOT_INTEGRATED","FUTURE_PHASE")]
     print("PASS P10 engine truth gate")
     print("EXECUTABLE_LIMITED:", ", ".join(available))
+    print("EXPERIMENTAL_NOT_VERIFIED:", ", ".join(experimental))
     print("NOT_EXECUTABLE:", ", ".join(absent))
     print("ENTERPRISE_DEEP_SCAN_READY: false")
     return 0
