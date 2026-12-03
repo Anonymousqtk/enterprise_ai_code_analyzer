@@ -23,7 +23,15 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
       - name: Verify PostgreSQL Flyway, scoped resources and P00-P04 regressions
-        run: mvn -B -ntp -f backend/pom.xml clean verify
+        run: |
+          # Maven Central occasionally throttles independent CI runners (HTTP 429).
+          # Do not ignore test failures: every unsuccessful attempt is retried at
+          # most twice and the final exit status is preserved.
+          for attempt in 1 2 3; do
+            if mvn -B -ntp -f backend/pom.xml clean verify; then exit 0; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 12))
+          done
   frontend-projects:
     runs-on: ubuntu-latest
     steps:
