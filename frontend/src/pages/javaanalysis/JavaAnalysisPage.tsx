@@ -5,6 +5,7 @@ import { ProjectSetup } from './ProjectSetup'
 import { AnalysisSummary } from './AnalysisSummary'
 import { HistoryPanel } from './HistoryPanel'
 import { CoverageEvidence } from './CoverageEvidence'
+import { LanguageScope } from './LanguageScope'
 import { FindingsReview } from './FindingsReview'
 import './java-analysis.css'
 
@@ -67,6 +68,8 @@ export function JavaAnalysisPage(){
       <HistoryPanel runs={w.history} sources={w.sources} selected={w.selectedRun}
         onSelect={w.chooseRun}/>
     </div>
+    <LanguageScope index={w.index?.snapshotId===w.snapshot?w.index:null}
+      loading={w.indexLoading}/>
     <CoverageEvidence run={w.currentRun} coverage={w.coverage} loading={w.evidenceLoading}/>
     <FindingsReview run={w.currentRun} findings={w.findings} loading={w.evidenceLoading}/>
 
