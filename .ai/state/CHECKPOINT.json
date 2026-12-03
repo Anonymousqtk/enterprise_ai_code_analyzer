@@ -4,9 +4,9 @@
   "version": "4.0",
   "phase": "P07",
   "taskId": "P07-SOURCE-EXPLORER",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-pending",
+  "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p07-source-explorer",
   "completed": [
     "P06 20 MiB source ingestion accepted by owner",
@@ -16,23 +16,31 @@
     "Real Project-scoped GET and CSRF-protected POST explorer endpoints",
     "React Source Explorer with snapshot chooser, file tree and language/metadata detail",
     "PostgreSQL negative authorization and lexical ZIP tests authored",
-    "P07 browser smoke and Vietnamese acceptance guide authored"
+    "P07 browser smoke and Vietnamese acceptance guide authored",
+    "P07 backend Testcontainers and unit tests pass 54/54 including current P06 disk-backed source and historical BYTEA",
+    "Frontend typecheck/Vite and route tests passed",
+    "P07 Chromium desktop/mobile smoke passed, screenshots archived",
+    "P06, P05 and other inherited security tests passed on P07 PR",
+    "Package.json import hints scoped to dependency sections; bounded max 10,000 snapshot refs"
   ],
   "pending": [
-    "Run actual GitHub CI and fix backend/TypeScript/browser failures",
-    "Owner tests real P06 snapshot in authenticated browser and checks metadata",
-    "Production storage policy and parser evolution to full AST require separate phases",
-    "P08 not started"
+    "Owner signs into Keycloak and indexes actual P06 snapshot from Source Explorer",
+    "Owner verifies tree, language counts, imports, reload persistence and scoped denial",
+    "Review local storage production security limitations before real corporate source",
+    "P08 plugin registry not started"
   ],
   "approvalRequired": [
     "Owner P07 browser acceptance",
     "Production source storage lifecycle and parser breadth"
   ],
-  "nextAction": "Push implementation to GitHub, open Draft PR, pass P07 and inherited regression checks, owner signs off; do not start P08.",
+  "nextAction": "Review Draft PR #9 and docs/guides/P07_LOCAL_WINDOWS.md; owner tests P07 against actual P06 source snapshot; do not start P08.",
   "verification": {
-    "p07Ci": "pending",
+    "p07": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47048182246",
+    "sourceCodeCommit": "0a0ae51612831fea5d1b3f16a8733a29a83d688a",
+    "technicalCiPassed": true,
     "ownerBrowserAcceptance": false,
     "productionReady": false
   },
-  "notes": "P07 lexical metadata only, no AST/compiler/checkers or source download."
+  "notes": "P07 lexical metadata only, no AST/compiler/checkers or source download.",
+  "lastVerifiedCommit": "0a0ae51612831fea5d1b3f16a8733a29a83d688a"
 }
