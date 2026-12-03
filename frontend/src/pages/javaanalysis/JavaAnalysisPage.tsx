@@ -6,6 +6,7 @@ import { AnalysisSummary } from './AnalysisSummary'
 import { HistoryPanel } from './HistoryPanel'
 import { CoverageEvidence } from './CoverageEvidence'
 import { LanguageScope } from './LanguageScope'
+import { JavaEngineReadiness } from './JavaEngineReadiness'
 import { FindingsReview } from './FindingsReview'
 import './java-analysis.css'
 
@@ -34,6 +35,7 @@ export function JavaAnalysisPage(){
       <a href="#p10-setup">Thiết lập & chạy</a>
       <a href="#p10-history">Lịch sử</a>
       <a href="#p10-languages">Ngôn ngữ</a>
+      <a href="#p10-engines">Engine</a>
       <a href="#p10-evidence">Độ bao phủ</a>
       <a href="#p10-findings">Tín hiệu phát hiện</a>
     </nav>
@@ -71,6 +73,7 @@ export function JavaAnalysisPage(){
     </div>
     <LanguageScope index={w.index?.snapshotId===w.snapshot?w.index:null}
       loading={w.indexLoading}/>
+    <JavaEngineReadiness org={w.org} project={w.project}/>
     <CoverageEvidence run={w.currentRun} coverage={w.coverage} loading={w.evidenceLoading}/>
     <FindingsReview run={w.currentRun} findings={w.findings} loading={w.evidenceLoading}/>
 
