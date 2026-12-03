@@ -55,7 +55,7 @@ public final class JavaAstScanner {
         return Boolean.TRUE.equals(selection.get(code));
     }
     private static int line(Node node){
-        return node.getBegin().map(Position::line).orElse(1);
+        return node.getBegin().map(position->position.line).orElse(1);
     }
     private static void add(List<Finding> out,String rule,String path,Node node,
                             String description,String kind){
