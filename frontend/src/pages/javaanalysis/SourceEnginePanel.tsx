@@ -96,7 +96,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount}:{
     </p>}
     {error&&<p className="p10-source-feedback p10-source-feedback--error" role="alert">{error}</p>}
     {notice&&<p className="p10-source-feedback" role="status">{notice}</p>}
-    <details className="p10-source-details" open={Boolean(chosen)}>
+    <details className="p10-source-details">
       <summary>Chi tiết, cấu hình và lịch sử <span aria-hidden="true">⌄</span></summary>
       <div className="p10-source-detail-body">
         <p className="p10-source-explanation">{config?.limitation||'Chưa có dữ liệu năng lực engine.'}</p>
