@@ -1,6 +1,7 @@
 package com.enterprise.codeintelligence.modules.ingestion.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -183,7 +184,7 @@ class IngestionIntegrationTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.kind").value("ZIP"))
             .andExpect(jsonPath("$.byteCount").value(
-                org.hamcrest.Matchers.greaterThan(2097152)));
+                greaterThan(2097152)));
         Integer stored=jdbc.queryForObject(
             "select count(*) from source_snapshot where kind='ZIP' and content is null and storage_key is not null",
             Integer.class);
