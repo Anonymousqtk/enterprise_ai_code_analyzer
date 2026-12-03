@@ -18,7 +18,7 @@ export function AnalysisSummary(p:Props){
   const verdict=c?.verification||''
   const header=!run?'Chưa có kết quả phân tích cho mã nguồn này':
     p.evidenceLoading?'Đang đối soát kết quả phân tích…':
-    verdict==='VERIFIED_LIMITED'?'Đã xác minh phạm vi Java lexical đang bật':
+    verdict==='VERIFIED_LIMITED'?'Đã xác minh các bộ kiểm tra Java đang bật':
     verdict==='INCOMPLETE'?'Dự án còn hạng mục chưa được phân tích đầy đủ':
     verdict==='UNVERIFIED'?'Chưa đủ bằng chứng để xác nhận lượt phân tích':
     'Kết quả phân tích đang được xác minh'
