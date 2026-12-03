@@ -35,7 +35,7 @@ jobs:
           name: p00-browser-screenshots
           path: p00-browser-artifacts/
           if-no-files-found: ignore
-      # GitHub checks out PR merge refs detached; agent resume must reject that state.
-      - name: P00 agent resume (branch push only)
-        if: github.event_name == 'push'
+      # P00 checkpoint is bound to the P00 branch. P01 has its own state.
+      - name: P00 agent resume (P00 branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/v4-enterprise-foundation'
         run: python scripts/ai/state.py resume

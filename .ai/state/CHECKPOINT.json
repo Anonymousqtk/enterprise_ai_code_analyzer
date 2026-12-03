@@ -2,37 +2,37 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P00",
-  "taskId": "P00-FOUNDATION-COMPLETE",
-  "status": "ready-for-review",
-  "workflow": "Lean-SDD-L3",
-  "step": "P00-technical-verification",
-  "lastVerifiedBranch": "feat/v4-enterprise-foundation",
-  "lastVerifiedCommit": "8046430df6e04b6e31dbe823813c3f708437e784",
+  "phase": "P01",
+  "taskId": "P01-APPLICATION-FOUNDATION",
+  "status": "in-progress",
+  "workflow": "Lean-SDD-L2",
+  "step": "backend-frontend-integration",
+  "lastVerifiedBranch": "feat/p01-application-foundation",
+  "lastVerifiedCommit": "a0b7e845ac7f29e7ef9ebf55fcf2dd85d1397020",
   "completed": [
-    "P00 specifications and governance",
-    "Responsive read-only Development Control Center",
-    "Cross-agent state CLI and regression tests",
-    "Repository hygiene, contracts and CI workflow"
+    "P00 governance and technical CI verified on parent branch",
+    "P01 branch created without modifying P00 or main",
+    "Java 21 + Spring Boot API source and tests authored",
+    "React + TypeScript + Vite dashboard source authored",
+    "P01 build/test workflow authored"
   ],
   "pending": [
-    "Owner signs off proposed architecture ADRs",
-    "P00 manual browser accessibility check",
-    "P01 implementation is explicitly not started"
+    "Run backend and frontend CI, diagnose failures",
+    "Commit reproducible frontend lockfile",
+    "Real browser and live API integration smoke test",
+    "Review P01 requirements before any next phase"
   ],
   "approvalRequired": [
-    "OIDC provider and token architecture",
-    "source code retention and tenant isolation",
-    "analyzer sandbox runtime and egress",
-    "licensed analyzer plugin choices",
-    "deployment architecture and budget"
+    "Formal owner P00 signoff and ADR disposition",
+    "Production OIDC/JWT provider",
+    "Analyzer worker sandbox, source data retention and licensing"
   ],
-  "nextAction": "Review P00 GitHub Actions, manually open p00/ dashboard, approve relevant ADRs. Only then authorize P01.",
+  "nextAction": "Validate P01 CI on actual branch, package lockfile, browser and live API. Keep P01 draft until verified.",
   "verification": {
-    "type": "P00 static/tooling CI",
-    "buildExecuted": false,
-    "testsExecuted": false,
-    "ciEvidence": "Check latest GitHub Actions run; do not infer live state from checkpoint."
+    "type": "source staged",
+    "backendBuildExecuted": false,
+    "frontendBuildExecuted": false,
+    "endToEndExecuted": false
   },
-  "notes": "lastVerifiedCommit is an ancestor reference. Resume permits fast-forward descendants but blocks divergence, branch mismatch and missing git worktree."
+  "notes": "P01 is authorized but security-sensitive ADRs remain proposed; no IAM, source analysis or data storage."
 }
