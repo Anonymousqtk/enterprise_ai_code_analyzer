@@ -129,7 +129,7 @@ class SourceExplorerIntegrationTest {
             .andExpect(status().isForbidden());
     }
     @Test void indexesCurrentDiskBackedP06SnapshotAndRetainsBytes() throws Exception {
-        byte[] bytes="import java.util.List;\\nclass A {}\\n"
+        byte[] bytes=("import java.util.List;" + (char)10 + "class A {}" + (char)10)
             .getBytes(StandardCharsets.UTF_8);
         var staged=quarantine.stage(new java.io.ByteArrayInputStream(bytes));
         UUID objectId=UUID.randomUUID();
