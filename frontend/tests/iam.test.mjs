@@ -27,3 +27,13 @@ test('role matrix is loaded from backend, shows denial and loading states', () =
   assert.match(hook, /controller\.abort\(\)/)
   assert.match(shell, /RolePermissionPage/)
 })
+
+test('initial load and hashchange use the identical route resolver', () => {
+  assert.match(shell, /function pageFromHash\(hash: string\)/)
+  assert.match(shell, /hash === '#access'\) return 'access'/)
+  assert.match(shell, /useState<Page>\(\(\) => pageFromHash\(window\.location\.hash\)\)/)
+  assert.match(shell, /const update = \(\) => setCurrentPage\(pageFromHash\(window\.location\.hash\)\)/)
+  assert.match(shell, /window\.addEventListener\('hashchange', update\)/)
+  assert.match(shell, /window\.removeEventListener\('hashchange', update\)/)
+  assert.match(shell, /currentPage === 'access' \? <RolePermissionPage \/>/)
+})

@@ -4,6 +4,15 @@ import { useEffect, useState } from 'react'
 import { IdentityPage } from '../pages/identity/IdentityPage'
 import { RolePermissionPage } from '../pages/iam/RolePermissionPage'
 
+type Page = 'overview' | 'identity' | 'access'
+
+// Resolve the URL consistently for first load, sidebar clicks and browser back/forward.
+export function pageFromHash(hash: string): Page {
+  if (hash === '#identity') return 'identity'
+  if (hash === '#access') return 'access'
+  return 'overview'
+}
+
 type NavigationEntry = { label: string; icon: IconName; href: string; available: boolean }
 const navigation: NavigationEntry[] = [
   { label: 'Overview', icon: 'grid', href: '#overview', available: true },
@@ -17,9 +26,9 @@ const navigation: NavigationEntry[] = [
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [currentPage, setCurrentPage] = useState(() => window.location.hash === '#identity' ? 'identity' : window.location.hash === '#access' ? 'access' : 'overview')
+  const [currentPage, setCurrentPage] = useState<Page>(() => pageFromHash(window.location.hash))
   useEffect(() => {
-    const update = () => setCurrentPage(window.location.hash === '#identity' ? 'identity' : 'overview')
+    const update = () => setCurrentPage(pageFromHash(window.location.hash))
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
