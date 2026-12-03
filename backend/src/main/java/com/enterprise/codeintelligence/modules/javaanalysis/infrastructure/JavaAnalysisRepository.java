@@ -87,7 +87,7 @@ public class JavaAnalysisRepository {
         int unsupported=(int)rules.stream().filter(r->"UNSUPPORTED".equals(r.status())).count();
         boolean evidence=!rules.isEmpty() && files.size()==run.javaFiles()
             && scanned==run.scannedFiles() && skipped==run.skippedFiles()
-            && !files.isEmpty();
+            ;
         String verification=!evidence?"UNVERIFIED":(scanned==run.javaFiles()
             && enabled>0 && enabled==executed)?"VERIFIED_LIMITED":"INCOMPLETE";
         var limitations=new ArrayList<String>();
