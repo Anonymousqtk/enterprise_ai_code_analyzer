@@ -19,14 +19,18 @@ class QualityGateTests(unittest.TestCase):
 
     def test_file_limit_classification(self):
         limits = json.loads((ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"))
-        self.assertEqual(classify(Path("backend/AccountController.java"), limits["backend"]["Controller"]["hard"])
+        self.assertEqual(
+            classify(Path("backend/AccountController.java"), limits),
+            limits["backend"]["Controller"]["hard"],
+        )
 
     def test_detect_secret_in_code(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / ".ai/rules").mkdir(parents=True)
             (root / ".ai/rules/CODE_LIMITS.json").write_text(
-                (ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"), encoding="utf-8"
+            )
             marker = "-----BEGIN " + "PRIVATE KEY-----"
             (root / "bad.js").write_text('const s = "' + marker + '";', encoding="utf-8")
             result = validate(root=root, paths=["bad.js"])
@@ -37,7 +41,8 @@ class QualityGateTests(unittest.TestCase):
             root = Path(temp)
             (root / ".ai/rules").mkdir(parents=True)
             (root / ".ai/rules/CODE_LIMITS.json").write_text(
-                (ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"), encoding="utf-8"
+            )
             (root / "fine.js").write_text("const x = 1;", encoding="utf-8")
             self.assertEqual(validate(root=root, paths=["fine.js"]), [])
 
