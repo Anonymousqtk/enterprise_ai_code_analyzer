@@ -1,0 +1,19 @@
+rules:
+  - id: p10.java.dynamic-jdbc-query
+    languages: [java]
+    severity: WARNING
+    message: "Dynamic JDBC SQL statement; review whether untrusted input reaches this query."
+    patterns:
+      - pattern-either:
+          - pattern: $STMT.executeQuery($SQL + $VALUE)
+          - pattern: $STMT.executeUpdate($SQL + $VALUE)
+  - id: p10.java.runtime-command-exec
+    languages: [java]
+    severity: WARNING
+    message: "Runtime command execution; validate input origin, allowlists and argument handling."
+    pattern: Runtime.getRuntime().exec($CMD)
+  - id: p10.java.weak-ecb-mode
+    languages: [java]
+    severity: ERROR
+    message: "ECB mode does not provide semantic security for repeated blocks."
+    pattern: Cipher.getInstance("AES/ECB/$MODE")
