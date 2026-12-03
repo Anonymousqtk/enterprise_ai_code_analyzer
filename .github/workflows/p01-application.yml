@@ -1,0 +1,73 @@
+name: p01-application
+on:
+  push:
+    branches: ["feat/p01-application-foundation"]
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/p01-application.yml"
+      - "docs/acceptance/P01.md"
+      - "scripts/quality/p01_contract.py"
+      - "scripts/quality/p01_browser_smoke.py"
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Backend Maven tests and package
+        run: mvn -B -ntp -f backend/pom.xml clean verify
+      - name: P01 source contract
+        run: python3 scripts/quality/p01_contract.py
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install lockfile dependencies
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: TypeScript typecheck + production build
+        run: npm run --prefix frontend check
+      - name: Frontend contract tests
+        run: npm run --prefix frontend test
+  integration:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build Spring Boot executable artifact
+        run: mvn -B -ntp -f backend/pom.xml package -DskipTests
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: P01 real backend + browser integration
+        run: python3 scripts/quality/p01_browser_smoke.py
+      - name: Upload screenshots showing online/offline states
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p01-browser-screenshots
+          path: p01-browser-artifacts/
+          if-no-files-found: ignore

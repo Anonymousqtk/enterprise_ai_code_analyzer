@@ -2,37 +2,40 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P00",
-  "taskId": "P00-FOUNDATION-COMPLETE",
+  "phase": "P01",
+  "taskId": "P01-APPLICATION-FOUNDATION",
   "status": "ready-for-review",
-  "workflow": "Lean-SDD-L3",
-  "step": "P00-technical-verification",
-  "lastVerifiedBranch": "feat/v4-enterprise-foundation",
-  "lastVerifiedCommit": "8046430df6e04b6e31dbe823813c3f708437e784",
+  "workflow": "Lean-SDD-L2",
+  "step": "technical-acceptance",
+  "lastVerifiedBranch": "feat/p01-application-foundation",
+  "lastVerifiedCommit": "a0b7e845ac7f29e7ef9ebf55fcf2dd85d1397020",
   "completed": [
-    "P00 specifications and governance",
-    "Responsive read-only Development Control Center",
-    "Cross-agent state CLI and regression tests",
-    "Repository hygiene, contracts and CI workflow"
+    "P01 source and feature branch committed independently from P00",
+    "Java 21 Spring Boot 4.0.10 API and tests",
+    "React TypeScript Vite Application Dashboard with online/offline API",
+    "npm package-lock.json and CI Maven/npm quality gates",
+    "Chrome integration verified on SHA ff412c4 in push CI; newer SHA review pending",
+    "P00 inherited quality CI verified on SHA 8fc4a88"
   ],
   "pending": [
-    "Owner signs off proposed architecture ADRs",
-    "P00 manual browser accessibility check",
-    "P01 implementation is explicitly not started"
+    "Confirm P01 CI success on final head and screenshots for online/offline states",
+    "Owner manual browser/accessibility review",
+    "P00 formal ADR and project owner acceptance remain pending",
+    "Do not start P02 until separately authorized"
   ],
   "approvalRequired": [
-    "OIDC provider and token architecture",
-    "source code retention and tenant isolation",
-    "analyzer sandbox runtime and egress",
-    "licensed analyzer plugin choices",
-    "deployment architecture and budget"
+    "P00 formal signoff and recorded ADR decisions",
+    "Identity provider and JWT tenancy architecture",
+    "Source retention, analyzer sandbox and plugin licenses"
   ],
-  "nextAction": "Review P00 GitHub Actions, manually open p00/ dashboard, approve relevant ADRs. Only then authorize P01.",
+  "nextAction": "Inspect latest P01 CI run + screenshots, review PR #2, collect owner signoff; keep P02 unstarted.",
   "verification": {
-    "type": "P00 static/tooling CI",
-    "buildExecuted": false,
-    "testsExecuted": false,
-    "ciEvidence": "Check latest GitHub Actions run; do not infer live state from checkpoint."
+    "type": "GitHub Actions",
+    "previousSuccessfulIntegrationCommit": "ff412c4d8a22169494ea28daeb0c4cdd769ee1b5",
+    "previousIntegrationRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016594804",
+    "p00Run": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016681760",
+    "lastCheckedHead": "8fc4a88f727ad13ee97fb60bed21611d78dda46e",
+    "finalCommitChecksPending": true
   },
-  "notes": "lastVerifiedCommit is an ancestor reference. Resume permits fast-forward descendants but blocks divergence, branch mismatch and missing git worktree."
+  "notes": "Last verified commit is P00 ancestry anchor; GitHub Actions PR merge checkouts are detached and excluded from agent resume. All security-sensitive ADRs remain proposals."
 }

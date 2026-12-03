@@ -18,7 +18,7 @@ class FoundationTests(unittest.TestCase):
         checkpoint = json.loads((ROOT / ".ai/state/CHECKPOINT.json").read_text(encoding="utf-8"))
         self.assertEqual(checkpoint["schemaVersion"], 1)
         self.assertTrue(checkpoint["nextAction"])
-        self.assertIn(checkpoint["status"], {"documentation-in-progress", "ready-for-review", "accepted", "blocked"})
+        self.assertIn(checkpoint["status"], {"documentation-in-progress", "in-progress", "ready-for-review", "accepted", "blocked"})
 
     def test_limits_are_not_zero(self):
         limits = json.loads((ROOT / ".ai/rules/CODE_LIMITS.json").read_text(encoding="utf-8"))

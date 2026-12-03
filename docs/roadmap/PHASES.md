@@ -1,11 +1,11 @@
 # Project delivery: one verifiable result and one screen per phase
 
-P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. Later phases are planned, not completed.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 application foundation is implemented in a separate stacked Draft PR pending final review. P02 and later are planned, not completed.
 
 | Phase | Outcome | Screen |
 |---|---|---|
 | P00 | Lean SDD rules, specs, checkpoint/agent handover, quality CI, design foundation | **Development Control Center** (static demo) |
-| P01 | Java/TS app foundation, real health APIs, build pipeline, responsive app shell | Application Dashboard |
+| P01 (technical review) | Java/TS app foundation, real health APIs, build pipeline, responsive app shell | **Application Dashboard** |
 | P02 | OIDC/JWT with session lifecycle and auth tests | Login / Users |
 | P03 | Tenant/project resource authorization + role/permission matrix | Role Permission Matrix |
 | P04 | Catalog DB/view/Flyway and admin API | Catalog Management |

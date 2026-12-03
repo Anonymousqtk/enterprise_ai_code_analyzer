@@ -1,44 +1,71 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**Version:** 4.0 · **Current phase:** P00 Development Foundation (review) · **Product runtime:** not implemented
+**Version:** 4.0 · **Current implementation:** P01 Application Foundation (in review)
 
-A multi-language code intelligence and risk analysis platform, not just a code-review report generator. Analyze ZIP projects, files, authorized GitHub repositories/PRs and code snippets; choose specialist analyzers; surface quality, architectural, security, dependency and performance risks; recommend remediation with evidence and verification.
+The intended product is a multi-language, evidence-driven code intelligence and risk assessment platform. The **working code today** is the application foundation: Spring Boot API, React dashboard, unit/integration tests and repository governance. ZIP/GitHub source ingestion, analyzer plugins, security findings, AI review and remediation are future phases, **not implemented**.
 
-## Run the P00 Development Control Center
-From repository root:
+## Start P01 Application Dashboard
+
+Requires Java 21, Maven 3.9+, Node.js 22.12+ and Git.
+
+```bash
+git switch feat/p01-application-foundation
+mvn -f backend/pom.xml spring-boot:run
+```
+
+In a second terminal at the repository root:
+
+```bash
+npm ci --prefix frontend
+npm run --prefix frontend dev
+```
+
+Open **http://127.0.0.1:5173/**. The dashboard calls the **real** `GET http://127.0.0.1:8080/api/v1/platform/status` through a Vite dev proxy. It shows **Offline** when backend is stopped.
+
+Standalone backend checks:
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/v1/platform/status
+curl -fsS http://127.0.0.1:8080/actuator/health
+```
+
+## Verify P01
+
+```bash
+mvn -B -ntp -f backend/pom.xml clean verify
+npm ci --prefix frontend
+npm run --prefix frontend check
+npm run --prefix frontend test
+python scripts/quality/p01_contract.py
+python scripts/quality/p01_browser_smoke.py
+```
+
+The browser integration test requires packaged backend jar, Chrome/Chromium and free ports 8080/5173. GitHub Actions automatically performs backend tests, TS compile, frontend tests and Chromium online/offline screenshots. See [P01 acceptance](docs/acceptance/P01.md).
+
+## P00 Development Control Center
+
 ```bash
 python -m http.server 8000
 ```
-Open **http://localhost:8000/p00/**. This read-only dashboard demonstrates P00 governance, tracked artifacts, technical gates and architecture approvals. It is **not** a code analyzer or P01 application.
 
-## Verify P00
-```bash
-python scripts/quality/check_repository.py
-python scripts/quality/quality_gate.py
-python -m unittest discover -s tests -p "test_*.py" -v
-node --test tests/dashboard.test.mjs
-python scripts/quality/browser_smoke.py
-python scripts/ai/state.py resume
-```
-Requires Python 3.12+, Node.js 22+ (tests only), Git (resume/quality gate), no paid LLM/other runtime dependencies. CI runs these commands.
+Open **http://localhost:8000/p00/**. This static view is a snapshot of P00 deliverables; not a deployed code analyzer. [P00 acceptance](docs/acceptance/P00.md).
 
-## Canonical documents
-- [Product spec V4](docs/product/PRODUCT_SPEC_V4.md)
-- [Architecture and ADR register](docs/architecture/ARCHITECTURE.md)
-- [Security model and threat matrix](docs/security/THREAT_MODEL.md)
-- [Plugin contract](docs/plugins/PLUGIN_CONTRACT.md)
-- [P00–P23 roadmap](docs/roadmap/PHASES.md)
-- [P00 acceptance](docs/acceptance/P00.md)
-- [Quality gates and test matrix](docs/quality/P00_TEST_MATRIX.md)
-- [Agent constitution and rules](AGENTS.md)
-- [Handover and token policy](docs/ai/HANDOVER_PROTOCOL.md)
+## AI development continuity
 
-## AI agent workflow
 ```bash
 python scripts/ai/state.py resume
 python scripts/ai/state.py handover
 ```
-Incoming agents must read AGENTS.md and checkpoint, inspect Git branch/diff, and avoid changing out-of-scope files. No implicit GitHub source writes.
 
-## Product architecture (proposals, not implemented)
-Java 21 / Spring Boot modular monolith; React TypeScript; PostgreSQL/Flyway; OIDC/JWT and resource/tenant RBAC; disposable sandboxed analyzer workers; dedicated analyzers for Java, C#, Python, JS/TS, SQL and staged other languages; optional governed LLM adapters. Relevant ADRs require approval before P01. No production-grade analyzer/security guarantee is made by P00.
+Read [AGENTS.md](AGENTS.md), [checkpoint](.ai/state/CHECKPOINT.json) and [Lean SDD constitution](.ai/constitution.md). Do not reset dirty work or continue when git branch/ancestry does not match.
+
+## Architecture and future phases
+
+- [V4 product specification](docs/product/PRODUCT_SPEC_V4.md)
+- [Architecture baseline and provisional P01 decision](docs/architecture/ADR_P01_IMPLEMENTATION.md)
+- [P00–P23 roadmap](docs/roadmap/PHASES.md)
+- [IAM/security threat model](docs/security/SECURITY_MODEL.md)
+- [Plugin architecture and language candidates](docs/plugins/PLUGIN_CONTRACT.md)
+- [Handover protocol](docs/ai/HANDOVER_PROTOCOL.md)
+
+**Safety boundary:** P01 is a localhost development foundation. It does not implement authorization, tenant isolation, artifact processing or scanning. Do not expose sensitive actions or source content until subsequent security phases and ADR approval.
