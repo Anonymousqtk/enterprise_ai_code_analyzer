@@ -4,6 +4,7 @@ import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos
 import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.CoverageView;
 import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaAnalysisService;
 import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaEngineCapabilityService;
+import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaFindingContextService;
 import tools.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.List;
@@ -19,8 +20,16 @@ import org.springframework.web.bind.annotation.*;
 public class JavaAnalysisController {
     private final JavaAnalysisService service;
     private final JavaEngineCapabilityService engines;
-    public JavaAnalysisController(JavaAnalysisService service,JavaEngineCapabilityService engines){
-        this.service=service;this.engines=engines;
+    private final JavaFindingContextService contexts;
+    public JavaAnalysisController(JavaAnalysisService service,JavaEngineCapabilityService engines,
+        JavaFindingContextService contexts){
+        this.service=service;this.engines=engines;this.contexts=contexts;
+    }
+    @GetMapping("/remediation/source-context")
+    public JavaFindingContextService.Context sourceContext(@PathVariable UUID orgId,
+        @PathVariable UUID projectId,@RequestParam String engine,
+        @RequestParam UUID runId,@RequestParam UUID findingId,Authentication actor)throws IOException{
+        return contexts.find(actor,orgId,projectId,engine,runId,findingId);
     }
     @GetMapping("/capabilities")
     public JsonNode capabilities(@PathVariable UUID orgId,@PathVariable UUID projectId,
