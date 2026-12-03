@@ -76,12 +76,25 @@ export function PolicyCenterPage(){
   }
   async function save(){
     if(!isUuid(org)||!isUuid(project)){setNotice('Hãy chọn Project hợp lệ.');return}
+    const chosen=profiles.find(item=>item.id===selected)
+    const trimmedName=name.trim()
+    if(!chosen&&(!/^[\\p{L}0-9][\\p{L}0-9 ._()/-]*$/u.test(trimmedName)
+      ||trimmedName.length<2||trimmedName.length>120)){
+      setNotice('Tên policy phải dài 2–120 ký tự, bắt đầu bằng chữ/số. Có thể dùng tiếng Việt, dấu cách, chấm, gạch nối và ngoặc.')
+      return
+    }
+    if(rules.length===0||choices.length!==rules.length
+      ||new Set(choices.map(item=>item.ruleCode)).size!==rules.length
+      ||choices.some(item=>!rules.some(rule=>rule.code===item.ruleCode)
+        ||!['INFO','LOW','MEDIUM','HIGH','CRITICAL'].includes(item.severity))){
+      setNotice('Danh mục quy tắc chưa đầy đủ hoặc có lựa chọn không hợp lệ. Hãy tải lại trang.')
+      return
+    }
     setPending(true);setNotice('')
     try{
-      const chosen=profiles.find(item=>item.id===selected)
       const result=chosen
         ?await api.update(org,project,chosen.id,chosen.currentVersion,choices)
-        :await api.create(org,project,name.trim(),choices)
+        :await api.create(org,project,trimmedName,choices)
       setProfiles(current=>[...current.filter(item=>item.id!==result.id),result]
         .sort((a,b)=>a.name.localeCompare(b.name)))
       setSelected(result.id)
@@ -131,7 +144,9 @@ export function PolicyCenterPage(){
           </select>
         </label>
         {!selectedProfile&&<label>Tên hồ sơ
-          <input maxLength={120} value={name} onChange={e=>setName(e.target.value)}/>
+          <input maxLength={120} value={name} onChange={e=>setName(e.target.value)}
+            aria-describedby="p09-name-help"/>
+          <small id="p09-name-help">2–120 ký tự; có thể dùng tên tiếng Việt, dấu chấm, ngoặc. Ví dụ: Java Quality (v2).</small>
         </label>}
         <p className="p09-muted">Owner/Manager có quyền lưu phiên bản. Viewer chỉ được xem. Mỗi lần cập nhật tạo một revision mới, không sửa lịch sử cũ.</p>
         <button type="button" disabled={pending||rules.length===0||!isUuid(project)}
