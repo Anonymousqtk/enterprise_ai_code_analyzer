@@ -8,6 +8,7 @@ import { CoverageEvidence } from './CoverageEvidence'
 import { LanguageScope } from './LanguageScope'
 import { JavaEngineReadiness } from './JavaEngineReadiness'
 import { PmdEnginePanel } from './PmdEnginePanel'
+import { SourceEnginePanel } from './SourceEnginePanel'
 import { FindingsReview } from './FindingsReview'
 import './java-analysis.css'
 
@@ -38,6 +39,8 @@ export function JavaAnalysisPage(){
       <a href="#p10-languages">Ngôn ngữ</a>
       <a href="#p10-engines">Engine</a>
       <a href="#p10-pmd">PMD</a>
+      <a href="#p10-checkstyle">Checkstyle</a>
+      <a href="#p10-semgrep">Semgrep</a>
       <a href="#p10-evidence">Độ bao phủ</a>
       <a href="#p10-findings">Tín hiệu phát hiện</a>
     </nav>
@@ -78,6 +81,14 @@ export function JavaAnalysisPage(){
     <JavaEngineReadiness org={w.org} project={w.project}/>
     <PmdEnginePanel org={w.org} project={w.project} snapshot={w.snapshot}
       javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
+        .filter(lang=>lang.language==='Java')
+        .reduce((sum,lang)=>sum+lang.files,0)??0}/>
+    <SourceEnginePanel engine="checkstyle" org={w.org} project={w.project}
+      snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
+        .filter(lang=>lang.language==='Java')
+        .reduce((sum,lang)=>sum+lang.files,0)??0}/>
+    <SourceEnginePanel engine="semgrep" org={w.org} project={w.project}
+      snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
         .filter(lang=>lang.language==='Java')
         .reduce((sum,lang)=>sum+lang.files,0)??0}/>
     <CoverageEvidence run={w.currentRun} coverage={w.coverage} loading={w.evidenceLoading}/>
