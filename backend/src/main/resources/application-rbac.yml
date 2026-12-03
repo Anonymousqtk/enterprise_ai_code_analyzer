@@ -19,3 +19,7 @@ app:
     enabled: true
   ingestion:
     quarantine-root: ${SOURCE_QUARANTINE_ROOT:.local/source-quarantine}
+  plugins:
+    sandbox:
+      enabled: ${P08_SANDBOX_ENABLED:false}
+      image: ${P08_SANDBOX_IMAGE:}
