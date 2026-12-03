@@ -29,9 +29,12 @@ export function useJavaAnalysisWorkspace(){
     useJavaEvidence(org,project,selectedRun,refresh,setError)
 
   useEffect(()=>{
-    const controller=new AbortController()
     setSources([]);setProfiles([]);setHistory([])
     setSnapshot('');setProfile('');setSelectedRun('')
+  },[org,project])
+
+  useEffect(()=>{
+    const controller=new AbortController()
     if(!isUuid(org)||!isUuid(project)){setLoading(false);return}
     setLoading(true)
     Promise.all([snapshots(org,project,controller.signal),
