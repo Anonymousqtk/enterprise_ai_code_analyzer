@@ -70,7 +70,7 @@ public class PolicyService {
     }
     private static boolean validProfileName(String name) {
         return name.length()>=2&&name.length()<=120
-            &&name.matches("[\\\\p{L}0-9][\\\\p{L}0-9 ._()/-]*");
+            &&name.matches("[\\p{L}0-9][\\p{L}0-9 ._()/-]*");
     }
     private List<RuleChoice> validate(List<RuleChoice> selection) {
         var definitions=repo.rules();
