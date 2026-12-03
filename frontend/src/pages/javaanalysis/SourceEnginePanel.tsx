@@ -59,58 +59,79 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount}:{
     finally{setRunning(false)}
   }
   const chosen=history.find(item=>item.id===runId)
-  return <section id={'p10-'+engine} className="panel p10-pmd" aria-labelledby={'p10-'+engine+'-title'}>
-    <div className="p10-section-head"><div>
-      <span className="micro-label">P10.2 / SOURCE-ONLY ENGINE</span>
-      <h2 id={'p10-'+engine+'-title'}>{names[engine]}</h2>
-      <p>{engine==='checkstyle'?
-        'Đối chiếu chuẩn định dạng, naming, import và cấu trúc Java. Không xác minh bảo mật.':
-        'Kiểm tra quy tắc Java bảo mật cục bộ, không gửi source ra Internet; chưa có phân tích liên file phiên bản thương mại.'}</p>
-    </div><span className={'p10-tag '+(config?.ready?'p10-tag--ok':'p10-tag--warn')}>
-      {config?.ready?'Sẵn sàng chạy':'Chưa đủ điều kiện'}</span></div>
-    <div className="p10-pmd-toolbar">
-      <div className="p10-readiness">
-        <strong>{loading?'Đang xác minh Docker…':config?.ready?'Engine đã cấu hình':
-          'Không thể chạy engine'}</strong>
-        <small>{config?.ready?config.limitation:
-          config?.nextStep||'Kiểm tra kết nối backend và quyền truy cập Project.'}</small>
-        {config&&!config.ready&&<small>Mã nguyên nhân: {config.reasonCode}</small>}
-        {javaCount===0&&<small>Snapshot P07 chưa có file Java để quét.</small>}
+  const isReady=Boolean(config?.ready&&javaCount>0&&isUuid(snapshot))
+  const statusText=loading?'Đang kiểm tra':config?.ready
+    ?javaCount>0?'Sẵn sàng':'Thiếu mã Java'
+    :config?.reasonCode==='DISABLED'?'Chưa bật'
+    :config?.reasonCode==='IMAGE_NOT_LOCAL'?'Thiếu Docker image':'Cần cấu hình'
+  const latest=history.find(item=>item.snapshotId===snapshot)
+  return <section id={'p10-'+engine} className="panel p10-source-card"
+    aria-labelledby={'p10-'+engine+'-title'}>
+    <div className="p10-source-top">
+      <div className="p10-source-heading">
+        <h3 id={'p10-'+engine+'-title'}>{names[engine].split(' – ')[0]}</h3>
+        <span className={'p10-tag '+(isReady?'p10-tag--ok':'p10-tag--muted')}
+          role="status">{statusText}</span>
       </div>
-      <button type="button" className="p10-primary"
-        disabled={!config?.ready||javaCount===0||!isUuid(snapshot)||running}
-        onClick={()=>void scan()}>{running?'Đang quét mã nguồn…':'Chạy '+names[engine].split(' – ')[0]}</button>
+      <p className="p10-source-subtitle">{engine==='checkstyle'
+        ?'Quy ước, định dạng và cấu trúc Java'
+        :'Phát hiện dấu hiệu bảo mật Java'}</p>
     </div>
-    {error&&<p className="p10-alert" role="alert">{error}</p>}
-    {notice&&<p className="p10-pmd-notice" role="status">{notice}</p>}
-    <div className="p10-pmd-history">
-      <label htmlFor={'p10-'+engine+'-history'}>Lịch sử quét của snapshot</label>
-      <select id={'p10-'+engine+'-history'} value={runId} onChange={e=>setRunId(e.target.value)}>
-        <option value="">Chưa chọn lượt phân tích</option>
-        {history.filter(item=>item.snapshotId===snapshot).map(item=>
-          <option key={item.id} value={item.id}>
-            {new Date(item.createdAt).toLocaleString('vi-VN')} · {item.status} · {item.findingCount} findings
-          </option>)}
-      </select>
-    </div>
-    {chosen&&<>
-      <div className="p10-pmd-summary">
-        <strong>Trạng thái: {chosen.status}</strong>
-        <span>{chosen.findingCount} tín hiệu · {chosen.evidenceFiles}/{chosen.javaFiles} file được nêu trong báo cáo</span>
-        <small>{chosen.engineVersion} · {chosen.failureReason||'Không ghi nhận lỗi worker'}</small>
-        <p>Đây là số file có bằng chứng từ báo cáo, KHÔNG phải chứng nhận toàn bộ mã Java đã được phân tích.</p>
+    <div className="p10-source-bottom">
+      <div className="p10-source-meta">
+        <span>{latest?latest.findingCount+' tín hiệu ở lần quét gần nhất':'Chưa có lượt quét'}</span>
+        {config&&!config.ready&&<span className="p10-source-blocker">{config.reasonCode}</span>}
       </div>
-      <div className="p10-table-scroll"><table className="p10-table">
-        <thead><tr><th>Quy tắc</th><th>Độ ưu tiên</th><th>File và dòng</th><th>Gợi ý</th></tr></thead>
-        <tbody>{findings.map(item=><tr key={item.id}>
-          <td><strong>{item.ruleCode}</strong></td>
-          <td>{item.priority}/5</td><td><code>{item.path}:{item.lineNumber}</code></td>
-          <td>{item.description}</td>
-        </tr>)}
-        {findings.length===0&&<tr><td colSpan={4}>
-          Không có tín hiệu trong báo cáo này. Kết quả không chứng minh mã nguồn an toàn.
-        </td></tr>}</tbody>
-      </table></div>
-    </>}
+      <button type="button" className="p10-primary p10-source-run"
+        disabled={!isReady||running} onClick={()=>void scan()}>
+        {running?'Đang quét…':'Chạy '+names[engine].split(' – ')[0]}
+      </button>
+    </div>
+    {!isReady&&<p className="p10-source-hint">
+      {javaCount===0&&isUuid(snapshot)
+        ?'Snapshot này không có file Java.'
+        :config?.reasonCode==='DISABLED'
+          ?'Chưa bật trong backend. Mở hướng dẫn để cấu hình.'
+          :config?.nextStep||'Kiểm tra kết nối backend và cấu hình engine.'}
+    </p>}
+    {error&&<p className="p10-source-feedback p10-source-feedback--error" role="alert">{error}</p>}
+    {notice&&<p className="p10-source-feedback" role="status">{notice}</p>}
+    <details className="p10-source-details" open={Boolean(chosen)}>
+      <summary>Chi tiết, cấu hình và lịch sử <span aria-hidden="true">⌄</span></summary>
+      <div className="p10-source-detail-body">
+        <p className="p10-source-explanation">{config?.limitation||'Chưa có dữ liệu năng lực engine.'}</p>
+        {!config?.ready&&<p className="p10-source-explanation">
+          <strong>Cần làm:</strong> {config?.nextStep||'Kiểm tra backend.'}
+          {config&&<small> Mã: {config.reasonCode}</small>}
+        </p>}
+        <label className="p10-source-history-label" htmlFor={'p10-'+engine+'-history'}>Lịch sử quét snapshot</label>
+        <select id={'p10-'+engine+'-history'} value={runId} onChange={e=>setRunId(e.target.value)}>
+          <option value="">Chưa có lượt được chọn</option>
+          {history.filter(item=>item.snapshotId===snapshot).map(item=>
+            <option key={item.id} value={item.id}>
+              {new Date(item.createdAt).toLocaleString('vi-VN')} · {item.status} · {item.findingCount} tín hiệu
+            </option>)}
+        </select>
+        {chosen&&<>
+          <div className="p10-source-run-meta">
+            <strong>{chosen.status}</strong>
+            <span>{chosen.findingCount} tín hiệu · {chosen.evidenceFiles}/{chosen.javaFiles} file xuất hiện trong báo cáo</span>
+            <small>{chosen.engineVersion} · {chosen.failureReason||'Không ghi nhận lỗi worker'}</small>
+          </div>
+          <div className="p10-table-scroll"><table className="p10-table">
+            <thead><tr><th>Quy tắc</th><th>Ưu tiên</th><th>File / dòng</th><th>Gợi ý</th></tr></thead>
+            <tbody>{findings.map(item=><tr key={item.id}>
+              <td><strong>{item.ruleCode}</strong></td>
+              <td>{item.priority}/5</td><td><code>{item.path}:{item.lineNumber}</code></td>
+              <td>{item.description}</td>
+            </tr>)}
+            {findings.length===0&&<tr><td colSpan={4}>
+              Chưa có tín hiệu trong báo cáo; không chứng minh mã nguồn an toàn.
+            </td></tr>}</tbody>
+          </table></div>
+          <p className="p10-source-note">Số file được nêu trong báo cáo KHÔNG phải chứng nhận toàn bộ mã Java đã được phân tích.</p>
+        </>}
+      </div>
+    </details>
   </section>
 }
