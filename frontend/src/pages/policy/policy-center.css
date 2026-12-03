@@ -1,0 +1,18 @@
+.p09-panel{margin-bottom:18px}
+.p09-panel h2{font-size:18px;color:#234558;margin:9px 0 17px}
+.p09-filters,.p09-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.p09-panel label{display:grid;gap:7px;font-size:12px;font-weight:650;color:#607b8e;margin-bottom:14px}
+.p09-panel input:not([type=checkbox]),.p09-panel select{min-width:0;width:100%;padding:11px;border:1px solid #dce8ed;border-radius:8px;background:#fff;color:#24425b}
+.p09-panel button{border:0;border-radius:8px;background:#0a9686;color:#fff;padding:12px 17px;font-weight:700}
+.p09-panel button:disabled{opacity:.45}
+.p09-muted,.p09-rule p{color:#718b9d;font-size:12px;line-height:1.65}
+.p09-notice{padding:12px;background:#f1f6f7;border-radius:8px;color:#355d70}
+.p09-rule{border-bottom:1px solid #e2ebef;padding:12px 0;display:flex;justify-content:space-between;gap:16px}
+.p09-rule strong{display:block;font-size:13px;color:#234558}
+.p09-rule small{display:block;color:#718b9d;font-size:11px;margin-top:4px}
+.p09-controls{min-width:115px}
+.p09-controls label:first-child{display:flex;align-items:center;gap:8px}
+.p09-controls input[type=checkbox]{width:auto}
+.p09-table{width:100%;border-collapse:collapse;font-size:12px}
+.p09-table th,.p09-table td{text-align:left;padding:12px;border-bottom:1px solid #e3edf1}
+@media(max-width:880px){.p09-filters,.p09-layout{grid-template-columns:1fr}.p09-rule{flex-direction:column}}

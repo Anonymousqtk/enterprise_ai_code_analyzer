@@ -1,6 +1,6 @@
 # Project delivery: one verifiable result and one screen per phase
 
-P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 was tested and accepted by the project owner. P04 Catalog Management was tested and accepted by the owner; P05 Projects was tested and accepted by the owner. P06 secure source intake was accepted by the owner. P07 Source Explorer was accepted by the owner; P08 Plugin Center and sandbox execution is in implementation and technical review. P09 onward remain planned.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 was tested and accepted by the project owner. P04 Catalog Management was tested and accepted by the owner; P05 Projects was tested and accepted by the owner. P06 secure source intake was accepted by the owner. P07 Source Explorer and the P08 metadata probe were accepted by the owner after a real Docker PASS in local development. P09 Rule & Policy Center is implemented on its own feature branch and undergoing CI/owner acceptance; P10 onward remain planned.
 
 | Phase | Outcome | Screen |
 |---|---|---|
