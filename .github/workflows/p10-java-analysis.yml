@@ -60,8 +60,9 @@ jobs:
             --user=65534:65534 --tmpfs=/tmp:rw,nosuid,size=64m \
             --env HOME=/tmp \
             --mount "type=bind,source=$PWD/docs/fixtures/p10,target=/scan,readonly" \
+            --mount "type=bind,source=$PWD/config/java-analysis,target=/rules,readonly" \
             "$image" check -d /scan \
-            -R category/java/errorprone.xml,category/java/bestpractices.xml,category/java/design.xml,category/java/performance.xml,category/java/multithreading.xml,category/java/security.xml \
+            -R /rules/P10_PMD_DEEP_RULESET.xml \
             -f json --no-fail-on-violation > /tmp/p10-pmd-ci.json
           python3 - <<'PY'
           import json
