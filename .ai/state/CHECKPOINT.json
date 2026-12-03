@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10.1-JAVA-AST-FOUNDATION",
+  "taskId": "P10.2-ENTERPRISE-MULTI-ENGINE-FOUNDATION",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "ast-five-rule-implementation-ci-and-owner-validation-pending",
+  "step": "engine-capability-truth-api-ui-ci-and-enterprise-spec-implemented; deep-external-workers-not-integrated",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -32,19 +32,25 @@
     "P10.1 AST parse failures are recorded SKIPPED_PARSE_ERROR, covered by Flyway V12 and negative test",
     "P10.1 analyzer version p10-ast-1.0 and legacy lexical runs remain immutable",
     "P10.1 updated dashboard wording and coverage evidence, policy rule counts based on active AST scanner",
-    "P10.1 quality gate and local Windows acceptance guide added"
+    "P10.1 quality gate and local Windows acceptance guide added",
+    "P10 V2 enterprise Java multi-engine architecture and rule-domain/standards mapping spec added",
+    "Machine-readable P10 engine capabilities record Java AST only as IMPLEMENTED_LIMITED; external PMD, Checkstyle, SpotBugs, Find Security Bugs, CodeQL, Semgrep, SonarQube, OpenRewrite truthfully NOT_INTEGRATED",
+    "P10 engine capability truth gate added to CI with no false DEEP_SCAN_READY claim",
+    "Project-scoped /java-analysis/capabilities API and Engine Readiness UI added to show missing deep scan engines",
+    "Quality Gate explicitly blocks P10 closure until real external engines run with isolated workers and traceable evidence"
   ],
   "pending": [
-    "P10.1 exact latest commit CI pass and owner Java sample verification",
-    "P10.2 semantic rule accuracy / gold corpus, cross-file symbol resolution and dataflow",
-    "P10.3 hardened independent parser worker resource constraints",
-    "P10.4 UX acceptance and comprehensive regression",
-    "P10.5 formal owner sign-off required before P11"
+    "P10 deep analysis: isolated PMD + Checkstyle source-only adapters not implemented",
+    "P10 deep analysis: approved build-context worker and SpotBugs + Find Security Bugs not implemented",
+    "P10 deep analysis: CodeQL/Semgrep cross-method taint and source-sink evidence not implemented",
+    "P10 native SARIF merge/dedup, contextual SQL/JPA/security results, thresholds and performance benchmark not implemented",
+    "P10 latest capability API/UI/CI commit verification and owner acceptance",
+    "P10.5 owner sign-off before P11"
   ],
   "approvalRequired": [
-    "Do not start P11 without explicit owner acceptance after P10.5"
+    "Do not start P11 before P10 full multi-engine Quality Gate and owner approval"
   ],
-  "nextAction": "Verify latest CI then owner tests five-rule AST analysis on a real Java snapshot; compare P10 quality gate.",
+  "nextAction": "Confirm latest P10 GitHub Actions, then integrate isolated source-only PMD/Checkstyle engines with execution evidence; do not claim existing AST scans are comprehensive.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -57,7 +63,9 @@
     "p10UxCiPassed": false,
     "p10UxOwnerAccepted": false,
     "p10AstOwnerAccepted": false,
-    "p10PhaseClosed": false
+    "p10PhaseClosed": false,
+    "p10DeepScanIntegrated": false,
+    "p10EngineCapabilitiesOwnerAccepted": false
   },
-  "notes": "Five AST detectors are low-confidence syntax signals, not full semantic/dataflow or guaranteed false-positive-free security findings. Keep P11 blocked."
+  "notes": "As of 2026-12-03 only 5 AST heuristic signals execute. PMD, SpotBugs, CodeQL, Semgrep etc are not integrated despite enterprise target specification. No compliance certification implied."
 }
