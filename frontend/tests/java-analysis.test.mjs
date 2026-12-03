@@ -90,7 +90,7 @@ test('P10 native PMD panel is scoped, disabled unless configured, and never clai
 
 test('P10 engine status distinguishes PMD opt-in from verified deep-scan',()=>{
   assert.match(api,/EXPERIMENTAL_OPT_IN/)
-  assert.match(engines,/PMD thử nghiệm/)
+  assert.match(engines,/Thử nghiệm · Cần cấu hình/)
 })
 
 test('P10 PMD informs operators when Docker is not ready',()=>{
