@@ -24,3 +24,15 @@ On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, fronte
 - Tests: `PolicyIntegrationTest`, `frontend/tests/policy.test.mjs`, GitHub Actions `p09-rule-policies` and p09 browser smoke.
 - Current state: tests authored, not yet verified PASS. Owner must run in real Keycloak session after CI green; do not claim completed.
 - Non-goals: running untrusted source, dependency scanning, findings, AI analysis, P10.
+
+
+## P10 handover (2026-12-03, CI pending)
+- Branch: `feat/p10-java-analysis` from P09.
+- Source: authorized P07 indexed P06 snapshot; checksum validation; read-only bounded data parsing; never compile, execute or import user classes.
+- Persistence: V10 Java analysis run/findings including actor, tenant, immutable policy revision ID and analyzer version.
+- Implemented heuristics: unused import, SQL literal concatenation, potential credential literal. No secrets in findings. LOW confidence.
+- Unsupported P09 rules: complex methods, resource leaks; marked by PARTIAL when enabled.
+- API route: `/api/v1/organizations/{orgId}/projects/{projectId}/java-analysis/runs` POST+GET; GET `/runs/{runId}/findings`.
+- Frontend `/#java-analysis` with run history and findings.
+- Tests: scanner unit, PostgreSQL integration tests, frontend contract and CI browser smoke; execution results must be verified before PASS claims.
+- No P11 changes authorized.
