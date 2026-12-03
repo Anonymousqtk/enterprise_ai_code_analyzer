@@ -4,7 +4,7 @@
   "version": "4.0",
   "phase": "P09",
   "taskId": "P09-RULE-POLICY-CENTER",
-  "status": "in-review",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
   "step": "implementation-committed-ci-pending",
   "lastVerifiedBranch": "feat/p09-rule-policy-center",
