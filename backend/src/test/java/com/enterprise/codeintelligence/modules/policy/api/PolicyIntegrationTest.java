@@ -132,6 +132,11 @@ class PolicyIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"expectedVersion\":1,\"rules\":[]}"))
             .andExpect(status().isBadRequest());
+        String stale=body("Ignored").replace("\"name\":\"Ignored\",",
+            "\"expectedVersion\":1,");
+        mvc.perform(put(base(org)+"/profiles/"+id).with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(stale))
+            .andExpect(status().isConflict());
         mvc.perform(get(base(org)+"/profiles/"+id+"/revisions").with(actor("viewer")))
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].version").value(2))
