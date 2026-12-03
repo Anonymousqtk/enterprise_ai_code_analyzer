@@ -26,5 +26,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: P00 dashboard behavior tests
         run: node --test tests/dashboard.test.mjs
-      - name: P00 resume smoke test
+      # Pull requests are checked out as detached merge commits. A real
+      # agent resume must reject detached/mismatched branches, by design.
+      - name: P00 resume smoke test (branch push only)
+        if: github.event_name == 'push'
         run: python scripts/ai/state.py resume
