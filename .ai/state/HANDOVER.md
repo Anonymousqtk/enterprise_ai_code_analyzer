@@ -46,3 +46,21 @@ On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, fronte
 - Security: P03 resource-scoped authenticated backend remains authoritative; frontend is only presentation. Never infer 'safe' from zero findings or mark unverified historical runs as PASS.
 - Tests: `frontend/tests/java-analysis.test.mjs`, `p10_browser_smoke.py` extended to check key dashboard elements; latest branch CI and authenticated local acceptance still to be recorded.
 - UX spec / acceptance: `docs/ux/P10_DASHBOARD_REDESIGN.md`. Do not start P11 without P10 owner approval.
+
+## P10.1 AST upgrade handover (2026-12-03; not final P10 acceptance)
+
+- Continue on branch `feat/p10-java-analysis`. **Do not start P11.**
+- Dependency: `javaparser-core:3.28.2` pinned in `backend/pom.xml`.
+- New `JavaAstScanner` parses Java 21 AST in-process and emits LOW-confidence signals for
+  unused imports, dynamic SQL concatenation, likely secret literals, approximate complexity
+  and possible resource lifetime errors. No source execution. Semantic interpretation and taint
+  are NOT implemented yet; `JavaHeuristicScanner` remains for legacy tests, not active run path.
+- `JavaAnalysisService` uses AST and marks syntax failures `SKIPPED_PARSE_ERROR`;
+  Flyway `V12__java_ast_coverage.sql` updates evidence constraint without touching historical runs.
+- New analysis runs are versioned `p10-ast-1.0`; legacy `p10-lexical-1.0` runs remain unchanged.
+- Tests: `JavaAstScannerTest` unit/negative test cases, `JavaAnalysisIntegrationTest` updated for
+  5/5 executed rules and failed parses. CI results must be verified at **latest commit**.
+- UI: localized rule evidence labels distinguish AST from legacy lexical, and document that the AST
+  is not semantic resolution or complete security analysis.
+- Manual Windows guide: `docs/guides/P10_LOCAL_WINDOWS.md` section 6.
+- Mandatory P10 closure gate: `docs/acceptance/P10_QUALITY_GATE.md`.
