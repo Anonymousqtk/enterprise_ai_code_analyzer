@@ -32,3 +32,13 @@ p10:
   pmd:
     enabled: ${P10_PMD_ENABLED:false}
     image: ${P10_PMD_IMAGE:}
+
+# P10 optional source-only engines; never enabled without operator-approved local images.
+  checkstyle:
+    enabled: ${P10_CHECKSTYLE_ENABLED:false}
+    image: ${P10_CHECKSTYLE_IMAGE:}
+    jar: ${P10_CHECKSTYLE_JAR:}
+    jar-sha256: ${P10_CHECKSTYLE_JAR_SHA256:}
+  semgrep:
+    enabled: ${P10_SEMGREP_ENABLED:false}
+    image: ${P10_SEMGREP_IMAGE:}
