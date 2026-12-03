@@ -57,6 +57,25 @@ public class JavaCoverageRepository {
         int enabled=(int)rules.stream().filter(r->!"DISABLED".equals(r.status())).count();
         int executed=(int)rules.stream().filter(r->"EXECUTED".equals(r.status())).count();
         int unsupported=(int)rules.stream().filter(r->"UNSUPPORTED".equals(r.status())).count();
+        boolean evidence=integrityMatches(org,project,id,run,files,rules,scanned,skipped);
+        String verification=!evidence?"UNVERIFIED":(scanned==run.javaFiles()
+            && enabled>0 && enabled==executed)?"VERIFIED_LIMITED":"INCOMPLETE";
+        var limitations=new ArrayList<String>();
+        if(!evidence)limitations.add("Manifest, policy revision, index or findings mismatch; legacy runs require rescan");
+        if(run.javaFiles()==0)limitations.add("Snapshot has no indexed Java files");
+        if(nonJavaFiles>0)limitations.add(nonJavaFiles+
+            " non-Java snapshot files are outside P10 analyzer scope");
+        if(skipped>0)limitations.add("Some Java files were skipped; inspect per-file reasons");
+        if(unsupported>0)limitations.add("Enabled policy rules have no implemented detector");
+        if(enabled==0)limitations.add("No enabled policy rules");
+        limitations.add("Only conservative lexical heuristics; NOT full Java, AST, data-flow or security verification");
+        return new CoverageView(id,verification,totalSnapshotFiles,nonJavaFiles,
+            run.javaFiles(),scanned,skipped,
+            enabled,executed,unsupported,files,rules,limitations);
+    }
+    private boolean integrityMatches(UUID org,UUID project,UUID id,
+            JavaAnalysisDtos.RunView run,List<FileCoverage> files,List<RuleCoverage> rules,
+            int scanned,int skipped){
         List<String> expectedPaths=jdbc.query("""
             select f.path from source_file_index f join java_analysis_run r
             on f.snapshot_id=r.snapshot_id and f.organization_id=r.organization_id
@@ -64,6 +83,29 @@ public class JavaCoverageRepository {
             where r.id=? and r.organization_id=? and r.project_id=?
               and lower(f.language)='java'
             """,(rs,n)->rs.getString(1),id,org,project);
+        boolean rulesMatch=ruleSnapshotMatches(org,project,id,rules);
+        Set<String> actualPaths=new HashSet<>();
+        for(var file:files)actualPaths.add(file.path());
+        boolean fileSetMatches=expectedPaths.size()==run.javaFiles()
+            && expectedPaths.size()==actualPaths.size()
+            && actualPaths.equals(new HashSet<>(expectedPaths));
+        Integer actualFindings=jdbc.queryForObject("""
+            select count(*) from java_analysis_finding where run_id=?
+            """,Integer.class,id);
+        String currentIndexSha=jdbc.queryForObject("""
+            select i.sha256 from source_index i join java_analysis_run r
+            on i.snapshot_id=r.snapshot_id and i.organization_id=r.organization_id
+              and i.project_id=r.project_id
+            where r.id=? and r.organization_id=? and r.project_id=?
+            """,String.class,id,org,project);
+        return !rules.isEmpty() && files.size()==run.javaFiles()
+            && scanned==run.scannedFiles() && skipped==run.skippedFiles()
+            && rulesMatch && fileSetMatches && actualFindings!=null
+            && actualFindings==run.findingCount()
+            && run.sourceSha256().equals(currentIndexSha);
+    }
+    private boolean ruleSnapshotMatches(UUID org,UUID project,UUID id,
+            List<RuleCoverage> rules){
         record ExpectedRule(String code,int version,boolean enabled) {}
         List<ExpectedRule> expectedRules=jdbc.query("""
             select pr.rule_code,pr.rule_version,pr.enabled from policy_revision_rule pr
@@ -80,38 +122,6 @@ public class JavaCoverageRepository {
                 ||(expected.enabled()?"DISABLED".equals(item.status())
                     :!"DISABLED".equals(item.status())))rulesMatch=false;
         }
-        Set<String> actualPaths=new HashSet<>();
-        for(var file:files)actualPaths.add(file.path());
-        boolean fileSetMatches=expectedPaths.size()==run.javaFiles()
-            && expectedPaths.size()==actualPaths.size()
-            && actualPaths.equals(new HashSet<>(expectedPaths));
-        Integer actualFindings=jdbc.queryForObject("""
-            select count(*) from java_analysis_finding where run_id=?
-            """,Integer.class,id);
-        String currentIndexSha=jdbc.queryForObject("""
-            select i.sha256 from source_index i join java_analysis_run r
-            on i.snapshot_id=r.snapshot_id and i.organization_id=r.organization_id
-              and i.project_id=r.project_id
-            where r.id=? and r.organization_id=? and r.project_id=?
-            """,String.class,id,org,project);
-        boolean evidence=!rules.isEmpty() && files.size()==run.javaFiles()
-            && scanned==run.scannedFiles() && skipped==run.skippedFiles()
-            && rulesMatch && fileSetMatches && actualFindings!=null
-            && actualFindings==run.findingCount()
-            && run.sourceSha256().equals(currentIndexSha);
-        String verification=!evidence?"UNVERIFIED":(scanned==run.javaFiles()
-            && enabled>0 && enabled==executed)?"VERIFIED_LIMITED":"INCOMPLETE";
-        var limitations=new ArrayList<String>();
-        if(!evidence)limitations.add("Manifest, policy revision, index or findings mismatch; legacy runs require rescan");
-        if(run.javaFiles()==0)limitations.add("Snapshot has no indexed Java files");
-        if(nonJavaFiles>0)limitations.add(nonJavaFiles+
-            " non-Java snapshot files are outside P10 analyzer scope");
-        if(skipped>0)limitations.add("Some Java files were skipped; inspect per-file reasons");
-        if(unsupported>0)limitations.add("Enabled policy rules have no implemented detector");
-        if(enabled==0)limitations.add("No enabled policy rules");
-        limitations.add("Only conservative lexical heuristics; NOT full Java, AST, data-flow or security verification");
-        return new CoverageView(id,verification,totalSnapshotFiles,nonJavaFiles,
-            run.javaFiles(),scanned,skipped,
-            enabled,executed,unsupported,files,rules,limitations);
+        return rulesMatch;
     }
 }
