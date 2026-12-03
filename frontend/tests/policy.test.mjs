@@ -23,3 +23,15 @@ test('P09 UI communicates immutable versions and no Java analysis',()=>{
   assert.match(page,/Lịch sử phiên bản/)
   assert.match(page,/aria-labelledby="policy-title"/)
 })
+
+test('P09 ignores aborted project lookups and keeps saved profile selected',()=>{
+  assert.match(page,/if\(!controller\.signal\.aborted\)setProjectError/)
+  assert.match(page,/setProfiles\(current=>/)
+  assert.match(page,/setSelected\(result\.id\)/)
+  assert.doesNotMatch(page,/setRefresh\(value=>value\+1\)/)
+})
+test('P09 organization recovery exposes the actual Workspace API error',()=>{
+  assert.match(page,/setOrgError\(error instanceof Error/)
+  assert.match(page,/Thử tải lại tổ chức/)
+  assert.match(page,/if\(!controller\.signal\.aborted\)setOrgError/)
+})
