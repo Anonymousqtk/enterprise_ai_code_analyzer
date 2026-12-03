@@ -1,7 +1,7 @@
 import type { JavaCoverage, JavaFinding, JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
 export type Action = {id:string;level:'high'|'medium'|'info';title:string;detail:string;href?:string;linkText?:string}
 export type ProjectContext={
-  hasProject:boolean; hasSnapshot:boolean; indexed:boolean; hasPolicy:boolean;
+  hasProject:boolean; hasSnapshot:boolean; indexed:boolean; javaFilesIndexed?:number; hasPolicy:boolean;
   indexLoading:boolean; evidenceLoading:boolean; run?:JavaRun; coverage?:JavaCoverage|null;
   findings:JavaFinding[]
 }
@@ -31,6 +31,10 @@ export function projectActions(ctx:ProjectContext):Action[]{
   if(!ctx.indexed)return [{id:'index',level:'high',title:'Lập chỉ mục cho snapshot',
     detail:'Mở Source Explorer, chọn cùng snapshot và nhấn Lập chỉ mục. Chưa thể chạy P10 trước bước này.',
     href:'#explorer',linkText:'Đi đến Source Explorer'}]
+  if(ctx.javaFilesIndexed===0)return [{id:'no-java-index',level:'high',
+    title:'Snapshot đã lập chỉ mục nhưng không có file Java',
+    detail:'P10 chỉ đọc file Java. Hãy kiểm tra file ZIP và ngôn ngữ được nhận diện trong Source Explorer.',
+    href:'#explorer',linkText:'Kiểm tra cấu trúc mã nguồn'}]
   if(!ctx.hasPolicy)return [{id:'policy',level:'high',title:'Tạo chính sách phân tích',
     detail:'Thiết lập profile và phiên bản rule tại Rule & Policy Center (P09).',
     href:'#policies',linkText:'Mở quản lý chính sách'}]
