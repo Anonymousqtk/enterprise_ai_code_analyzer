@@ -87,3 +87,8 @@ test('P10 native PMD panel is scoped, disabled unless configured, and never clai
   assert.match(pmdPanel,/Chưa được công nhận hoàn tất Deep Scan/)
   assert.match(api,/pmd\/runs/)
 })
+
+test('P10 engine status distinguishes PMD opt-in from verified deep-scan',()=>{
+  assert.match(api,/EXPERIMENTAL_OPT_IN/)
+  assert.match(engines,/PMD thử nghiệm/)
+})
