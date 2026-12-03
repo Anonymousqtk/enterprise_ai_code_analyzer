@@ -26,10 +26,10 @@ public class PlatformStatusController {
     public PlatformStatusResponse getStatus() {
         return new PlatformStatusResponse(
                 "Enterprise AI Code Intelligence",
-                "P05",
+                "P06",
                 "FOUNDATION_READY",
                 environment,
-                "0.5.0",
+                "0.6.0",
                 Instant.now(clock)
         );
     }
