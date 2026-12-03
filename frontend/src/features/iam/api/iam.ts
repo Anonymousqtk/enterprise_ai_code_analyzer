@@ -1,3 +1,5 @@
+import { csrfHeader } from '../../../shared/api/csrf'
+
 export type RolePermission = {
   roleCode: string
   roleName: string
@@ -36,11 +38,6 @@ async function request<T>(url: string, signal?: AbortSignal, init?: RequestInit)
   return (await response.json()) as T
 }
 
-async function csrfHeader(): Promise<Record<string, string>> {
-  const csrf = await request<{ headerName: string; token: string }>('/api/v1/identity/csrf')
-  if (csrf.headerName !== 'X-CSRF-TOKEN' || !csrf.token) throw new Error('CSRF token không hợp lệ')
-  return { [csrf.headerName]: csrf.token }
-}
 const root = (org: string) => '/api/v1/organizations/' + encodeURIComponent(org)
 
 export async function loadIam(org: string, signal: AbortSignal) {

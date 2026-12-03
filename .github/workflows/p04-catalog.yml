@@ -1,0 +1,70 @@
+name: p04-catalog
+on:
+  push:
+    branches: ["feat/p04-database-catalog"]
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "scripts/quality/p04_browser_smoke.py"
+      - ".github/workflows/p04-catalog.yml"
+      - "docs/acceptance/P04.md"
+permissions:
+  contents: read
+jobs:
+  backend-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: PostgreSQL catalog migration, RBAC and optimistic update integration tests
+        run: mvn -B -ntp -f backend/pom.xml clean verify
+  frontend-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install exact dependencies
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: Compile and package
+        run: npm run --prefix frontend check
+      - name: UI API and route regression
+        run: npm run --prefix frontend test
+  browser-catalog:
+    runs-on: ubuntu-latest
+    needs: [backend-catalog,frontend-catalog]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Package backend
+        run: mvn -B -ntp -f backend/pom.xml package -DskipTests
+      - name: Install frontend
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: Render Catalog Management on desktop and mobile
+        run: python3 scripts/quality/p04_browser_smoke.py
+      - name: Upload screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p04-browser-screenshots
+          path: p01-browser-artifacts/catalog-*.png
+          if-no-files-found: ignore

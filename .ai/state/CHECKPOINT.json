@@ -2,46 +2,37 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P03",
-  "taskId": "P03-RBAC-AUTHORITY",
-  "status": "ready-for-review",
+  "phase": "P04",
+  "taskId": "P04-CATALOG-MANAGEMENT",
+  "status": "in-progress",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-passed-awaiting-owner-manual-review",
-  "lastVerifiedBranch": "feat/p03-rbac-authorization",
-  "lastVerifiedCommit": "e357ac0e78ee9227ae8d13363ee902b76cd770ea",
+  "step": "technical-build-and-regression",
+  "lastVerifiedBranch": "feat/p04-database-catalog",
+  "lastVerifiedCommit": "7f234a85f354b47bcfb84d7c555e34b938f49bfb",
   "completed": [
-    "P02 manually tested and accepted by owner, merged into foundation",
-    "P03 branch created from merged P02 foundation",
-    "PostgreSQL Flyway IAM migration and permission view authored",
-    "Scoped authorization gate from verified JWT/OIDC issuer plus subject; no client role trust",
-    "Role matrix, membership API, audited grant/revoke, last-owner guard",
-    "React Role & Permission Matrix from backend with CSRF management",
-    "Local PostgreSQL bootstrapping PowerShell/Python and Windows guide",
-    "Postgres Testcontainers security test matrix and GitHub CI authored",
-    "P03 PostgreSQL Testcontainers negative authorization tests passed",
-    "P03 frontend UI and Chromium desktop/mobile passed",
-    "P01/P02/P00 regressions and Keycloak Docker smoke passed at SHA 9eb8526"
+    "P03 tested and accepted by owner and merged into foundation branch",
+    "P04 branch created without changing main",
+    "PostgreSQL V3 catalog type/item/view/audit and IAM authorities authored",
+    "Organization-scoped API with optimistic locking, immutable technical keys and audit authored",
+    "React Catalog Management, shared CatalogSelect and CSRF refactor",
+    "Testcontainers integration tests, Chromium screenshot smoke and Windows guide authored"
   ],
   "pending": [
-    "Re-run final hardening CI after active-owner count fix",
-    "Owner signs in via local Keycloak, bootstraps org and tests Role & Permission Matrix",
-    "Owner verifies cross-org denial, role grant/revoke and last-owner lockout",
-    "Production deployment/security review and formal P03 acceptance",
-    "P04 remains unstarted"
+    "Run actual Maven/PostgreSQL and React/Vite CI and fix code or migration errors",
+    "Verify inherited P00-P03 tests and browser regressions",
+    "Owner executes catalog create/update/deactivate and permission tests in local Keycloak session",
+    "Owner formally accepts P04; do not start P05"
   ],
   "approvalRequired": [
-    "Database retention/backup/tenant boundaries for deployment",
-    "Identity issuer/provider mapping and session security review",
-    "Production role-grant approval workflow, rate limits and monitoring"
+    "Owner UI acceptance and catalog naming requirements",
+    "Production catalog retention/i18n/cache policy and permission governance"
   ],
-  "nextAction": "Review latest final P03 GitHub Actions and screenshots, perform manual Keycloak+PostgreSQL browser acceptance; do not start P04.",
+  "nextAction": "Commit source, push branch, run CI on actual code and repair until technical green; create PR as Draft.",
   "verification": {
-    "baselineCommit": "9eb85269c536afbeedfa2fd853ef6d0ea8ebfe85",
-    "p03Ci": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47026991783",
-    "priorAllGreen": true,
-    "hardeningCommitCiPending": true,
-    "ownerBrowserAcceptance": false,
-    "productionReady": false
+    "backendCi": "not-executed",
+    "frontendCi": "not-executed",
+    "browserCi": "not-executed",
+    "ownerBrowserAcceptance": false
   },
-  "notes": "P03 permissions persisted in PostgreSQL and checked in backend. No public admin bootstrap API; production authentication policy not yet certified."
+  "notes": "P04 does not install analyzers; technical scanner identifiers and authorities remain source/IAM managed."
 }

@@ -3,13 +3,15 @@ import { Icon, type IconName } from '../shared/components/Icon'
 import { useEffect, useState } from 'react'
 import { IdentityPage } from '../pages/identity/IdentityPage'
 import { RolePermissionPage } from '../pages/iam/RolePermissionPage'
+import { CatalogPage } from '../pages/catalog/CatalogPage'
 
-type Page = 'overview' | 'identity' | 'access'
+type Page = 'overview' | 'identity' | 'access' | 'catalog'
 
 // Resolve the URL consistently for first load, sidebar clicks and browser back/forward.
 export function pageFromHash(hash: string): Page {
   if (hash === '#identity') return 'identity'
   if (hash === '#access') return 'access'
+  if (hash === '#catalog') return 'catalog'
   return 'overview'
 }
 
@@ -18,6 +20,7 @@ const navigation: NavigationEntry[] = [
   { label: 'Overview', icon: 'grid', href: '#overview', available: true },
   { label: 'Identity & Login', icon: 'shield', href: '#identity', available: true },
   { label: 'Role & Permissions', icon: 'database', href: '#access', available: true },
+  { label: 'Catalog Management', icon: 'layers', href: '#catalog', available: true },
   { label: 'Code Analysis', icon: 'scan', href: '#roadmap', available: false },
   { label: 'Security Center', icon: 'shield', href: '#roadmap', available: false },
   { label: 'Dependency Explorer', icon: 'layers', href: '#roadmap', available: false },
@@ -44,8 +47,8 @@ export function App() {
         <nav className="nav-list">
           {navigation.map((item) => (
             <a key={item.label} href={item.href}
-              className={'nav-item' + ((item.href === '#identity' && currentPage === 'identity') || (item.href === '#access' && currentPage === 'access') || (item.href === '#overview' && currentPage === 'overview') ? ' nav-item--active' : '')}
-              aria-current={(item.href === '#identity' && currentPage === 'identity') || (item.href === '#access' && currentPage === 'access') || (item.href === '#overview' && currentPage === 'overview') ? 'page' : undefined}
+              className={'nav-item' + (item.href === '#' + currentPage || (item.href === '#overview' && currentPage === 'overview') ? ' nav-item--active' : '')}
+              aria-current={(item.href === '#' + currentPage || (item.href === '#overview' && currentPage === 'overview')) ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}>
               <Icon name={item.icon} size={18} />
               <span>{item.label}</span>
@@ -65,20 +68,20 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-orb" aria-hidden="true" />
-          <div><strong>Foundation release</strong><small>Phase P03 · v0.3.0</small></div>
+          <div><strong>Foundation release</strong><small>Phase P04 · v0.4.0</small></div>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)}
             aria-label="Toggle navigation" aria-expanded={menuOpen}>☰</button>
-          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : 'Application Overview'}</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : 'Application Overview'}</strong></div>
           <div className="topbar-right">
-            <span className="phase-chip">P03 ACCESS</span>
+            <span className="phase-chip">P04 CATALOG</span>
             <span className="user-avatar" aria-label="Public preview without authentication">P1</span>
           </div>
         </header>
-        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : <DashboardPage />}
+        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : <DashboardPage />}
       </div>
     </div>
   )
