@@ -30,6 +30,44 @@ public class PmdDockerWorker {
         return enabled && image.matches("^(docker\\.io/)?pmdcode/pmd@sha256:[a-f0-9]{64}$");
     }
     public String image(){return image;}
+
+    public record Readiness(boolean ready,String code,String instruction){}
+    public Readiness readiness(){
+        if(!enabled)return new Readiness(false,"DISABLED",
+            "Enable P10_PMD_ENABLED=true in the backend terminal and restart it.");
+        if(!configured())return new Readiness(false,"IMAGE_DIGEST_REQUIRED",
+            "P10_PMD_IMAGE must use a pinned pmdcode/pmd SHA-256 reference.");
+        try{
+            var process=new ProcessBuilder("docker","image","inspect",image)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+            if(!process.waitFor(6,TimeUnit.SECONDS)){
+                process.destroyForcibly();
+                return new Readiness(false,"DOCKER_TIMEOUT","Docker Desktop is not responding.");
+            }
+            if(process.exitValue()!=0)return new Readiness(false,"IMAGE_NOT_AVAILABLE",
+                "The pinned PMD image is not available or Docker Desktop is stopped.");
+            return new Readiness(true,"READY","PMD Docker prerequisites are available.");
+        }catch(IOException unavailable){
+            return new Readiness(false,"DOCKER_UNAVAILABLE",
+                "Docker CLI is unavailable to the backend process.");
+        }catch(InterruptedException interrupted){
+            Thread.currentThread().interrupt();
+            return new Readiness(false,"DOCKER_INTERRUPTED",
+                "Docker readiness check was interrupted.");
+        }
+    }
+    private static String sandboxUser(Path root)throws IOException{
+        try{
+            int uid=((Number)Files.getAttribute(root,"unix:uid")).intValue();
+            int gid=((Number)Files.getAttribute(root,"unix:gid")).intValue();
+            if(uid==0||gid<0)throw new IOException("Refusing root-owned staging source");
+            return uid+":"+gid;
+        }catch(UnsupportedOperationException e){
+            return "65534:65534"; // Windows Docker Desktop bind-mount mapping
+        }
+    }
+
     public Result execute(List<JavaSourceReader.JavaFile> files)throws IOException{
         if(!configured())return fail("FAILED","PMD_NOT_CONFIGURED");
         if(files.isEmpty())return fail("FAILED","NO_JAVA_FILES");
@@ -50,7 +88,7 @@ public class PmdDockerWorker {
             var docker=List.of("docker","run","--name",name,"--rm","--pull=never",
                 "--network=none","--read-only","--cap-drop=ALL",
                 "--security-opt=no-new-privileges","--pids-limit=128",
-                "--memory=1024m","--cpus=1","--user=65534:65534",
+                "--memory=1024m","--cpus=1","--user="+sandboxUser(root),
                 "--tmpfs=/tmp:rw,nosuid,size=64m","--env","HOME=/tmp",
                 "--mount","type=bind,source="+root.toAbsolutePath()+",target=/scan,readonly",
                 image,"check","-d","/scan","-R",
