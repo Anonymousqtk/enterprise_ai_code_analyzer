@@ -4,9 +4,9 @@
   "version": "4.0",
   "phase": "P03",
   "taskId": "P03-RBAC-AUTHORITY",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "integration-and-quality-gates",
+  "step": "technical-ci-passed-awaiting-owner-manual-review",
   "lastVerifiedBranch": "feat/p03-rbac-authorization",
   "lastVerifiedCommit": "e357ac0e78ee9227ae8d13363ee902b76cd770ea",
   "completed": [
@@ -17,23 +17,30 @@
     "Role matrix, membership API, audited grant/revoke, last-owner guard",
     "React Role & Permission Matrix from backend with CSRF management",
     "Local PostgreSQL bootstrapping PowerShell/Python and Windows guide",
-    "Postgres Testcontainers security test matrix and GitHub CI authored"
+    "Postgres Testcontainers security test matrix and GitHub CI authored",
+    "P03 PostgreSQL Testcontainers negative authorization tests passed",
+    "P03 frontend UI and Chromium desktop/mobile passed",
+    "P01/P02/P00 regressions and Keycloak Docker smoke passed at SHA 9eb8526"
   ],
   "pending": [
-    "Run CI and repair compile, SQL or browser failures",
-    "Verify cross-tenant, role-spoof, anonymous and owner lockout tests on real PostgreSQL",
-    "Manual P03 browser test with Keycloak and local org bootstrap",
-    "Final owner security acceptance; P04 not started"
+    "Re-run final hardening CI after active-owner count fix",
+    "Owner signs in via local Keycloak, bootstraps org and tests Role & Permission Matrix",
+    "Owner verifies cross-org denial, role grant/revoke and last-owner lockout",
+    "Production deployment/security review and formal P03 acceptance",
+    "P04 remains unstarted"
   ],
   "approvalRequired": [
     "Database retention/backup/tenant boundaries for deployment",
     "Identity issuer/provider mapping and session security review",
     "Production role-grant approval workflow, rate limits and monitoring"
   ],
-  "nextAction": "Inspect P03 CI and any regression, fix failures within P03, then request formal acceptance; do not start P04.",
+  "nextAction": "Review latest final P03 GitHub Actions and screenshots, perform manual Keycloak+PostgreSQL browser acceptance; do not start P04.",
   "verification": {
-    "technicalCi": "pending",
-    "realBrowserOwner": "pending",
+    "baselineCommit": "9eb85269c536afbeedfa2fd853ef6d0ea8ebfe85",
+    "p03Ci": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47026991783",
+    "priorAllGreen": true,
+    "hardeningCommitCiPending": true,
+    "ownerBrowserAcceptance": false,
     "productionReady": false
   },
   "notes": "P03 permissions persisted in PostgreSQL and checked in backend. No public admin bootstrap API; production authentication policy not yet certified."

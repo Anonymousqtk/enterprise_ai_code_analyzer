@@ -184,6 +184,26 @@ class IamAuthorizationIntegrationTest {
     }
 
     @Test
+    void disabledPrincipalsDoNotCountAsSurvivingOwners() throws Exception {
+        jdbc.update("""
+            insert into iam_membership(principal_id,organization_id,role_id)
+            select u.id, ?, r.id from iam_principal u cross join iam_role r
+            where u.subject='viewer' and u.issuer=? and r.code='ORG_OWNER'
+            """, org, ISSUER);
+        jdbc.update("update iam_principal set active=false where subject='viewer' and issuer=?",
+                ISSUER);
+        Long ownerMembership = jdbc.queryForObject("""
+            select m.id from iam_membership m
+            join iam_role r on r.id=m.role_id
+            join iam_principal u on u.id=m.principal_id
+            where m.organization_id=? and r.code='ORG_OWNER' and u.subject='owner'
+            """, Long.class,org);
+        mvc.perform(delete(prefix(org)+"/memberships/"+ownerMembership)
+                .with(principal("owner")).with(csrf()))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void lastOrganizationOwnerCannotBeRevoked() throws Exception {
         Long id = jdbc.queryForObject("""
             select m.id from iam_membership m join iam_role r on r.id=m.role_id

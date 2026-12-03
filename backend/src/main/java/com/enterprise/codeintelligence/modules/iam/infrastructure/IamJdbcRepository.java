@@ -120,9 +120,11 @@ public class IamJdbcRepository {
         }
         if (Boolean.TRUE.equals(orgOwners.getFirst())) {
             Integer owners = jdbc.queryForObject("""
-                select count(*) from iam_membership m join iam_role r on r.id=m.role_id
+                select count(*) from iam_membership m
+                join iam_role r on r.id=m.role_id
+                join iam_principal u on u.id=m.principal_id
                 where m.organization_id=? and m.project_id is null and m.active=true
-                  and r.code='ORG_OWNER'
+                  and r.code='ORG_OWNER' and r.active=true and u.active=true
                 """, Integer.class,org);
             if (owners != null && owners <= 1) {
                 throw new IllegalStateException("Cannot revoke the last organization owner");
