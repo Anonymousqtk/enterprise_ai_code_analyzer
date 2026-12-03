@@ -79,6 +79,13 @@ public class JavaAnalysisService {
                     skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
                     continue;
                 }
+                boolean longLine=file.content().lines().anyMatch(line->line.length()>4096);
+                boolean importLimit=Boolean.TRUE.equals(active.get("JAVA_UNUSED_IMPORT"))
+                    && file.content().length()>32768;
+                if(longLine||importLimit){
+                    skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_SCANNER_LIMIT"));
+                    continue;
+                }
                 var candidates=JavaHeuristicScanner.scan(file.path(),file.content(),active);
                 if(candidates.size()>MAX_FINDINGS-findings.size()){
                     skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
