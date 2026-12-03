@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "counting": "nonblank noncomment logical source lines",
+  "backend": {
+    "Controller": {
+      "warn": 120,
+      "hard": 200
+    },
+    "Service": {
+      "warn": 200,
+      "hard": 300
+    },
+    "Repository": {
+      "warn": 100,
+      "hard": 200
+    },
+    "Entity": {
+      "warn": 150,
+      "hard": 250
+    },
+    "DTO": {
+      "warn": 80,
+      "hard": 150
+    },
+    "Mapper": {
+      "warn": 100,
+      "hard": 200
+    },
+    "Utility": {
+      "warn": 150,
+      "hard": 250
+    },
+    "Test": {
+      "warn": 300,
+      "hard": 500
+    }
+  },
+  "frontend": {
+    "Page": {
+      "warn": 150,
+      "hard": 250
+    },
+    "UIComponent": {
+      "warn": 120,
+      "hard": 200
+    },
+    "FeatureComponent": {
+      "warn": 180,
+      "hard": 300
+    },
+    "Hook": {
+      "warn": 100,
+      "hard": 180
+    },
+    "ApiStore": {
+      "warn": 150,
+      "hard": 250
+    },
+    "Utility": {
+      "warn": 100,
+      "hard": 200
+    },
+    "Types": {
+      "warn": 150,
+      "hard": 250
+    },
+    "CSS": {
+      "warn": 200,
+      "hard": 350
+    },
+    "Test": {
+      "warn": 300,
+      "hard": 500
+    }
+  },
+  "method": {
+    "warn": 25,
+    "hard": 50
+  },
+  "cyclomatic": {
+    "warn": 8,
+    "hard": 12
+  },
+  "policy": "Counts are warning/hard gates only when an enforceable rule is implemented; never split mechanically or suppress warnings blindly."
+}
