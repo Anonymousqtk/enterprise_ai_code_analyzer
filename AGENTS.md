@@ -3,7 +3,7 @@
 Each AI provider must first read **AGENTS.md**, `.ai/constitution.md`, `.ai/rules/WORKFLOW.md`, `.ai/state/CHECKPOINT.json`, then only the relevant task/spec/ADR/source/tests. Run `python scripts/ai/state.py resume` to confirm branch, HEAD ancestry and dirty paths. A blocked resume is a **stop**, not permission to reset the working tree.
 
 ## Non-negotiable execution
-1. Work on one accepted task/phase. The project owner confirmed P06 acceptance and authorized P07 Source Explorer. Do not start P08 or imply production or actual code-review findings. P07 must read quarantined P06 snapshots, enforce project RBAC, hash integrity and bounded lexical indexing; no execution, extraction or source-content download.
+1. Work on one accepted task/phase. The project owner accepted P07 and authorized **P08 Plugin Center & Sandbox Execution**. Deliver registry/contract, fail-closed opt-in isolated first-party metadata probe, project-scoped RBAC/audit, executable tests and one real Plugin Center screen. Do NOT start P09/P10 or claim actual analyzers, AI code review or production multi-tenant sandbox certification.
 2. **Search before create** (symbols, APIs, DB views, components, tests). Reuse → configure → compose → refactor responsibly → new abstraction with rationale.
 3. Apply file complexity thresholds `.ai/rules/CODE_LIMITS.json`; no mechanical extraction to cheat limits.
 4. No invented test evidence, CVEs, line numbers, runtime coverage, tokens, architecture approvals or feature completion.

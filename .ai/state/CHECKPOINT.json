@@ -2,45 +2,41 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P07",
-  "taskId": "P07-SOURCE-EXPLORER",
-  "status": "ready-for-review",
+  "phase": "P08",
+  "taskId": "P08-PLUGIN-CENTER-SANDBOX",
+  "status": "in-progress",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
-  "lastVerifiedBranch": "feat/p07-source-explorer",
+  "step": "technical-ci-pending",
+  "lastVerifiedBranch": "feat/p08-plugin-center-sandbox",
   "completed": [
-    "P06 20 MiB source ingestion accepted by owner",
-    "P07 branch created on current P05 foundation with merged P06",
-    "Flyway V7 source_index and scoped file/dependency metadata tables authored",
-    "Snapshot SHA-256 verification, history BYTEA and file-backed reader, bounded ZIP lexical indexing",
-    "Real Project-scoped GET and CSRF-protected POST explorer endpoints",
-    "React Source Explorer with snapshot chooser, file tree and language/metadata detail",
-    "PostgreSQL negative authorization and lexical ZIP tests authored",
-    "P07 browser smoke and Vietnamese acceptance guide authored",
-    "P07 backend Testcontainers and unit tests pass 54/54 including current P06 disk-backed source and historical BYTEA",
-    "Frontend typecheck/Vite and route tests passed",
-    "P07 Chromium desktop/mobile smoke passed, screenshots archived",
-    "P06, P05 and other inherited security tests passed on P07 PR",
-    "Package.json import hints scoped to dependency sections; bounded max 10,000 snapshot refs"
+    "P07 Source Explorer accepted by owner; P06 ZIP indexing data remains unchanged",
+    "P08 Flyway V8 approved plugin registry and append-only project-scoped run audit",
+    "plugin:run permission only for ORG_OWNER, ORG_MANAGER and DEVELOPER within project scope",
+    "One approved fixed plugin contract INDEX_METADATA with coverage ALL; no user-provided code or binary",
+    "Opt-in Docker CLI runtime: digest pinning, no network/source mount, read-only, no-new-privileges, resource limits, fixed script and timeout",
+    "Fail-closed BLOCKED audit without execution when disabled or image unpinned",
+    "React Plugin Center route and real APIs for registry/status/run/history",
+    "Negative PostgreSQL/Testcontainers authorization and default runtime tests authored",
+    "P08 Windows guide, threat model, browser smoke and workflow authored"
   ],
   "pending": [
-    "Owner signs into Keycloak and indexes actual P06 snapshot from Source Explorer",
-    "Owner verifies tree, language counts, imports, reload persistence and scoped denial",
-    "Review local storage production security limitations before real corporate source",
-    "P08 plugin registry not started"
+    "Push implementation, pass backend/PostgreSQL and frontend TypeScript/test CI",
+    "Confirm P08 Chromium desktop/mobile screenshot CI",
+    "Owner tests real Keycloak registry, immutable BLOCKED audit on P07 indexed snapshot",
+    "Optionally operator verifies approved SHA-pinned Docker image probe locally; not verified by CI",
+    "Production isolated worker/signed images/quotas and pen-test not approved; P09 unstarted"
   ],
   "approvalRequired": [
-    "Owner P07 browser acceptance",
-    "Production source storage lifecycle and parser breadth"
+    "Owner P08 browser acceptance",
+    "Explicit operator approval before enabling Docker image",
+    "Separate production sandbox security architecture and policy"
   ],
-  "nextAction": "Review Draft PR #9 and docs/guides/P07_LOCAL_WINDOWS.md; owner tests P07 against actual P06 source snapshot; do not start P08.",
+  "nextAction": "Push P08 Draft PR, run technical CI, repair failures, request owner's manual Plugin Center acceptance. Do not start P09.",
   "verification": {
-    "p07": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47048182246",
-    "sourceCodeCommit": "0a0ae51612831fea5d1b3f16a8733a29a83d688a",
-    "technicalCiPassed": true,
+    "p08Ci": "pending",
     "ownerBrowserAcceptance": false,
-    "productionReady": false
+    "productionReady": false,
+    "externalSandboxRunVerified": false
   },
-  "notes": "P07 lexical metadata only, no AST/compiler/checkers or source download.",
-  "lastVerifiedCommit": "0a0ae51612831fea5d1b3f16a8733a29a83d688a"
+  "notes": "P08 built-in metadata-only probe. Not actual Java analyzer and no untrusted source execution."
 }
