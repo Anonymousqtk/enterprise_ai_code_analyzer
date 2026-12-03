@@ -7,6 +7,7 @@ import java.nio.file.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -43,6 +44,9 @@ public class PmdDockerWorker {
                 Files.writeString(child,file.content(),StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE_NEW);
             }
+            try(var rules=new ClassPathResource("java-analysis/P10_PMD_DEEP_RULESET.xml").getInputStream()){
+                Files.copy(rules,root.resolve("p10-ruleset.xml"));
+            }
             var docker=List.of("docker","run","--name",name,"--rm","--pull=never",
                 "--network=none","--read-only","--cap-drop=ALL",
                 "--security-opt=no-new-privileges","--pids-limit=128",
@@ -50,9 +54,7 @@ public class PmdDockerWorker {
                 "--tmpfs=/tmp:rw,nosuid,size=64m","--env","HOME=/tmp",
                 "--mount","type=bind,source="+root.toAbsolutePath()+",target=/scan,readonly",
                 image,"check","-d","/scan","-R",
-                "category/java/errorprone.xml,category/java/bestpractices.xml,"
-                +"category/java/design.xml,category/java/performance.xml,"
-                +"category/java/multithreading.xml,category/java/security.xml",
+                "/scan/p10-ruleset.xml",
                 "-f","json","--no-fail-on-violation");
             Path output=Files.createTempFile("p10-pmd-output-",".json");
             Path errors=Files.createTempFile("p10-pmd-errors-",".log");
