@@ -10,6 +10,7 @@ on:
       - "scripts/quality/p10_engine_capabilities_gate.py"
       - "scripts/dev/run-p10-pmd-preview.ps1"
       - "scripts/dev/check-p10-pmd.ps1"
+      - "scripts/dev/setup-p10-source-engines.ps1"
       - "config/java-analysis/**"
       - "docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md"
       - ".github/workflows/p10-java-analysis.yml"
@@ -41,6 +42,7 @@ jobs:
           $errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/run-p10-pmd-preview.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/check-p10-pmd.ps1",[ref]$tokens,[ref]$errors) | Out-Null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/setup-p10-source-engines.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count -gt 0) {
             $errors | Format-List
             exit 1
@@ -76,6 +78,64 @@ jobs:
           assert not data.get('configurationErrors'), 'PMD configuration errors present'
           count=sum(len(f.get('violations',[])) for f in data['files'])
           print('PASS real PMD container. Version:',data['pmdVersion'],'Signals:',count)
+          PY
+  source-engines-real-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Semgrep offline Java rules with a pinned Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull semgrep/semgrep:1.185.0
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' semgrep/semgrep:1.185.0)
+          docker run --rm --pull=never --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=128 --memory=2048m --cpus=1 \
+            --user=65534:65534 --tmpfs=/tmp:rw,nosuid,size=128m \
+            --env HOME=/tmp --env SEMGREP_SEND_METRICS=off \
+            --mount "type=bind,source=$PWD/docs/fixtures/p10,target=/scan,readonly" \
+            --mount "type=bind,source=$PWD/config/java-analysis,target=/rules,readonly" \
+            "$image" semgrep scan --config=/rules/P10_SEMGREP_JAVA_RULES.yml \
+            --json --metrics=off --disable-version-check --no-git-ignore /scan > /tmp/p10-semgrep.json
+          python3 - <<'PY'
+          import json
+          data=json.load(open('/tmp/p10-semgrep.json'))
+          assert isinstance(data.get('results'),list), 'missing results'
+          assert not data.get('errors'), data.get('errors')
+          print('PASS Semgrep CE source-only rules; findings:',len(data['results']))
+          PY
+      - name: Verify Checkstyle executable CLI inside pinned Java runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/checkstyle/checkstyle/releases/download/checkstyle-14.5.0/checkstyle-14.5.0-all.jar \
+            --output /tmp/checkstyle.jar
+          docker pull eclipse-temurin:21-jre
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' eclipse-temurin:21-jre)
+          set +e
+          docker run --rm --pull=never --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=128 --memory=1024m --cpus=1 \
+            --user=65534:65534 --tmpfs=/tmp:rw,nosuid,size=64m \
+            --env HOME=/tmp \
+            --mount "type=bind,source=$PWD/docs/fixtures/p10,target=/scan,readonly" \
+            --mount "type=bind,source=/tmp/checkstyle.jar,target=/tool/checkstyle.jar,readonly" \
+            "$image" java -jar /tool/checkstyle.jar -c /google_checks.xml \
+            -f xml /scan > /tmp/p10-checkstyle.xml
+          status=$?
+          set -e
+          if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+            echo "Checkstyle engine failed with exit $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root=ET.parse('/tmp/p10-checkstyle.xml').getroot()
+          assert root.tag=='checkstyle'
+          found=sum(len(f.findall('error')) for f in root.findall('file'))
+          print('PASS Checkstyle CLI: violations',found)
           PY
   frontend-java:
     runs-on: ubuntu-latest
