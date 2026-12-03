@@ -29,7 +29,7 @@ const instructions:Record<string,{purpose:string;requirement:string;step:string}
     purpose:'Taint/data-flow liên phương thức và phân tích truy vết nguồn → đích.',
     requirement:'CodeQL CLI/query packs, Java database, điều kiện giấy phép phù hợp.',
     step:'Kiểm tra quyền sử dụng CodeQL trước khi xây worker P10.2-D.'},
-  semgrep-pro:{
+  'semgrep-pro':{
     purpose:'Phân tích chuyên sâu liên file bằng engine thương mại.',
     requirement:'Tài khoản/giấy phép Semgrep Pro phù hợp.',
     step:'Không đồng nhất Semgrep CE đang có với chức năng Pro.'},
