@@ -35,3 +35,26 @@ npm run --prefix frontend check
 npm run --prefix frontend test
 ```
 Backend integration tests yêu cầu Docker Testcontainers. Nghiệm thu CI và UI thực tế trước khi chuyển P11.
+
+## 5. Xác minh đã phân tích bao nhiêu (P10 Coverage Verification)
+
+1. Cập nhật lại branch P10, khởi động lại backend để Flyway áp dụng **V11**. Không reset database.
+2. Mở `http://127.0.0.1:5173/#java-analysis`, chọn Organization, Project, snapshot và Policy revision.
+3. Nhấn **Chạy Java analysis** để tạo lượt mới. **Lượt V10 trước V11 sẽ có nhãn UNVERIFIED**, vì không có manifest file/rule; chúng không được tự động nâng cấp.
+4. Chọn lượt mới ở lịch sử rồi xem **03 / COVERAGE VERIFICATION**:
+   - `totalSnapshotFiles`: tổng file của chỉ mục P07.
+   - `nonJavaFiles`: file ngoài Java, chưa thuộc phạm vi P10.
+   - `expectedJavaFiles`: tổng Java theo P07.
+   - `scannedFiles`: số file thực sự được xử lý.
+   - `skippedFiles`: số file Java bị bỏ qua (nêu rõ lý do theo từng file).
+   - `enabledRules` và `executedRules`: số quy tắc đang bật / có detector chạy.
+5. Với Policy v1 có đủ 5 rule đang bật, P10 hiện mới có 3 detector. Kết quả đúng phải là `INCOMPLETE` và `3/5 rule`, dù `0 findings`.
+6. Để kiểm thử trạng thái `VERIFIED_LIMITED`, vào P09 tạo revision mới, **tắt `JAVA_COMPLEX_METHOD` và `JAVA_RESOURCE_LEAK`**, giữ 3 rule hiện hỗ trợ, rồi chạy lại bằng revision đó. Chỉ khi tất cả file Java xử lý thành công mới xuất hiện `VERIFIED_LIMITED`.
+
+API để kiểm tra bằng Developer Tools / Network:
+```text
+GET /api/v1/organizations/{orgId}/projects/{projectId}/java-analysis/runs/{runId}/coverage
+```
+API yêu cầu phiên đăng nhập và quyền Project; không nhập UUID từ tổ chức khác.
+
+**Lưu ý:** `VERIFIED_LIMITED` không xác minh toàn bộ mã nguồn dự án, mọi ngôn ngữ, mọi quy tắc Java, hay lỗ hổng thực tế. Để khẳng định độ bao phủ rộng hơn, các giai đoạn sau cần analyzer AST, data-flow, cùng công cụ riêng cho C#, Python, JS/TS, SQL và dependency.
