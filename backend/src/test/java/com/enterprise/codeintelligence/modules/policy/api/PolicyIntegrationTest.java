@@ -142,6 +142,20 @@ class PolicyIntegrationTest {
             .andExpect(jsonPath("$[0].version").value(2))
             .andExpect(jsonPath("$[1].version").value(1));
     }
+    @Test void ownerCanCreateReadableVietnamesePolicyName() throws Exception {
+        mvc.perform(post(base(org)+"/profiles").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body("Chính sách Java (v2.0)")))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.name").value("Chính sách Java (v2.0)"));
+    }
+    @Test void invalidNameReturnsBadRequestWithoutSavingProfile() throws Exception {
+        mvc.perform(post(base(org)+"/profiles").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body("!")))
+            .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("select count(*) from policy_profile",Integer.class))
+            .isZero();
+    }
     @Test void changingOtherTenantPolicyIsNotAllowed() throws Exception {
         mvc.perform(post(base(foreign)+"/profiles").with(actor("owner")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body("Other")))
