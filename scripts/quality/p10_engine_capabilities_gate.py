@@ -33,8 +33,12 @@ def validate(data: dict, ast_source: str) -> list[str]:
         if status not in {"IMPLEMENTED_LIMITED"} and item.get("rules"):
             errors.append(f"{item.get('id')}: uninstalled engine claims executable rules")
         if status == "EXPERIMENTAL_OPT_IN":
-            if item.get("id") != "pmd-java" or not (ROOT / "backend/src/main/java/com/enterprise/codeintelligence/modules/javaanalysis/api/PmdAnalysisController.java").is_file():
-                errors.append("Experimental PMD requires a real API controller")
+            supported = {"pmd-java": "PmdAnalysisController.java",
+                         "checkstyle": "SourceEngineAnalysisController.java",
+                         "semgrep": "SourceEngineAnalysisController.java"}
+            file = supported.get(item.get("id"))
+            if file is None or not (ROOT / "backend/src/main/java/com/enterprise/codeintelligence/modules/javaanalysis/api" / file).is_file():
+                errors.append(f"{item.get('id')}: experimental status requires a real API controller")
         if status == "IMPLEMENTED_LIMITED" and item.get("id") != "java-ast":
             errors.append(f"{item.get('id')}: external engine requires integration proof")
         if status == "IMPLEMENTED_LIMITED":
