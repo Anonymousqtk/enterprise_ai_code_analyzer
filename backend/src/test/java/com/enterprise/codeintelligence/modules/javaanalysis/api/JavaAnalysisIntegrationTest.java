@@ -271,6 +271,47 @@ class JavaAnalysisIntegrationTest {
         mvc.perform(get(base(other)+"/capabilities").with(actor("owner")))
             .andExpect(status().isForbidden());
     }
+    @Test void pmdWorkerIsDisabledByDefaultAndTenantScoped() throws Exception{
+        mvc.perform(get(base(org)+"/pmd/config").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.enabled").value(false))
+            .andExpect(jsonPath("$.mode").value("PMD_SOURCE_ONLY"));
+        mvc.perform(post(base(org)+"/pmd/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"snapshotId\":\""+snapshot+"\"}"))
+            .andExpect(status().isServiceUnavailable());
+        mvc.perform(get(base(org)+"/pmd/runs").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(base(other)+"/pmd/config").with(actor("owner")))
+            .andExpect(status().isForbidden());
+        mvc.perform(get(base(other)+"/pmd/runs").with(actor("owner")))
+            .andExpect(status().isForbidden());
+    }
+    @Test void pmdPersistedFindingsAreScopedAndSourceTextIsNotPersisted() throws Exception{
+        UUID run=UUID.randomUUID();
+        String sha=jdbc.queryForObject("select sha256 from source_index where snapshot_id=?",
+            String.class,snapshot);
+        jdbc.update("""
+            insert into java_pmd_run(id,organization_id,project_id,snapshot_id,
+                snapshot_sha256,engine_version,engine_image,status,java_files,
+                examined_files,finding_count,actor_issuer,actor_subject)
+            values(?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,run,org,project,snapshot,sha,"7.29.0","pmdcode/pmd@sha256:"+"a".repeat(64),
+            "SUCCEEDED",1,1,1,ISSUER,"owner");
+        jdbc.update("""
+            insert into java_pmd_finding(id,run_id,native_rule,path,line_number,
+                priority,description)
+            values(?,?,?,?,?,?,?)
+            """,UUID.randomUUID(),run,"AvoidCatchingThrowable","A.java",2,2,
+            "PMD reported AvoidCatchingThrowable; inspect source at indicated line.");
+        mvc.perform(get(base(org)+"/pmd/runs/"+run+"/findings").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].ruleCode").value("AvoidCatchingThrowable"))
+            .andExpect(content().string(not(containsString("secret-value-123"))));
+        mvc.perform(get(base(other)+"/pmd/runs/"+run+"/findings").with(actor("owner")))
+            .andExpect(status().isForbidden());
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
