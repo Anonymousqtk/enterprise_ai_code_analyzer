@@ -128,6 +128,13 @@ export function useJavaAnalysisWorkspace() {
     finally{setRunning(false)}
   }
 
+  function chooseRun(id:string){
+    const run=history.find(item=>item.id===id)
+    if(!run)return
+    setSnapshot(run.snapshotId)
+    setProfile(run.policyProfileId)
+    setSelectedRun(run.id)
+  }
   const selectedProfile=profileList.find(item=>item.id===profile)
   const selectedSource=sources.find(item=>item.id===snapshot)
   const selectedProject=projectList.find(item=>item.id===project)
@@ -137,6 +144,6 @@ export function useJavaAnalysisWorkspace() {
     selectedProfile,selectedSource,selectedProject,selectedOrg,
     history,selectedRun,currentRun,coverage,findings,loading,indexLoading,evidenceLoading,running,
     error,notice,setOrg,setProject,setSnapshot,setProfile,setSelectedRun,
-    setError,setNotice,execute,reload:()=>setRefresh(v=>v+1),
+    setError,setNotice,execute,chooseRun,reload:()=>setRefresh(v=>v+1),
     reloadOrganizations:()=>{setError('');setOrgRefresh(v=>v+1)}}
 }
