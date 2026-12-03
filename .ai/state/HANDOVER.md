@@ -1,16 +1,18 @@
-# P02 AI handover
+# P02 AI handover — review-ready
 
-Parent branch: `feat/v4-enterprise-foundation`, containing merged/accepted P01. Working branch: `feat/p02-identity-authentication`. `main` is unchanged.
+Branch: `feat/p02-identity-authentication`, base: `feat/v4-enterprise-foundation`, PR: https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/pull/3. P01 was merged into foundation branch; `main` remains unchanged.
 
-## Scope
-Spring Boot OIDC login/session + validated JWT resource server; csrf-protected logout, safe profile API; React Identity page using real API; tests/CI. P03 IAM/RBAC roles, DB user catalog, tenant/object permissions are explicitly out of scope.
+## Scope implemented
+- Spring Security OIDC login via external provider, explicit PKCE, server-held session and CSRF-protected POST logout.
+- Optional JWT bearer validation using configured issuer and audience in `oidc` profile.
+- Default profile fail closed; status and health public; safe `/api/v1/identity/me` response.
+- React Identity & Login; no password form, fake user, token local storage, or P03 roles.
+- Unit tests and browser smoke, including P01 backward-compatible dashboard.
 
-## Start
-Read `AGENTS.md`, constitution, checkpoint, `docs/acceptance/P02.md`, `docs/security/P02_AUTH_FLOW.md`; inspect branch and dirty work via `python scripts/ai/state.py resume`. No reset/force push.
+## Next agent instructions
+Read AGENTS.md, constitution, checkpoint, docs/acceptance/P02.md, docs/security/P02_AUTH_FLOW.md and relevant source; run `python scripts/ai/state.py resume` on the named P02 branch. Verify git diff/CI, never reset dirty work.
 
-## Tests
-`mvn -B -ntp -f backend/pom.xml clean verify`
-`npm ci --prefix frontend && npm run --prefix frontend check && npm run --prefix frontend test`
-`python scripts/quality/p01_browser_smoke.py` only after packaging backend.
+Commands: `mvn -B -ntp -f backend/pom.xml clean verify`, `npm ci --prefix frontend`, `npm run --prefix frontend check`, `npm run --prefix frontend test`, `python scripts/quality/p01_browser_smoke.py`, `python scripts/quality/p02_browser_smoke.py` (after package build).
 
-A real OIDC provider must be configured from secrets outside repository. Default profile is deny-by-default; do not claim complete authentication integration without live OIDC authorization code flow. Do not auto-advance to P03.
+## Blockers
+Real provider OIDC login and negative JWT security checks require owner-supplied IdP config/test tenant; cannot be forged. HTTPS, secure cookie, proxy, logout propagation and tenant mapping need deployment review. **P03 not started**.

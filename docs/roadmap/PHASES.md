@@ -1,6 +1,6 @@
 # Project delivery: one verifiable result and one screen per phase
 
-P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 application foundation is implemented in a separate stacked Draft PR pending final review. P02 identity/authentication is under review; P03 and later are planned, not completed.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 was accepted and merged into the foundation branch; P02 identity/authentication is under review; P03 and later are planned, not completed.
 
 | Phase | Outcome | Screen |
 |---|---|---|

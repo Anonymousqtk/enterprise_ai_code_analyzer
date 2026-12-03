@@ -4,11 +4,12 @@ import { StatusPill } from '../../shared/components/StatusPill'
 
 const modules = [
   { no: '01', name: 'Application foundation', detail: 'Core API, web shell and CI', phase: 'P01', ready: true },
-  { no: '02', name: 'Identity & access', detail: 'OIDC, JWT and resource permission', phase: 'P02–P03', ready: false },
-  { no: '03', name: 'Catalog & projects', detail: 'DB-driven settings and project isolation', phase: 'P04–P05', ready: false },
-  { no: '04', name: 'Universal source intake', detail: 'ZIP, single file, GitHub and snippets', phase: 'P06', ready: false },
-  { no: '05', name: 'Analyzer intelligence', detail: 'Language discovery and plugin engine', phase: 'P07–P17', ready: false },
-  { no: '06', name: 'Remediation & reporting', detail: 'Verified recommendations and exports', phase: 'P18–P23', ready: false },
+  { no: '02', name: 'Identity & authentication', detail: 'OIDC, signed JWT and server sessions; IdP configuration required', phase: 'P02', ready: true },
+  { no: '03', name: 'Resource authorization', detail: 'Roles, permissions and tenant checks', phase: 'P03', ready: false },
+  { no: '04', name: 'Catalog & projects', detail: 'DB-driven settings and project isolation', phase: 'P04–P05', ready: false },
+  { no: '05', name: 'Universal source intake', detail: 'ZIP, single file, GitHub and snippets', phase: 'P06', ready: false },
+  { no: '06', name: 'Analyzer intelligence', detail: 'Language discovery and plugin engine', phase: 'P07–P17', ready: false },
+  { no: '07', name: 'Remediation & reporting', detail: 'Verified recommendations and exports', phase: 'P18–P23', ready: false },
 ] as const
 
 export function DashboardPage() {
@@ -98,12 +99,12 @@ export function DashboardPage() {
             <div className="milestone-row"><span className="milestone-check"><Icon name="check" size={15} /></span><div><strong>Reusable frontend foundation</strong><small>React, TypeScript and modular UI elements</small></div></div>
             <div className="milestone-row"><span className="milestone-check"><Icon name="check" size={15} /></span><div><strong>Continuous verification</strong><small>Backend/frontend build and test workflows</small></div></div>
           </div>
-          <div className="scope-note"><Icon name="shield" size={17}/><span>Security, user accounts, source scans and risk findings are intentionally <strong>not</strong> implemented in P01.</span></div>
+          <div className="scope-note"><Icon name="shield" size={17}/><span>Authorization, user management, source scans and risk findings remain <strong>unimplemented</strong> in P02.</span></div>
         </section>
       </div>
 
       <section id="roadmap" className="roadmap-section" aria-labelledby="roadmap-title">
-        <div className="section-title"><div><div className="micro-label">ENGINEERING ROADMAP</div><h2 id="roadmap-title">Platform capability map</h2><p>Every module is labeled by implementation phase. No simulated scan results or vulnerability counts.</p></div><a href="https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/tree/feat/p01-application-foundation/docs/roadmap" target="_blank" rel="noopener noreferrer">Full roadmap <Icon name="external" size={14} /></a></div>
+        <div className="section-title"><div><div className="micro-label">ENGINEERING ROADMAP</div><h2 id="roadmap-title">Platform capability map</h2><p>Every module is labeled by implementation phase. No simulated scan results or vulnerability counts.</p></div><a href="https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/tree/feat/v4-enterprise-foundation/docs/roadmap" target="_blank" rel="noopener noreferrer">Full roadmap <Icon name="external" size={14} /></a></div>
         <div className="module-list">
           {modules.map((item) => (
             <article className="module-row" key={item.no}>
@@ -116,7 +117,7 @@ export function DashboardPage() {
           ))}
         </div>
       </section>
-      <footer className="dashboard-footer"><span>ATLAS · Code Intelligence Platform</span><span>Phase P01 · No real code scans yet</span></footer>
+      <footer className="dashboard-footer"><span>ATLAS · Code Intelligence Platform</span><span>Phase P02 · No real code scans yet</span></footer>
     </main>
   )
 }
