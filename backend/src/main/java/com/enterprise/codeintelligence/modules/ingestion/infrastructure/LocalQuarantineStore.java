@@ -71,6 +71,16 @@ public class LocalQuarantineStore {
         catch(IOException ignored) { /* caller may schedule local orphan cleanup */ }
     }
 
+    /** Read-only access to server-generated keys; never accept client paths. */
+    public InputStream open(String key) throws IOException {
+        if(key==null||!key.matches("[0-9a-f-]{36}\\.snapshot"))
+            throw new IOException("Invalid quarantine key");
+        Path file=root.resolve(key);
+        if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("Quarantine object missing or unsafe");
+        return Files.newInputStream(file);
+    }
+
     public void remove(String key) {
         if(key==null||!key.matches("[0-9a-f-]{36}\\.snapshot"))
             throw new IllegalArgumentException("Not a quarantine key");
