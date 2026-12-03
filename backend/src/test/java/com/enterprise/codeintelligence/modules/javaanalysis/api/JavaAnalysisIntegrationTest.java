@@ -259,6 +259,18 @@ class JavaAnalysisIntegrationTest {
             .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
             .andExpect(jsonPath("$.files[0].status").value("SKIPPED_PARSE_ERROR"));
     }
+    @Test void projectReaderCanSeeActualEngineCapabilitiesButNotForeignScope()
+        throws Exception{
+        mvc.perform(get(base(org)+"/capabilities").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.scanReadiness").value("AST_ONLY"))
+            .andExpect(jsonPath("$.engines[?(@.id == 'java-ast')].status")
+                .value(hasItem("IMPLEMENTED_LIMITED")))
+            .andExpect(jsonPath("$.engines[?(@.id == 'codeql')].status")
+                .value(hasItem("NOT_INTEGRATED")));
+        mvc.perform(get(base(other)+"/capabilities").with(actor("owner")))
+            .andExpect(status().isForbidden());
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
