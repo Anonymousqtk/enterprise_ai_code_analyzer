@@ -7,10 +7,28 @@
 | Slice | Outcome | Evidence | State |
 | --- | --- | --- | --- |
 | P10.1 | Java 21 AST parser in first-party read-only scanner, bounded input, no source execution; five rule signals | `JavaAstScanner`, `JavaAstScannerTest`, V12 syntax-skip coverage | Implemented; CI and owner verification pending |
-| P10.2 | Rule accuracy and semantic grounding | Golden fixture corpus with positive/negative cases, symbol resolution, flow-sensitive SQL/resource evidence | Open |
+| P10.2 | Verified multi-engine deep Java analysis | Source-only PMD/Checkstyle workers; isolated bytecode SpotBugs/FSB; taint CodeQL/Semgrep where licensed; semantic and Spring/JPA analysis; rule accuracy corpus | Open — no deep engine integrated |
 | P10.3 | Coverage integrity / history | Per-file + per-rule manifest, partial/failed parse, checksum and immutable run version | Partially implemented, owner acceptance open |
 | P10.4 | UX/remediation | Project Quality Dashboard, next actions, findings and file/rule filters | Implemented; owner acceptance open |
 | P10.5 | End-to-end gate | CI regression, tenant auth, rollback/migration, bounded performance, malformed archive, real project demo | Open |
+
+## P10.2 mandatory deep-analysis gate
+
+**The current 5/5 AST rules DO NOT satisfy this gate.**
+
+- [ ] External engines execute for real and record engine id/version/digest/exit code.
+- [ ] Source-only workers (PMD, Checkstyle) are isolated and do not execute uploaded source.
+- [ ] Bytecode engines run only under a permissioned, isolated build environment, or report BLOCKED.
+- [ ] Security engine provides at least one tested cross-method source-to-sink taint trace.
+- [ ] Golden test corpus includes null safety, concurrency, Spring authorization, JPA N+1, SQL injection, resource lifetime and safe controls. Unimplemented patterns are declared GAP.
+- [ ] Quality results have project/rule/engine/file/line provenance, suppression history and deduplicated fingerprints.
+- [ ] At least one real non-trivial Java project yields categorized findings beyond unused imports.
+- [ ] Owner can see missing engine capabilities and run evidence with truthful quality-gate verdict.
+- [ ] No “deep scan complete” if required classpath, engine license, worker, or build consent is missing.
+
+Truth source: `config/java-analysis/P10_ENGINE_CAPABILITY_MATRIX.json`, which is
+verified in CI by `scripts/quality/p10_engine_capabilities_gate.py`.
+Implementation architecture: `docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md`.
 
 ## P10.1 implementation caveats
 - Five AST **signals** exist: unused import, dynamic SQL concatenation, suspected credential
