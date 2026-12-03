@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10.2-PMD-SOURCE-ENGINE-EXPERIMENTAL",
+  "taskId": "P10.2-CHECKSTYLE-SEMGREP-SOURCE-ENGINES",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "experimental-pmd-api-worker-db-ui-implemented-ci-evidence-owner-pending",
+  "step": "opt-in-source-engines-code-committed-ci-owner-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -44,24 +44,24 @@
     "P10.2 native PMD JSON parser with redacted signal messages, PostgreSQL V13 run/findings audit and project-scoped API",
     "P10.2 Java Analysis PMD panel with configuration check, execution, per-snapshot history and findings",
     "P10.2 managed PMD deep ruleset excluding misconfigured LoosePackageCoupling",
-    "CI verified 88 backend tests, frontend and Windows PowerShell syntax; real PMD 7.29.0 fixture scan found 10 violations at a01ca31bf workflow 47070757856"
+    "CI verified 88 backend tests, frontend and Windows PowerShell syntax; real PMD 7.29.0 fixture scan found 10 violations at a01ca31bf workflow 47070757856",
+    "V14 separate persisted Checkstyle and Semgrep engine runs/findings per org/project and snapshot",
+    "Offline digest-pinned Checkstyle Java 21 JRE with SHA-256 approved JAR, XXE-disabled XML parser and source-only worker",
+    "Offline digest-pinned Semgrep Community Edition with local Java security rules and redacted native JSON parser",
+    "P10 UI source engines with live readiness, run controls, per-snapshot history and findings",
+    "CI source-engine Docker smoke detected two planted Semgrep signals and 77 Checkstyle violations on synthetic Java fixtures"
   ],
   "pending": [
-    "P10 deep analysis: isolated PMD + Checkstyle source-only adapters not implemented",
-    "P10 deep analysis: approved build-context worker and SpotBugs + Find Security Bugs not implemented",
-    "P10 deep analysis: CodeQL/Semgrep cross-method taint and source-sink evidence not implemented",
-    "P10 native SARIF merge/dedup, contextual SQL/JPA/security results, thresholds and performance benchmark not implemented",
-    "P10 latest capability API/UI/CI commit verification and owner acceptance",
-    "P10.5 owner sign-off before P11",
-    "Owner PMD Docker preview must be executed on an actual local Java source tree; runtime not yet verified",
-    "P10.2 authenticated Windows PMD run against owner's indexed Java snapshot still pending",
-    "P10.2 PMD per-file attestation and mapping to immutable P09 policy remain open",
-    "P10.2 SpotBugs/FindSecurityBugs, CodeQL/Semgrep, Checkstyle, SARIF normalization and multi-engine quality gate remain open"
+    "Exact latest CI backend/browser acceptance to be verified",
+    "Operator must configure Docker images and Checkstyle release JAR in Windows backend session",
+    "SpotBugs / Find Security Bugs isolated build-aware analysis not implemented",
+    "CodeQL semantic taint / SonarQube / OpenRewrite need licensing, infrastructure or workflows",
+    "P10.3 actual file×rule×engine coverage, P09 binding and P10.5 owner acceptance"
   ],
   "approvalRequired": [
     "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "Owner enables digest-pinned PMD locally, runs Java snapshot from #java-analysis PMD panel; validate real findings and failure/coverage. Continue P10.2 engine orchestration, not P11.",
+  "nextAction": "On Windows, pull approved Semgrep/Checkstyle images, download verified Checkstyle release JAR, run scripts/dev/setup-p10-source-engines.ps1 and restart backend; verify Java Analysis dashboard. P11 remains blocked.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -82,7 +82,10 @@
     "p10PmdDockerCiPassed": true,
     "p10PmdBackendTestsPassed": true,
     "p10PmdWindowsOwnerAccepted": false,
-    "p10PmdCiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47070757856"
+    "p10PmdCiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47070757856",
+    "p10CheckstyleCiSourceSmoke": true,
+    "p10SemgrepCiSourceSmoke": true,
+    "p10SourceEnginesWindowsAccepted": false
   },
   "notes": "P10.2 PMD experimental backend/UI is integrated but not P09 policy-mapped; PMD JSON file list is not complete per-file coverage proof. No false deep analysis or release certification."
 }
