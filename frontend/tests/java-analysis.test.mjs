@@ -99,3 +99,14 @@ test('P10 PMD informs operators when Docker is not ready',()=>{
   assert.match(pmdPanel,/config\?\.ready/)
   assert.match(pmdPanel,/config\?\.nextStep/)
 })
+
+const sourcePanel=readFileSync(new URL('../src/pages/javaanalysis/SourceEnginePanel.tsx',import.meta.url),'utf8')
+test('Checkstyle and Semgrep have real source-only run controls and truthful coverage',()=>{
+  assert.match(page,/SourceEnginePanel/)
+  assert.match(page,/engine="checkstyle"/)
+  assert.match(page,/engine="semgrep"/)
+  assert.match(sourcePanel,/sourceEngineConfig/)
+  assert.match(sourcePanel,/startSourceEngine/)
+  assert.match(sourcePanel,/KHÔNG phải chứng nhận toàn bộ mã Java/)
+  assert.match(api,/source-engines/)
+})
