@@ -4,7 +4,7 @@ import { capabilities,type JavaEngineCapabilities } from '../../features/javaana
 
 const statusLabel={
   IMPLEMENTED_LIMITED:'Có thể chạy · Giới hạn',
-  EXPERIMENTAL_OPT_IN:'PMD thử nghiệm · Cần bật',
+  EXPERIMENTAL_OPT_IN:'Thử nghiệm · Cần cấu hình',
   NOT_INTEGRATED:'Chưa tích hợp',
   FUTURE_PHASE:'Giai đoạn sau'
 }
