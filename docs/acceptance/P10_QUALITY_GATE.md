@@ -26,6 +26,11 @@
 - [ ] Owner can see missing engine capabilities and run evidence with truthful quality-gate verdict.
 - [ ] No “deep scan complete” if required classpath, engine license, worker, or build consent is missing.
 
+**Engineering preview only:** `scripts/dev/run-p10-pmd-preview.ps1` can invoke actual PMD
+in a pinned, offline Docker container against a local Java directory and produce
+SARIF. It does NOT supply P10 API findings, P09 policy execution, authenticated
+audit or file/rule coverage, so the PMD engine remains NOT_INTEGRATED.
+
 Truth source: `config/java-analysis/P10_ENGINE_CAPABILITY_MATRIX.json`, which is
 verified in CI by `scripts/quality/p10_engine_capabilities_gate.py`.
 Implementation architecture: `docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md`.
