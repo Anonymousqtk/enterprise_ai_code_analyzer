@@ -49,7 +49,7 @@ export function AnalysisSummary(p:Props){
       {metric('Tín hiệu cần xem',run?String(run.findingCount):'—',
         run?'Cần xem ngữ cảnh, không phải lỗi chắc chắn':'Không có dữ liệu phân tích','purple')}
     </div>
-    <div className="p10-action-head"><div>
+    <div className="p10-action-head" id="p10-actions"><div>
       <span className="micro-label">CẦN LÀM TIẾP</span>
       <h2>Hướng dẫn xử lý theo kết quả hiện tại</h2>
       <p>Ưu tiên những việc còn thiếu để bạn biết chính xác cần làm gì với project.</p>
