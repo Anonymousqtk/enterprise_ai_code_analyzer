@@ -26,3 +26,9 @@ management:
   endpoint:
     health:
       show-details: never
+
+# P10 PMD is disabled by default. Only approved local digest-pinned worker images.
+p10:
+  pmd:
+    enabled: ${P10_PMD_ENABLED:false}
+    image: ${P10_PMD_IMAGE:}
