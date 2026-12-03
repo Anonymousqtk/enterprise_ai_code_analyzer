@@ -76,3 +76,17 @@ On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, fronte
 - Tests: PmdReportParserTest, negative tenant/disabled integration tests; GitHub Actions 47070757856 had backend **88/88** PASS, frontend PASS, PowerShell syntax PASS, real PMD Docker 7.29.0 found **10** violation signals on Java fixtures. Browser smoke was still running at the checkpoint review.
 - Owner Windows guide: `docs/guides/P10_PMD_INTEGRATED_WINDOWS.md`.
 - Caveats: actual PMD Docker run on user's Windows machine NOT yet confirmed. Native PMD JSON file enumeration is not proof all Java files were scanned. No full P09 mapping, per-rule multi-engine policy, Checkstyle, SpotBugs, CodeQL, semantic taint or production-grade isolated worker. Do not mark P10 complete until P10.5.
+
+## P10.2 Checkstyle + Semgrep CE integrated source-only workers (2026-12-03)
+
+- P10 branch `feat/p10-java-analysis`; **P10 remains open / P11 blocked**.
+- V14 stores independent `java_source_engine_run` and `java_source_engine_finding` tenant-scoped evidence (snapshot SHA, tool image digest, actor, path/line/priority). Does not rewrite AST or PMD runs.
+- New authenticated endpoint `/java-analysis/source-engines/{checkstyle|semgrep}/config|runs|runs/{id}/findings`. Read uses `project:read`; run requires `plugin:run`.
+- Worker `SourceEngineDockerWorker`: explicit per-engine enabled flag, image digest pin, offline/no network, read-only rootfs, no-root, CPU/memory/PID limits, 180s execution cap, source mount read-only; Checkstyle JAR also requires SHA-256 match. Avoids running untrusted source in Spring Boot JVM.
+- Checkstyle 14.5.0 all-in-one JAR + Temurin 21 JRE; Google Checks XML report parsed with DTD/XXE disabled. Primarily coding conventions, not security.
+- Semgrep CE 1.185.0 + local `config/java-analysis/P10_SEMGREP_JAVA_RULES.yml`; limited to three Java security-signal rules, no Semgrep Pro or remote registry. JSON rules/signals normalized and raw snippets ignored.
+- Dashboard has reusable `SourceEnginePanel` for each engine plus live readiness card and Vietnamese activation steps.
+- Windows setup: `scripts/dev/setup-p10-source-engines.ps1`, operator guide `docs/guides/P10_ALL_ENGINES_WINDOWS.md`. Never auto install unapproved third-party images/JARs.
+- CI workflow runs actual offline Semgrep + Checkstyle Docker scans. Synthetic fixture detected **2 Semgrep signals** and **77 Checkstyle violations** on 2026-12-03. Backend integration tests including tenant/disabled checks completed **93/93**, frontend tests and PowerShell syntax passed at earlier commit; confirm exact latest commit.
+- SpotBugs/Find Security Bugs require opt-in isolated build + classpath, CodeQL needs license/query DB, SonarQube server/credentials, OpenRewrite requires human-approved patch workflow. P15 SCA/SBOM future.
+- Remaining gate: operator Windows tests, P09 policy binding, per-engine file/rule evidence, benchmark, semantic taint, licensed build-aware engine and owner sign-off. P11 remains blocked.
