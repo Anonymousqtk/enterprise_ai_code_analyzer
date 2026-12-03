@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory=$true)][string]$Image,
     [string]$ReportPath = "./p10-pmd-preview.sarif",
     [ValidateSet("Deep","Quickstart")][string]$RulePreset = "Deep",
+    [ValidateRange(30,900)][int]$TimeoutSeconds = 180,
     [switch]$ApproveTrustedImage
 )
 $ErrorActionPreference = "Stop"
@@ -61,8 +62,25 @@ try {
     $container = ($created | Select-Object -Last 1).Trim()
     & docker start $container *> $null
     if ($LASTEXITCODE -ne 0) { throw "Cannot start PMD container." }
-    $exitCode = (& docker wait $container | Select-Object -Last 1).Trim()
-    if ($LASTEXITCODE -ne 0 -or $exitCode -ne "0") {
+    $waitJob = Start-Job -ScriptBlock {
+        param([string]$id)
+        & docker wait $id
+    } -ArgumentList $container
+    try {
+        $completed = Wait-Job -Job $waitJob -Timeout $TimeoutSeconds
+        if (-not $completed) {
+            Write-Warning "PMD execution timed out. Container will be removed."
+            throw "PMD preview timed out; no verified coverage."
+        }
+        $waitOutput = @(Receive-Job -Job $waitJob -ErrorAction Stop)
+        if ($waitOutput.Count -eq 0) {
+            throw "PMD container finished without an exit status."
+        }
+        $exitCode = [string]($waitOutput | Select-Object -Last 1)
+    } finally {
+        Remove-Job -Job $waitJob -Force -ErrorAction SilentlyContinue
+    }
+    if ($exitCode -ne "0") {
         Write-Warning "PMD error or parse issue (exit $exitCode): no verified coverage."
         & docker logs --tail=15 $container
         throw "PMD preview failed. Investigate the worker and source input."
