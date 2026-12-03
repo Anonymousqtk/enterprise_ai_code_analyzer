@@ -77,7 +77,13 @@ public final class SourceGuard {
         }
         if(path.startsWith("//")) throw bad("Unsafe archive root");
     }
-    private static ResponseStatusException bad(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);
+    public static final class InvalidSourceException extends ResponseStatusException {
+        public InvalidSourceException(String reason) {
+            super(HttpStatus.BAD_REQUEST,reason);
+        }
+    }
+
+    private static InvalidSourceException bad(String message) {
+        return new InvalidSourceException(message);
     }
 }

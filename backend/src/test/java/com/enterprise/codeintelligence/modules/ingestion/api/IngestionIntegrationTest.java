@@ -132,6 +132,25 @@ class IngestionIntegrationTest {
             .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isForbidden());
     }
+    @Test void unsafeZipReturnsSpecificSafeValidationDetail() throws Exception {
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(out)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("../private.txt"));
+            zip.write("no".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        var unsafe=new MockMultipartFile("file","source.zip","application/zip",
+            out.toByteArray());
+        mvc.perform(multipart(path(org,project)+"/upload").file(unsafe)
+            .with(user("owner")).with(csrf()))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value("Unsafe archive path component"));
+        Integer saved=jdbc.queryForObject(
+            "select count(*) from source_snapshot where organization_id=?",
+            Integer.class,org);
+        assertThat(saved).isZero();
+    }
+
     @Test void multipartFileAndInvalidSourceBehaveSafely() throws Exception {
         var file=new MockMultipartFile("file","Example.java","text/plain",
             "class Example {}".getBytes());

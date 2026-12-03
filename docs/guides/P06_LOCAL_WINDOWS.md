@@ -53,3 +53,15 @@ Docker phải chạy để Testcontainers dùng PostgreSQL. Kết quả Chrome d
 
 ## Security limitation
 P06 đang lưu dữ liệu test dưới dạng BYTEA trong PostgreSQL, chưa mã hóa object storage hay lifecycle TTL. Chỉ dùng mã nguồn demo/không bí mật trong môi trường này; không dùng source doanh nghiệp, secrets hoặc repo private thật. Chính sách lưu trữ mã hóa và malware scanning cần được phê duyệt trước production.
+
+## Nếu ZIP báo HTTP 400
+P06 hiển thị lý do an toàn do backend trả về như **Too many ZIP entries**, **ZIP expansion limit exceeded**, **Unsafe archive path component**, **Duplicate ZIP path**, **Invalid or encrypted ZIP archive**, hoặc **ZIP signature required**. Nếu không có chi tiết, kiểm tra DevTools > Network > POST `.../sources/upload` > Response, nhưng **không gửi mã nguồn hoặc nội dung ZIP có bí mật**.
+
+Tạo ZIP nhỏ bằng PowerShell từ 2 tệp demo tại thư mục dự án:
+```powershell
+New-Item -ItemType Directory -Force .\\p06-zip-demo | Out-Null
+Set-Content .\\p06-zip-demo\\Hello.java 'public class Hello {}'
+Set-Content .\\p06-zip-demo\\README.md 'P06 demo'
+Compress-Archive -Path .\\p06-zip-demo -DestinationPath .\\p06-zip-demo.zip -Force
+```
+Upload `p06-zip-demo.zip`. Kết quả mong đợi: HTTP 201 và trạng thái QUARANTINED. Nếu ZIP dự án thực có >100 tệp/entry hoặc nén >2 MiB thì hệ thống sẽ chủ động từ chối theo giới hạn P06; không tăng giới hạn hoặc tắt kiểm tra mà chưa duyệt chính sách.

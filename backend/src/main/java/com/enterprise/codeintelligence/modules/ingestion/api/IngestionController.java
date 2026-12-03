@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,6 +18,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Profile("rbac")
 @RequestMapping("/api/v1/organizations/{orgId}/projects/{projectId}/sources")
 public class IngestionController {
+    @ExceptionHandler(SourceGuard.InvalidSourceException.class)
+    public ProblemDetail invalidSource(SourceGuard.InvalidSourceException error) {
+        // Only expose allowlisted validation messages authored by SourceGuard.
+        // Never reflect untrusted filenames, ZIP paths, repository URLs or raw source.
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,error.getReason());
+    }
+
     private final IngestionService service;
     public IngestionController(IngestionService service) {this.service=service;}
 

@@ -20,6 +20,20 @@ class SourceGuardTest {
         }
         return bytes.toByteArray();
     }
+    @Test void windowsStyleZipWithDirectoryEntriesIsAccepted() throws Exception {
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        try(ZipOutputStream out=new ZipOutputStream(bytes)) {
+            out.putNextEntry(new ZipEntry("sample-project/"));
+            out.closeEntry();
+            out.putNextEntry(new ZipEntry("sample-project/src/"));
+            out.closeEntry();
+            out.putNextEntry(new ZipEntry("sample-project/src/Main.java"));
+            out.write("class Main {}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.closeEntry();
+        }
+        assertThat(SourceGuard.checkZip(bytes.toByteArray())).isEqualTo(3);
+    }
+
     @Test void validZipCountsEntries() throws Exception {
         assertThat(SourceGuard.checkZip(zip("src/Main.java","readme.md"))).isEqualTo(2);
     }

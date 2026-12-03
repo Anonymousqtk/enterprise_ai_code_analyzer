@@ -30,3 +30,10 @@ test('Code Analysis sidebar opens P06 New Analysis, not unsupported roadmap',()=
   assert.doesNotMatch(app, /label: 'Code Analysis'[^\n]*#roadmap/)
   assert.match(app, /currentPage === 'analysis' \? <NewAnalysisPage \/>/)
 })
+
+test('ZIP 400 errors expose safe backend validation detail instead of a generic warning',()=>{
+  assert.match(api,/response\.status===400/)
+  assert.match(api,/\x27detail\x27 in payload/)
+  assert.match(api,/typeof value===\x27string\x27 && value\.length<=240/)
+  assert.match(api,/Đầu vào bị từ chối:/)
+})
