@@ -16,7 +16,8 @@ from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / ".local/keycloak/settings.json"
-JAR = ROOT / "backend/target/platform-api-0.2.0-SNAPSHOT.jar"
+JARS = sorted((ROOT / "backend/target").glob("platform-api-*-SNAPSHOT.jar"))
+JAR = JARS[-1] if JARS else ROOT / "backend/target/platform-api-unbuilt.jar"
 
 
 def check() -> int:

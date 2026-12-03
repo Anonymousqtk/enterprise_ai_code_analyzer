@@ -24,9 +24,9 @@ class PlatformStatusControllerTest {
     void statusIsRealBackendResponse() throws Exception {
         mvc.perform(get("/api/v1/platform/status"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.phase").value("P01"))
+                .andExpect(jsonPath("$.phase").value("P03"))
                 .andExpect(jsonPath("$.status").value("FOUNDATION_READY"))
-                .andExpect(jsonPath("$.version").value("0.1.0"));
+                .andExpect(jsonPath("$.version").value("0.3.0"));
     }
 
     @Test

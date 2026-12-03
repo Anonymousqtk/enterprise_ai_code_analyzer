@@ -2,37 +2,46 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P02",
-  "taskId": "P02-IDENTITY-AUTHENTICATION",
+  "phase": "P03",
+  "taskId": "P03-RBAC-AUTHORITY",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-security-verification",
-  "lastVerifiedBranch": "feat/p02-identity-authentication",
-  "lastVerifiedCommit": "136b1725e2fd7315af5124f3d9d727760956a4f2",
+  "step": "technical-ci-passed-awaiting-owner-manual-review",
+  "lastVerifiedBranch": "feat/p03-rbac-authorization",
+  "lastVerifiedCommit": "e357ac0e78ee9227ae8d13363ee902b76cd770ea",
   "completed": [
-    "P01 accepted and merged into foundation branch",
-    "OIDC authorization code and explicit PKCE + HttpOnly server sessions authored",
-    "Spring Security signed JWT issuer/audience validation configured for OIDC profile",
-    "No-IdP default fail-closed security rules and negative authentication tests",
-    "Identity & Login React page and safe profile/CSRF/logout client",
-    "P00/P01 inherited test workflows and P02 UI browser smoke"
+    "P02 manually tested and accepted by owner, merged into foundation",
+    "P03 branch created from merged P02 foundation",
+    "PostgreSQL Flyway IAM migration and permission view authored",
+    "Scoped authorization gate from verified JWT/OIDC issuer plus subject; no client role trust",
+    "Role matrix, membership API, audited grant/revoke, last-owner guard",
+    "React Role & Permission Matrix from backend with CSRF management",
+    "Local PostgreSQL bootstrapping PowerShell/Python and Windows guide",
+    "Postgres Testcontainers security test matrix and GitHub CI authored",
+    "P03 PostgreSQL Testcontainers negative authorization tests passed",
+    "P03 frontend UI and Chromium desktop/mobile passed",
+    "P01/P02/P00 regressions and Keycloak Docker smoke passed at SHA 9eb8526"
   ],
   "pending": [
-    "Confirm latest P02 GitHub Actions after PKCE change",
-    "Run real OIDC login/callback and invalid JWT scenarios against authorized IdP",
-    "Security review of tenant mapping, logout revocation, redirects and secure cookie deployment",
-    "Manual UI/accessibility review and owner P02 signoff"
+    "Re-run final hardening CI after active-owner count fix",
+    "Owner signs in via local Keycloak, bootstraps org and tests Role & Permission Matrix",
+    "Owner verifies cross-org denial, role grant/revoke and last-owner lockout",
+    "Production deployment/security review and formal P03 acceptance",
+    "P04 remains unstarted"
   ],
   "approvalRequired": [
-    "External IdP issuer/client credentials, API audience, callback allowlist",
-    "Production HTTPS reverse proxy and session store",
-    "Role/resource authorization in P03"
+    "Database retention/backup/tenant boundaries for deployment",
+    "Identity issuer/provider mapping and session security review",
+    "Production role-grant approval workflow, rate limits and monitoring"
   ],
-  "nextAction": "Verify final CI on PR #3 and review screenshots; configure authorized IdP for end-to-end login verification before owner acceptance; do not start P03.",
+  "nextAction": "Review latest final P03 GitHub Actions and screenshots, perform manual Keycloak+PostgreSQL browser acceptance; do not start P04.",
   "verification": {
-    "previousSuccessfulP02Run": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47020421229",
-    "finalCommitPending": true,
-    "realProviderLoginTested": false
+    "baselineCommit": "9eb85269c536afbeedfa2fd853ef6d0ea8ebfe85",
+    "p03Ci": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47026991783",
+    "priorAllGreen": true,
+    "hardeningCommitCiPending": true,
+    "ownerBrowserAcceptance": false,
+    "productionReady": false
   },
-  "notes": "No secrets or demo accounts. P02 only: no roles, grants, tenant isolation or code scanners."
+  "notes": "P03 permissions persisted in PostgreSQL and checked in backend. No public admin bootstrap API; production authentication policy not yet certified."
 }

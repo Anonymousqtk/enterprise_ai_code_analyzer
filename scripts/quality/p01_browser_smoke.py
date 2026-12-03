@@ -92,7 +92,7 @@ def main() -> int:
     try:
         with subprocesses() as processes:
             actual = json.loads(wait_for(API).decode("utf-8"))
-            if actual.get("phase") != "P01" or actual.get("status") != "FOUNDATION_READY":
+            if actual.get("phase") != "P03" or actual.get("status") != "FOUNDATION_READY":
                 raise RuntimeError("Unexpected Spring Boot response")
             wait_for(UI)
             for size, name in (("1440,900", "online-desktop.png"), ("390,844", "online-mobile.png")):

@@ -1,53 +1,46 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**Phase P02 — Authentication foundation**, pending live browser/provider acceptance. P00 governance + P01 Spring Boot/React application foundation remain unchanged. P03 RBAC/permissions and real code analyzers are not implemented.
+**Phase P03 — RBAC / Authority / Organization & Project Authorization**
 
-## Easiest start for Windows/VS Code: local Keycloak test
+P00 governance and P01 app foundation are accepted, and P02 OIDC authentication was tested by the owner. P03 adds PostgreSQL-backed authorization, not code-analyzer functionality.
 
-**[Đọc hướng dẫn từng bước bằng tiếng Việt](docs/guides/P02_LOCAL_LOGIN_WINDOWS.md)**. You do not need to register a public OIDC account.
+## Run P03 on Windows + VS Code
+Follow **[P03 step-by-step Windows guide](docs/guides/P03_LOCAL_ACCESS_WINDOWS.md)**.
 
-From three separate PowerShell terminals in the repository root:
+Run in four separate PowerShell terminals after updating the P03 branch:
 
 ```powershell
-git fetch origin
-git switch feat/p02-identity-authentication
 ./scripts/dev/start-keycloak.ps1
-```
-
-```powershell
+./scripts/dev/start-rbac.ps1
 ./scripts/dev/start-backend.ps1
-```
-
-```powershell
 ./scripts/dev/start-frontend.ps1
 ```
 
-Open **http://127.0.0.1:5173/#identity**, then click **Đăng nhập với OIDC**. Obtain the *randomly generated local-only* username/password with:
+Once signed in at **http://127.0.0.1:5173/#identity**, copy your OIDC `Subject` and grant a first scoped owner in the local database using:
 ```powershell
-python scripts/dev/local_idp.py show
+python scripts/dev/local_rbac.py bootstrap --subject "SUBJECT_FROM_IDENTITY_SCREEN"
+python scripts/dev/local_rbac.py show
 ```
 
-See the Vietnamese guide for prerequisites, startup checks, browser steps, logout, troubleshooting and stopping containers. No passwords are included in git. A Keycloak dev container is not a production IdP.
+Visit **http://127.0.0.1:5173/#access**, paste the Organization ID shown by `show` and load the live Role & Permission Matrix. No fake grants or browser-side authorization.
 
-## Verification
+## What works
+- JWT or OIDC login from P02 (external Keycloak local test profile).
+- PostgreSQL + Flyway IAM schema, roles, authority assignments, organization/project scope.
+- Read matrix/members, project access check, grant/revoke roles, auditable changes, block last owner removal.
+- Fail-closed default and server-side permission enforcement; no user self-registration/granting.
+- Integration tests for unauthorized access, org isolation, project mismatch, forged role claim and owner lockout.
+- React Role & Permission Matrix, loading/error states and authority-aware API operations.
+
+## What is out of scope
+P04 business catalog management, P05 project lifecycle, P06 ingestion and real analyzers. P03 does not prove production-wide security (session clustering, policy admin approvals, provider logout, operational threat review).
+
+## Checks
 ```bash
-python -m unittest discover -s tests -p "test_*.py" -v
+python -m unittest discover -s tests -p 'test_*.py' -v
 mvn -B -ntp -f backend/pom.xml clean verify
 npm ci --prefix frontend
 npm run --prefix frontend check
 npm run --prefix frontend test
-python scripts/dev/local_idp.py check
-python scripts/dev/verify-keycloak.py
 ```
-
-Live Keycloak/backend checks require the respective processes running. GitHub Actions verifies repository contracts and identity unit tests; external IdP and authorization tests require separate acceptance.
-
-## Project documents
-- [P02 acceptance](docs/acceptance/P02.md)
-- [P02 authorization flow and security limitations](docs/security/P02_AUTH_FLOW.md)
-- [P00/P01/P02 roadmap](docs/roadmap/PHASES.md)
-- [AGENTS.md](AGENTS.md) and [.ai checkpoint](.ai/state/CHECKPOINT.json)
-- [Product V4 specification](docs/product/PRODUCT_SPEC_V4.md)
-
-## Safety
-Default Spring profile fails closed. `oidc` is explicit. Backend serves loopback only; local Keycloak binds 127.0.0.1 only. No production tenant access rules, no analyzer execution and no source content uploads until future authorized phases.
+Backend integration tests start PostgreSQL using Testcontainers (Docker must be available). CI checks this on Linux.
