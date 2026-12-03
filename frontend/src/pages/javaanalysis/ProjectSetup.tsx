@@ -63,7 +63,8 @@ export function ProjectSetup(p:Props){
       <div className="p10-readiness">
         <span className={'p10-state-dot '+(p.index?'p10-state-dot--ok':'')}/>
         <div><strong>{p.indexLoading?'Đang kiểm tra chỉ mục…':p.index
-          ?'Mã nguồn đã sẵn sàng để quét':'Chưa xác minh chỉ mục mã nguồn'}</strong>
+          ?(javaFiles>0?'Đã lập chỉ mục file Java':'Snapshot không có file Java để quét')
+          :'Chưa xác minh chỉ mục mã nguồn'}</strong>
           <small>{p.index
             ?p.index.fileCount+' file · '+p.index.languages.filter(lang=>lang.language==='Java')
               .reduce((sum,lang)=>sum+lang.files,0)+' file Java được nhận diện'
