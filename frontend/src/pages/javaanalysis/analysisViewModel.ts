@@ -15,7 +15,7 @@ export const ruleDisplayName:Record<string,string>={
 export const fileStatusLabel:Record<string,string>={
   SCANNED:'Đã quét',SKIPPED_TOO_LARGE:'File quá lớn',SKIPPED_BINARY:'File nhị phân',
   SKIPPED_FINDING_LIMIT:'Vượt giới hạn tín hiệu',SKIPPED_SCANNER_LIMIT:'Vượt giới hạn bộ quét',
-  SKIPPED_ENCODING:'Lỗi mã hóa UTF-8'
+  SKIPPED_ENCODING:'Lỗi mã hóa UTF-8',SKIPPED_PARSE_ERROR:'Không phân tích được cú pháp Java'
 }
 export const ruleStatusLabel:Record<string,string>={
   EXECUTED:'Đã chạy heuristic',UNSUPPORTED:'Chưa hỗ trợ',DISABLED:'Đã tắt',
