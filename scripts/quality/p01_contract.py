@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal dependency-free P01 source contract; complements compilation and tests."""
+"""P01 source contract complements actual build and tests; no false SAST claims."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -9,11 +9,11 @@ REQUIRED = [
     "backend/src/main/java/com/enterprise/codeintelligence/modules/platform/api/PlatformStatusController.java",
     "backend/src/main/java/com/enterprise/codeintelligence/modules/platform/api/PlatformStatusResponse.java",
     "backend/src/test/java/com/enterprise/codeintelligence/modules/platform/api/PlatformStatusControllerTest.java",
-    "frontend/index.html", "frontend/package.json", "frontend/vite.config.ts",
-    "frontend/src/main.tsx", "frontend/src/app/App.tsx",
+    "frontend/index.html", "frontend/package.json", "frontend/package-lock.json",
+    "frontend/vite.config.ts", "frontend/src/main.tsx", "frontend/src/app/App.tsx",
     "frontend/src/pages/dashboard/DashboardPage.tsx",
     "frontend/src/shared/api/platform.ts", "frontend/src/styles/index.css",
-    "docs/acceptance/P01.md",
+    "docs/acceptance/P01.md", "scripts/quality/p01_browser_smoke.py",
 ]
 
 
@@ -37,4 +37,4 @@ if __name__ == "__main__":
     if found:
         print("\n".join("FAIL: " + item for item in found))
         raise SystemExit(1)
-    print("OK: P01 required files and frontend API contract verified")
+    print("OK: P01 required files and API client contract verified")

@@ -30,3 +30,4 @@ artifacts/
 uploads/
 *.sarif
 p00-browser-artifacts/
+p01-browser-artifacts/
