@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ruleDisplayName } from './analysisViewModel'
 import type { JavaFinding,JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
 
 type Props={run?:JavaRun;findings:JavaFinding[];loading:boolean}
@@ -55,7 +56,7 @@ export function FindingsReview({run,findings,loading}:Props){
             <div className="p10-finding-index">{String(i+1).padStart(2,'0')}</div>
             <div className="p10-finding-body">
               <div className="p10-finding-title">
-                <strong>{finding.ruleCode.replace(/^JAVA_/,'').replaceAll('_',' ')}</strong>
+                <strong>{ruleDisplayName[finding.ruleCode]||finding.ruleCode}</strong>
                 <span className="p10-tag p10-tag--warn">
                   {severityNames[finding.severity]||finding.severity}</span>
               </div>
