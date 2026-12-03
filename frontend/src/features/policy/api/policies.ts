@@ -16,9 +16,15 @@ async function request<T>(url:string,init:RequestInit={}):Promise<T>{
     headers:{Accept:'application/json',...init.headers},
   })
   if(!response.ok){
-    throw new Error(response.status===403?'Không có quyền thao tác chính sách.'
-      :response.status===409?'Xung đột phiên bản hoặc tên hồ sơ. Tải lại dữ liệu.'
-      :'Policy API HTTP '+response.status)
+    const problem:unknown=await response.json().catch(()=>null)
+    const detail=problem&&typeof problem==='object'&&'detail' in problem
+      &&typeof problem.detail==='string'&&problem.detail.length<=300?problem.detail:null
+    const reason=response.status===400?'Dữ liệu policy không hợp lệ. '+(detail||'Kiểm tra tên và cấu hình các quy tắc.')
+      :response.status===401?'Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn.'
+      :response.status===403?'Tài khoản không có quyền quản lý chính sách.'
+      :response.status===409?'Tên policy đã tồn tại hoặc phiên bản bị xung đột. Chọn tên khác hoặc tải lại.'
+      :'Policy API HTTP '+response.status+(detail?' · '+detail:'')
+    throw new Error(reason)
   }
   return await response.json() as T
 }
