@@ -1,6 +1,7 @@
 package com.enterprise.codeintelligence.modules.javaanalysis.api;
 
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
+import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.CoverageView;
 import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaAnalysisService;
 import java.io.IOException;
 import java.util.List;
@@ -27,6 +28,11 @@ public class JavaAnalysisController {
     public List<RunView> runs(@PathVariable UUID orgId,@PathVariable UUID projectId,
         Authentication actor) {
         return service.runs(actor,orgId,projectId);
+    }
+    @GetMapping("/runs/{runId}/coverage")
+    public CoverageView coverage(@PathVariable UUID orgId,@PathVariable UUID projectId,
+        @PathVariable UUID runId,Authentication actor){
+        return service.coverage(actor,orgId,projectId,runId);
     }
     @GetMapping("/runs/{runId}/findings")
     public List<FindingView> findings(@PathVariable UUID orgId,@PathVariable UUID projectId,
