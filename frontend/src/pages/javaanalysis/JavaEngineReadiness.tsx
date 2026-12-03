@@ -48,6 +48,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
   },[org,project])
   const active=data?.engines.filter(item=>item.status==='IMPLEMENTED_LIMITED')??[]
   const pending=data?.engines.filter(item=>item.status==='NOT_INTEGRATED')??[]
+  const future=data?.engines.filter(item=>item.status==='FUTURE_PHASE')??[]
   const experimental=data?.engines.filter(item=>item.status==='EXPERIMENTAL_OPT_IN')??[]
   return <section id="p10-engines" className="panel p10-engine-readiness"
     aria-labelledby="p10-engine-title">
@@ -88,7 +89,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
           </article>)}
         </div>
         <details className="p10-engine-pending">
-          <summary>{pending.length} engine chưa tích hợp · Xem điều kiện triển khai</summary>
+          <summary>{pending.length} engine chưa tích hợp · {future.length} giai đoạn sau · Xem chi tiết</summary>
           <div className="p10-engine-pending-list">
             {data.engines.filter(engine=>engine.status==='NOT_INTEGRATED'
               ||engine.status==='FUTURE_PHASE').map(engine=>
