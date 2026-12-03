@@ -6,7 +6,7 @@
   "taskId": "P10-JAVA-ANALYSIS",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "implementation-committed-ci-pending",
+  "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -16,10 +16,10 @@
     "Project-scoped read/run authorization reuse from P03/P08",
     "Java Analysis UI with live API and recorded findings",
     "P10 Flyway V10 schema, scanner tests and integration tests authored",
-    "P10 GitHub Actions and acceptance guidance authored"
+    "P10 GitHub Actions and acceptance guidance authored",
+    "P10 technical CI verified at dd85b9d79897: backend 70/70 tests, frontend, Chromium browser smoke PASS"
   ],
   "pending": [
-    "P10 latest CI backend/frontend/browser completion",
     "Owner Java Analysis test on Java snapshot",
     "P08 metadata-probe regression after P10 startup",
     "Production hardened analyzer worker architecture remains future work"
@@ -28,12 +28,14 @@
     "Owner P10 authenticated browser acceptance",
     "Dedicated worker/AST/taint security review before claiming broad Java coverage"
   ],
-  "nextAction": "Check p10-java-analysis GitHub Actions, resolve failures, then perform owner Java Analysis UI test.",
+  "nextAction": "Owner tests Java Analysis #java-analysis using an indexed Java snapshot and P09 policy; confirm PARTIAL/Findings/audit, then approve P10.",
   "verification": {
     "p09OwnerPolicyV1": true,
-    "p10TechnicalCiPassed": false,
+    "p10TechnicalCiPassed": true,
     "p10OwnerBrowserAcceptance": false,
-    "productionReady": false
+    "productionReady": false,
+    "p10SourceCommit": "dd85b9d79897ba043257bce71265ed8ea9a85982",
+    "p10CiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47056769647"
   },
   "notes": "P10 implements only three first-party lexical heuristics with LOW confidence; two P09 rules remain unsupported; PARTIAL must be shown where coverage incomplete."
 }
