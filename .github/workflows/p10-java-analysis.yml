@@ -9,6 +9,7 @@ on:
       - "scripts/quality/p10_browser_smoke.py"
       - "scripts/quality/p10_engine_capabilities_gate.py"
       - "scripts/dev/run-p10-pmd-preview.ps1"
+      - "scripts/dev/check-p10-pmd.ps1"
       - "config/java-analysis/**"
       - "docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md"
       - ".github/workflows/p10-java-analysis.yml"
@@ -39,6 +40,7 @@ jobs:
           $tokens=$null
           $errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/run-p10-pmd-preview.ps1",[ref]$tokens,[ref]$errors) | Out-Null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/check-p10-pmd.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count -gt 0) {
             $errors | Format-List
             exit 1
