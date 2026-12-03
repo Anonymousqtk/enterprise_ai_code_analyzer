@@ -19,7 +19,10 @@ def main() -> int:
             for size,name in (("1440,900","p10-java-desktop.png"),
                               ("390,844","p10-java-mobile.png")):
                 dom=app.snapshot(chrome,name,size)
-                if "Java Analysis" not in dom or "AUTHORIZED SOURCE" not in dom:
+                if ("Java Analysis" not in dom or "AUTHORIZED SOURCE" not in dom
+                        or "CẦN LÀM TIẾP" not in dom
+                        or "COVERAGE VERIFICATION" not in dom
+                        or "TÌNH TRẠNG ĐÁNH GIÁ DỰ ÁN" not in dom):
                     raise RuntimeError("P10 Java Analysis route not hydrated")
                 print("PASS "+name+" (anonymous route render only)")
         return 0
