@@ -67,7 +67,7 @@
       <resource>
         <directory>../config/java-analysis</directory>
         <targetPath>java-analysis</targetPath>
-        <includes><include>P10_ENGINE_CAPABILITY_MATRIX.json</include></includes>
+        <includes><include>P10_ENGINE_CAPABILITY_MATRIX.json</include><include>P10_PMD_DEEP_RULESET.xml</include></includes>
       </resource>
     </resources>
     <plugins>
