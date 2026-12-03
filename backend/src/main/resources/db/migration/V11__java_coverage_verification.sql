@@ -11,7 +11,7 @@ create table java_analysis_rule_coverage (
  run_id uuid not null references java_analysis_run(id),
  rule_code varchar(64) not null references policy_rule(code),
  rule_version integer not null check(rule_version > 0),
- status varchar(24) not null check(status in ('EXECUTED','DISABLED','UNSUPPORTED')),
+ status varchar(24) not null check(status in ('EXECUTED','DISABLED','UNSUPPORTED','NOT_RUN_NO_FILES')),
  primary key(run_id,rule_code)
 );
 create index ix_java_analysis_file_status on java_analysis_file_coverage(run_id,status);
