@@ -150,7 +150,7 @@ test('P10 remediation groups only affected files and presents actionable source-
 test('P10 source-context is authenticated and all engine findings stay snapshot-scoped',()=>{
   assert.match(api,/remediation\/source-context/)
   assert.match(unified,/snapshotSha256!==run.sourceSha256/)
-  assert.match(unified,/result.status==='SUCCEEDED'/)
+  assert.match(unified,/selected.status!=='SUCCEEDED'/)
   assert.match(unified,/Promise.allSettled/)
   assert.match(page,/useUnifiedJavaIssues/)
 })
