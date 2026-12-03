@@ -9,6 +9,19 @@ const statusLabel={
   NOT_INTEGRATED:'Chưa tích hợp',
   FUTURE_PHASE:'Giai đoạn sau'
 }
+const engineBrief:Record<string,string>={
+  'java-ast':'Kiểm tra cấu trúc Java cơ bản',
+  'pmd-java':'Lỗi lập trình, thiết kế và hiệu năng',
+  checkstyle:'Quy ước và định dạng mã Java',
+  semgrep:'Dấu hiệu bảo mật theo quy tắc cục bộ',
+  spotbugs:'Phân tích lỗi dựa trên bytecode',
+  'find-security-bugs':'Quét bảo mật trên SpotBugs',
+  codeql:'Truy vết luồng dữ liệu và bảo mật',
+  sonarqube:'Chất lượng và Quality Gate dự án',
+  openrewrite:'Gợi ý refactor có kiểm duyệt',
+  'dependency-check':'Rủi ro thư viện (P15)',
+  cyclonedx:'Báo cáo thành phần phần mềm (P15)'
+}
 export function JavaEngineReadiness({org,project}:{org:string;project:string}){
   const [data,setData]=useState<JavaEngineCapabilities|null>(null)
   const [error,setError]=useState('')
@@ -68,7 +81,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
                 {workerReady[engine.id]?'Worker sẵn sàng · Chưa nghiệm thu Deep Scan':
                   statusLabel[engine.status]}</span>
             </div>
-            <p>{engine.limitation}</p>
+            <p>{engineBrief[engine.id]||engine.limitation}</p>
             <small>{engine.phase} · {engine.requiresBuild===true
               ?'Cần bản biên dịch được cấp phép':engine.input}</small>
             <EngineActivationGuide engine={engine}/>
@@ -82,7 +95,7 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
               <div className="p10-engine-pending-row" key={engine.id}>
                 <div>
                   <strong>{engine.name}</strong>
-                  <small>{engine.phase} · {engine.limitation}</small>
+                  <small>{engine.phase} · {engineBrief[engine.id]||engine.limitation}</small>
                 </div>
                 <span className="p10-tag p10-tag--muted">{statusLabel[engine.status]}</span>
                 <EngineActivationGuide engine={engine}/>
