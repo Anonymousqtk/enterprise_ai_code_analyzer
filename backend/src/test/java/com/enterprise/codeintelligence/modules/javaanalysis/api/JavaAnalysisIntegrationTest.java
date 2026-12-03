@@ -275,6 +275,8 @@ class JavaAnalysisIntegrationTest {
         mvc.perform(get(base(org)+"/pmd/config").with(actor("viewer")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.enabled").value(false))
+            .andExpect(jsonPath("$.ready").value(false))
+            .andExpect(jsonPath("$.reasonCode").value("DISABLED"))
             .andExpect(jsonPath("$.mode").value("PMD_SOURCE_ONLY"));
         mvc.perform(post(base(org)+"/pmd/runs").with(actor("owner")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
