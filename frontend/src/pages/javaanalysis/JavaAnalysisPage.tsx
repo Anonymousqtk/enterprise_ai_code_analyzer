@@ -34,15 +34,10 @@ export function JavaAnalysisPage(){
     <nav className="p10-quicknav" aria-label="Đi đến nội dung phân tích">
       <a href="#p10-overview">Tổng quan</a>
       <a href="#p10-actions">Việc cần làm</a>
-      <a href="#p10-setup">Thiết lập & chạy</a>
-      <a href="#p10-history">Lịch sử</a>
-      <a href="#p10-languages">Ngôn ngữ</a>
-      <a href="#p10-engines">Engine</a>
-      <a href="#p10-pmd">PMD</a>
-      <a href="#p10-checkstyle">Checkstyle</a>
-      <a href="#p10-semgrep">Semgrep</a>
+      <a href="#p10-setup">Thiết lập</a>
+      <a href="#p10-engines">Công cụ quét</a>
       <a href="#p10-evidence">Độ bao phủ</a>
-      <a href="#p10-findings">Tín hiệu phát hiện</a>
+      <a href="#p10-findings">Kết quả</a>
     </nav>
 
     {w.error&&<div className="p10-alert" role="alert">
