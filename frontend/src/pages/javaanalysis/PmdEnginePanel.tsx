@@ -67,9 +67,9 @@ export function PmdEnginePanel({org,project,snapshot,javaCount}:{
       <div className="p10-pmd-toolbar">
         <div className="p10-readiness">
           <strong>{config?.ready?'PMD Docker đã sẵn sàng':'PMD chưa sẵn sàng'}</strong>
-          <small>{config?.enabled
-            ?'Worker dùng Docker không mạng, image được ghim digest; kiểm chứng kết quả sau mỗi lần chạy.'
-            :'Quản trị viên cần bật P10_PMD_ENABLED và cấu hình P10_PMD_IMAGE có digest.'}</small>
+          <small>{config?.ready
+            ?'Docker đang hoạt động, PMD image đã được xác minh. Có thể chạy lượt thử nghiệm.'
+            :config?.nextStep||'Chưa kiểm tra được trạng thái PMD. Xem cấu hình backend.'}</small>
         </div>
         <button type="button" className="p10-primary" disabled={!config?.enabled||
           !config?.ready||!isUuid(snapshot)||javaCount===0||busy} onClick={()=>void start()}>
