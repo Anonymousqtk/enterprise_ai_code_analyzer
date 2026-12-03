@@ -4,7 +4,7 @@ import com.enterprise.codeintelligence.modules.iam.application.AuthenticatedIden
 import com.enterprise.codeintelligence.modules.iam.application.AuthorizationGate;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.*;
-import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner;
+import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaAstScanner;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner.Finding;
 import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaAnalysisRepository;
 import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaCoverageRepository;
@@ -25,8 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class JavaAnalysisService {
     private static final Semaphore SLOTS=new Semaphore(2);
     private static final int MAX_FINDINGS=500;
-    private static final Set<String> SUPPORTED=Set.of(
-        "JAVA_SQL_CONCAT","JAVA_HARDCODED_SECRET","JAVA_UNUSED_IMPORT");
+    private static final Set<String> SUPPORTED=JavaAstScanner.RULES;
     private final AuthorizationGate gate;
     private final AuthenticatedIdentity identity;
     private final JavaAnalysisRepository repo;
@@ -81,16 +80,13 @@ public class JavaAnalysisService {
                     skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
                     continue;
                 }
-                boolean longLine=file.content().lines().anyMatch(line->line.length()>4096);
-                boolean importLimit=Boolean.TRUE.equals(active.get("JAVA_UNUSED_IMPORT"))
-                    && (file.content().length()>32768
-                        || file.content().lines().anyMatch(line->line.length()>512
-                            && line.stripLeading().startsWith("import ")));
-                if(longLine||importLimit){
-                    skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_SCANNER_LIMIT"));
+                List<Finding> candidates;
+                try{
+                    candidates=JavaAstScanner.scan(file.path(),file.content(),active);
+                }catch(JavaAstScanner.ParseFailure parseError){
+                    skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_PARSE_ERROR"));
                     continue;
                 }
-                var candidates=JavaHeuristicScanner.scan(file.path(),file.content(),active);
                 if(candidates.size()>MAX_FINDINGS-findings.size()){
                     skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_FINDING_LIMIT"));
                     continue;
