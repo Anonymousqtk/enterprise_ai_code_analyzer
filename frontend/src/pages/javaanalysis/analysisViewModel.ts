@@ -85,7 +85,7 @@ export function projectActions(ctx:ProjectContext):Action[]{
     title:c.nonJavaFiles+' file ngoài Java chưa thuộc phạm vi P10',
     detail:'Các ngôn ngữ khác cần analyzer riêng ở các giai đoạn sau; chưa thể kết luận toàn bộ dự án đã được phân tích.'})
   if(c.verification==='VERIFIED_LIMITED')actions.push({id:'limited',level:'info',
-    title:'Đã xác minh phần Java lexical trong phạm vi hiện tại',
-    detail:'Để đánh giá sâu về logic, luồng dữ liệu, resource leak và kiến trúc vẫn cần các analyzer nâng cao; không suy diễn 0 tín hiệu là an toàn tuyệt đối.'})
+    title:'Đã xác minh file Java và các bộ kiểm tra đang bật',
+    detail:'Kết quả chỉ xác nhận phạm vi bộ kiểm tra đã chạy. Phân giải symbol, luồng dữ liệu, độ chính xác và bảo mật chuyên sâu vẫn cần kiểm thử; 0 tín hiệu không chứng minh an toàn.'})
   return actions
 }
