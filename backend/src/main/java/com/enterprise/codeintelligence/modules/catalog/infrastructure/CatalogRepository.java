@@ -38,11 +38,12 @@ public class CatalogRepository {
 
     public UUID createType(UUID org, TypeCreate request) {
         UUID id=UUID.randomUUID();
-        jdbc.update("""
+        int inserted=jdbc.update("""
             insert into sys_catalog_type(id,organization_id,code,name,description)
             values(?,?,?,?,?)
+            on conflict(organization_id,code) do nothing
             """,id,org,request.code(),request.name(),request.description());
-        return id;
+        return inserted==1?id:null;
     }
 
     public List<ItemView> items(UUID org, String typeCode) {
@@ -66,6 +67,7 @@ public class CatalogRepository {
             select ?,t.organization_id,t.id,?,?,?,?,cast(? as jsonb)
             from sys_catalog_type t
             where t.organization_id=? and t.code=? and t.active=true
+            on conflict(catalog_type_id,code) do nothing
             """,id,request.code(),request.name(),request.description(),request.sortOrder(),
                 write(request.metadata()),org,typeCode);
         return changed==1?id:null;

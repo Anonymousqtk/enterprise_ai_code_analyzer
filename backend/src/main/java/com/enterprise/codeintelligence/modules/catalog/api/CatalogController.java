@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,11 +14,6 @@ import org.springframework.web.bind.annotation.*;
 @Profile("rbac")
 @RequestMapping("/api/v1/organizations/{orgId}/catalogs")
 public class CatalogController {
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public void conflict() {
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate catalog code or invalid foreign key");
-    }
-
     private final CatalogService service;
     public CatalogController(CatalogService service) { this.service=service; }
 

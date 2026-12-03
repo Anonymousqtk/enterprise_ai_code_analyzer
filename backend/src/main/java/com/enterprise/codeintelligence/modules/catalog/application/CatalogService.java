@@ -45,6 +45,7 @@ public class CatalogService {
         if(request==null) throw badRequest("Body required");
         validateCode(request.code()); validateName(request.name());
         UUID id=repository.createType(org,request);
+        if(id==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"Catalog type code already exists");
         audit(actor,org,"CREATE_TYPE","TYPE",id);
         return id;
     }
@@ -56,7 +57,11 @@ public class CatalogService {
         validateCode(type);validateCode(request.code());
         validateName(request.name());validateContent(request.sortOrder(),request.metadata());
         UUID id=repository.createItem(org,type,request);
-        if(id==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Catalog type not found");
+        if(id==null) {
+            if(repository.activeType(org,type)) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Catalog item code already exists");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Catalog type not found");
+        }
         audit(actor,org,"CREATE_ITEM","ITEM",id);
         return id;
     }
