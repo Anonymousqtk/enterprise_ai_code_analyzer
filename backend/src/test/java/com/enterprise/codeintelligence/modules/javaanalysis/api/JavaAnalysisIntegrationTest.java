@@ -196,6 +196,46 @@ class JavaAnalysisIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.verification").value("UNVERIFIED"));
     }
+    @Test void noIndexedJavaNeverCountsAsAnalyzed() throws Exception{
+        jdbc.update("update source_file_index set language='Other' where snapshot_id=?",
+            snapshot);
+        String result=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PARTIAL"))
+            .andExpect(jsonPath("$.javaFiles").value(0))
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(result).get("id").asText());
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
+            .andExpect(jsonPath("$.totalSnapshotFiles").value(1))
+            .andExpect(jsonPath("$.nonJavaFiles").value(1))
+            .andExpect(jsonPath("$.expectedJavaFiles").value(0))
+            .andExpect(jsonPath("$.executedRules").value(0))
+            .andExpect(jsonPath("$.rules[0].status").value("NOT_RUN_NO_FILES"));
+    }
+    @Test void malformedEncodingIsRecordedAsSkipped() throws Exception{
+        byte[] malformed=new byte[]{(byte)0xc3,(byte)0x28};
+        String digest=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+            .digest(malformed));
+        jdbc.update("update source_snapshot set content=?,sha256=?,byte_count=? where id=?",
+            malformed,digest,malformed.length,snapshot);
+        jdbc.update("update source_index set sha256=? where snapshot_id=?",digest,snapshot);
+        String result=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PARTIAL"))
+            .andExpect(jsonPath("$.skippedFiles").value(1))
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(result).get("id").asText());
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
+            .andExpect(jsonPath("$.files[0].status").value("SKIPPED_ENCODING"));
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
