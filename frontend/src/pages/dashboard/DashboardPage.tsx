@@ -5,8 +5,8 @@ import { StatusPill } from '../../shared/components/StatusPill'
 const modules = [
   { no: '01', name: 'Application foundation', detail: 'Core API, web shell and CI', phase: 'P01', ready: true },
   { no: '02', name: 'Identity & authentication', detail: 'OIDC, signed JWT and server sessions; IdP configuration required', phase: 'P02', ready: true },
-  { no: '03', name: 'Resource authorization', detail: 'PostgreSQL scoped RBAC and role matrix', phase: 'P04', ready: true },
-  { no: '04', name: 'Database catalogs', detail: 'PostgreSQL catalog types, items and audited changes', phase: 'P04', ready: true },
+  { no: '03', name: 'Resource authorization', detail: 'PostgreSQL scoped RBAC and role matrix', phase: 'P05', ready: true },
+  { no: '04', name: 'Database catalogs', detail: 'PostgreSQL catalog types, items and audited changes', phase: 'P05', ready: true },
   { no: '05', name: 'Project lifecycle', detail: 'Organization and project management', phase: 'P05', ready: false },
   { no: '06', name: 'Universal source intake', detail: 'ZIP, single file, GitHub and snippets', phase: 'P06', ready: false },
   { no: '07', name: 'Analyzer intelligence', detail: 'Language discovery and plugin engine', phase: 'P07–P17', ready: false },
@@ -46,7 +46,7 @@ export function DashboardPage() {
           <div className="orb-ring orb-ring--inner" />
           <div className="orb-core"><Icon name="layers" size={45} /></div>
           <span className="orb-label orb-label--one">API / ONLINE</span>
-          <span className="orb-label orb-label--two">P04</span>
+          <span className="orb-label orb-label--two">P05</span>
           <span className="orb-label orb-label--three">BUILD / READY</span>
         </div>
       </section>
@@ -59,7 +59,7 @@ export function DashboardPage() {
         </article>
         <article className="metric-card">
           <div className="metric-top"><span>Platform phase</span><span className="metric-icon metric-icon--blue"><Icon name="layers" /></span></div>
-          <div className="metric-value">P04</div>
+          <div className="metric-value">P05</div>
           <div className="metric-bottom"><span>Application foundation</span></div>
         </article>
         <article className="metric-card">
@@ -118,7 +118,7 @@ export function DashboardPage() {
           ))}
         </div>
       </section>
-      <footer className="dashboard-footer"><span>ATLAS · Code Intelligence Platform</span><span>Phase P04 · No real code scans yet</span></footer>
+      <footer className="dashboard-footer"><span>ATLAS · Code Intelligence Platform</span><span>Phase P05 · No real code scans yet</span></footer>
     </main>
   )
 }

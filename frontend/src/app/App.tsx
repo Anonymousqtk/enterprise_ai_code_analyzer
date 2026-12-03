@@ -4,14 +4,16 @@ import { useEffect, useState } from 'react'
 import { IdentityPage } from '../pages/identity/IdentityPage'
 import { RolePermissionPage } from '../pages/iam/RolePermissionPage'
 import { CatalogPage } from '../pages/catalog/CatalogPage'
+import { ProjectsPage } from '../pages/projects/ProjectsPage'
 
-type Page = 'overview' | 'identity' | 'access' | 'catalog'
+type Page = 'overview' | 'identity' | 'access' | 'catalog' | 'projects'
 
 // Resolve the URL consistently for first load, sidebar clicks and browser back/forward.
 export function pageFromHash(hash: string): Page {
   if (hash === '#identity') return 'identity'
   if (hash === '#access') return 'access'
   if (hash === '#catalog') return 'catalog'
+  if (hash === '#projects') return 'projects'
   return 'overview'
 }
 
@@ -21,6 +23,7 @@ const navigation: NavigationEntry[] = [
   { label: 'Identity & Login', icon: 'shield', href: '#identity', available: true },
   { label: 'Role & Permissions', icon: 'database', href: '#access', available: true },
   { label: 'Catalog Management', icon: 'layers', href: '#catalog', available: true },
+  { label: 'Projects', icon: 'layers', href: '#projects', available: true },
   { label: 'Code Analysis', icon: 'scan', href: '#roadmap', available: false },
   { label: 'Security Center', icon: 'shield', href: '#roadmap', available: false },
   { label: 'Dependency Explorer', icon: 'layers', href: '#roadmap', available: false },
@@ -68,20 +71,20 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-orb" aria-hidden="true" />
-          <div><strong>Foundation release</strong><small>Phase P04 · v0.4.0</small></div>
+          <div><strong>Foundation release</strong><small>Phase P05 · v0.5.0</small></div>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)}
             aria-label="Toggle navigation" aria-expanded={menuOpen}>☰</button>
-          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : 'Application Overview'}</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : currentPage === 'projects' ? 'Projects' : 'Application Overview'}</strong></div>
           <div className="topbar-right">
-            <span className="phase-chip">P04 CATALOG</span>
+            <span className="phase-chip">P05 PROJECTS</span>
             <span className="user-avatar" aria-label="Public preview without authentication">P1</span>
           </div>
         </header>
-        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : <DashboardPage />}
+        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : currentPage === 'projects' ? <ProjectsPage /> : <DashboardPage />}
       </div>
     </div>
   )

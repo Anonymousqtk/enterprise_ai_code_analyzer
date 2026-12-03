@@ -24,7 +24,10 @@ public class AuthorizationGate {
         if (subject == null || org == null || permission == null) {
             return false;
         }
-        if (permission.startsWith("project:") != (project != null)) {
+        // project:read requires a concrete project. project:manage manages the
+        // organization's project registry and therefore requires org-level scope.
+        boolean projectScopedRead = "project:read".equals(permission);
+        if (projectScopedRead != (project != null)) {
             return false;
         }
         return repository.hasPermission(subject, org, project, permission);

@@ -2,46 +2,37 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P04",
-  "taskId": "P04-CATALOG-MANAGEMENT",
-  "status": "ready-for-review",
+  "phase": "P05",
+  "taskId": "P05-ORGANIZATIONS-PROJECTS",
+  "status": "in-progress",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
-  "lastVerifiedBranch": "feat/p04-database-catalog",
-  "lastVerifiedCommit": "3303a20a60dcdf445bf54dc007d9f18d853d3bd3",
+  "step": "technical-implementation-awaiting-ci",
+  "lastVerifiedBranch": "feat/p05-organizations-projects",
+  "lastVerifiedCommit": "edea51112ec13bfefd95c6fb595555566e693439",
   "completed": [
-    "P03 tested and accepted by owner and merged into foundation branch",
-    "P04 branch created without changing main",
-    "PostgreSQL V3 catalog type/item/view/audit and IAM authorities authored",
-    "Organization-scoped API with optimistic locking, immutable technical keys and audit authored",
-    "React Catalog Management, shared CatalogSelect and CSRF refactor",
-    "Testcontainers integration tests, Chromium screenshot smoke and Windows guide authored",
-    "P04 backend Testcontainers verification passed 24/24 including duplicate code conflict",
-    "P04 frontend TypeScript/Vite and unit tests passed",
-    "P04 Chromium desktop/mobile screenshot smoke passed",
-    "P00, P01, P02, P03 inherited CI passed"
+    "P04 accepted by owner, merged into foundation",
+    "P05 branch from latest P04 foundation",
+    "Flyway V4 additive migration and IAM organization/project permissions",
+    "Backend organization discovery, rename and project CRUD/deactivation with optimistic locking and audit",
+    "Frontend Projects & Organizations responsive screen from real APIs",
+    "Testcontainers negative security matrix and Chromium smoke tests",
+    "Windows guide, security model and acceptance checklist"
   ],
   "pending": [
-    "Owner signs in through local Keycloak and tests real Catalog Management CRUD",
-    "Owner checks ORG_MANAGER read-only and unauthenticated/cross-org denial",
-    "Owner reviews screenshots and accepts P04; P05 not started",
-    "Production catalog governance, retention and backup signoff pending"
+    "Run CI; resolve compile, regression, PostgreSQL and frontend failures",
+    "Owner browser-acceptance of P05 with real Keycloak and original P03/P04 data",
+    "Production security review remains pending",
+    "P06 remains unstarted"
   ],
   "approvalRequired": [
-    "Owner UI acceptance and catalog naming requirements",
-    "Production catalog retention/i18n/cache policy and permission governance"
+    "P05 owner functional and security acceptance",
+    "Production invitation/organization creation policy and project recovery lifecycle"
   ],
-  "nextAction": "Review PR #5, CI and Vietnamese Windows acceptance guide; owner tests real local OIDC+Postgres catalog workflow; do not start P05.",
+  "nextAction": "Push branch and verify P05 technical CI. Keep PR Draft and do not start P06.",
   "verification": {
-    "baselineCommit": "3303a20a60dcdf445bf54dc007d9f18d853d3bd3",
-    "p04": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47031428582",
-    "p03": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47031428586",
-    "p02": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47031428590",
-    "p01": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47031428603",
-    "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47031428623",
-    "technicalCiPassed": true,
+    "p05Ci": "pending",
     "ownerBrowserAcceptance": false,
     "productionReady": false
   },
-  "notes": "P04 does not install analyzers; technical scanner identifiers and authorities remain source/IAM managed."
+  "notes": "No public organization bootstrap; P05 reuses P03 IAM roles and P04 database."
 }
