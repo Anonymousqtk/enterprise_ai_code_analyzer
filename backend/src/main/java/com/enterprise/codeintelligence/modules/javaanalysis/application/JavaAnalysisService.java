@@ -73,10 +73,12 @@ public class JavaAnalysisService {
             }
             String status=unsupported||skipped>0||source.discovered()==0?"PARTIAL":"COMPLETE";
             UUID id=UUID.randomUUID();
+            final int scannedCount=scanned;
+            final int skippedCount=skipped;
             return tx.execute(t->{
                 repo.save(id,org,project,request.snapshotId(),index.sha256(),
                     policy,actorKey.issuer(),actorKey.subject(),status,source.discovered(),
-                    scanned,skipped,findings);
+                    scannedCount,skippedCount,findings);
                 return repo.find(org,project,id);
             });
         }finally{SLOTS.release();}
