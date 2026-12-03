@@ -1,0 +1,26 @@
+# Enabled only with SPRING_PROFILES_ACTIVE=oidc.
+# Secrets/issuer are provided by local scripts or an authorized real IdP.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          enterprise:
+            provider: enterprise
+            client-id: ${OIDC_CLIENT_ID}
+            client-secret: ${OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+            # Fixed BFF callback avoids :5173 vs :8080 proxy origin mismatch.
+            redirect-uri: ${OIDC_REDIRECT_URI:http://127.0.0.1:8080/login/oauth2/code/enterprise}
+        provider:
+          enterprise:
+            issuer-uri: ${OIDC_ISSUER_URI}
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI}
+          audiences: ${OIDC_API_AUDIENCE}
+app:
+  security:
+    post-login-url: ${APP_POST_LOGIN_URL:http://127.0.0.1:5173/#identity}
+    post-logout-url: ${APP_POST_LOGOUT_URL:http://127.0.0.1:5173/#identity}

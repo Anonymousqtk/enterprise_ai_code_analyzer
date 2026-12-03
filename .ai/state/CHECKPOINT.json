@@ -2,40 +2,37 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P01",
-  "taskId": "P01-APPLICATION-FOUNDATION",
+  "phase": "P02",
+  "taskId": "P02-IDENTITY-AUTHENTICATION",
   "status": "ready-for-review",
-  "workflow": "Lean-SDD-L2",
-  "step": "technical-acceptance",
-  "lastVerifiedBranch": "feat/p01-application-foundation",
-  "lastVerifiedCommit": "a0b7e845ac7f29e7ef9ebf55fcf2dd85d1397020",
+  "workflow": "Lean-SDD-L3",
+  "step": "technical-security-verification",
+  "lastVerifiedBranch": "feat/p02-identity-authentication",
+  "lastVerifiedCommit": "136b1725e2fd7315af5124f3d9d727760956a4f2",
   "completed": [
-    "P01 source and feature branch committed independently from P00",
-    "Java 21 Spring Boot 4.0.10 API and tests",
-    "React TypeScript Vite Application Dashboard with online/offline API",
-    "npm package-lock.json and CI Maven/npm quality gates",
-    "Chrome integration verified on SHA ff412c4 in push CI; newer SHA review pending",
-    "P00 inherited quality CI verified on SHA 8fc4a88"
+    "P01 accepted and merged into foundation branch",
+    "OIDC authorization code and explicit PKCE + HttpOnly server sessions authored",
+    "Spring Security signed JWT issuer/audience validation configured for OIDC profile",
+    "No-IdP default fail-closed security rules and negative authentication tests",
+    "Identity & Login React page and safe profile/CSRF/logout client",
+    "P00/P01 inherited test workflows and P02 UI browser smoke"
   ],
   "pending": [
-    "Confirm P01 CI success on final head and screenshots for online/offline states",
-    "Owner manual browser/accessibility review",
-    "P00 formal ADR and project owner acceptance remain pending",
-    "Do not start P02 until separately authorized"
+    "Confirm latest P02 GitHub Actions after PKCE change",
+    "Run real OIDC login/callback and invalid JWT scenarios against authorized IdP",
+    "Security review of tenant mapping, logout revocation, redirects and secure cookie deployment",
+    "Manual UI/accessibility review and owner P02 signoff"
   ],
   "approvalRequired": [
-    "P00 formal signoff and recorded ADR decisions",
-    "Identity provider and JWT tenancy architecture",
-    "Source retention, analyzer sandbox and plugin licenses"
+    "External IdP issuer/client credentials, API audience, callback allowlist",
+    "Production HTTPS reverse proxy and session store",
+    "Role/resource authorization in P03"
   ],
-  "nextAction": "Inspect latest P01 CI run + screenshots, review PR #2, collect owner signoff; keep P02 unstarted.",
+  "nextAction": "Verify final CI on PR #3 and review screenshots; configure authorized IdP for end-to-end login verification before owner acceptance; do not start P03.",
   "verification": {
-    "type": "GitHub Actions",
-    "previousSuccessfulIntegrationCommit": "ff412c4d8a22169494ea28daeb0c4cdd769ee1b5",
-    "previousIntegrationRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016594804",
-    "p00Run": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47016681760",
-    "lastCheckedHead": "8fc4a88f727ad13ee97fb60bed21611d78dda46e",
-    "finalCommitChecksPending": true
+    "previousSuccessfulP02Run": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47020421229",
+    "finalCommitPending": true,
+    "realProviderLoginTested": false
   },
-  "notes": "Last verified commit is P00 ancestry anchor; GitHub Actions PR merge checkouts are detached and excluded from agent resume. All security-sensitive ADRs remain proposals."
+  "notes": "No secrets or demo accounts. P02 only: no roles, grants, tenant isolation or code scanners."
 }

@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.local/
 *.pem
 *.key
 *.p12
@@ -31,3 +32,4 @@ uploads/
 *.sarif
 p00-browser-artifacts/
 p01-browser-artifacts/
+p02-browser-artifacts/

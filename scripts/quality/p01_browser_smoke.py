@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "p01-browser-artifacts"
 API = "http://127.0.0.1:8080/api/v1/platform/status"
 UI = "http://127.0.0.1:5173/"
-JAR = ROOT / "backend/target/platform-api-0.1.0-SNAPSHOT.jar"
+JARS = sorted((ROOT / "backend/target").glob("platform-api-*-SNAPSHOT.jar"))
+JAR = JARS[-1] if JARS else ROOT / "backend/target/platform-api-unbuilt.jar"
 
 
 def wait_for(url: str, timeout: float = 55) -> bytes:

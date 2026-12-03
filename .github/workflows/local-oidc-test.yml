@@ -1,0 +1,67 @@
+name: p02-local-keycloak-smoke
+on:
+  push:
+    branches: [feat/p02-identity-authentication]
+    paths:
+      - "compose.keycloak.yml"
+      - "scripts/dev/**"
+      - "backend/src/main/resources/application-oidc.yml"
+      - ".github/workflows/local-oidc-test.yml"
+  pull_request:
+    paths:
+      - "compose.keycloak.yml"
+      - "scripts/dev/**"
+      - "backend/src/main/resources/application-oidc.yml"
+      - ".github/workflows/local-oidc-test.yml"
+permissions:
+  contents: read
+jobs:
+  local-oidc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate random local-only credentials and realm
+        run: |
+          python scripts/dev/local_idp.py init
+          python scripts/dev/local_idp.py check
+          python -m unittest tests.test_local_idp -v
+      - name: Start Keycloak from imported local realm
+        run: docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml up -d
+      - name: Verify Keycloak discovery (real Docker instance)
+        run: |
+          python - <<'PY'
+          import json, time
+          from urllib.request import urlopen
+          url = 'http://127.0.0.1:8180/realms/atlas-dev/.well-known/openid-configuration'
+          for count in range(90):
+              try:
+                  with urlopen(url, timeout=3) as response:
+                      info = json.load(response)
+                  assert info['issuer'] == 'http://127.0.0.1:8180/realms/atlas-dev'
+                  print('PASS: local Keycloak issuer and OIDC discovery')
+                  break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise SystemExit('Local Keycloak not ready')
+          PY
+      - name: Smoke test Spring Boot oidc profile with local Keycloak
+        run: |
+          mvn -B -ntp -f backend/pom.xml package -DskipTests
+          python scripts/dev/ci_oidc_smoke.py
+      - name: Diagnose local Keycloak container on failure
+        if: failure()
+        run: |
+          docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml ps -a
+          docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml logs --no-color --tail=80 keycloak
+      - name: Stop local containers
+        if: always()
+        run: docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml down

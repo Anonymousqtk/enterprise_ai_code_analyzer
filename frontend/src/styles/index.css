@@ -165,3 +165,22 @@ h1, h2 { font-family: "Space Grotesk", sans-serif; }
   .section-title { align-items: start; }
 }
 @media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* P02 scoped identity page; reuse the P01 shell/panels/tokens. */
+.identity-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 22px; }
+.identity-panel, .identity-details { background: #fff; border: 1px solid #e4edf3; border-radius: 16px; padding: 38px; }
+.identity-symbol { display: grid; place-items: center; width: 63px; height: 63px; border-radius: 17px; background: #e9f8f3; color: #0d9384; margin-bottom: 30px; }
+.identity-panel h2, .identity-details h2 { margin: 10px 0 13px; color: #18314b; font-size: 25px; letter-spacing: -.7px; }
+.identity-panel p, .identity-details p { color: #7890a6; font-size: 13px; line-height: 1.8; }
+.identity-action { border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 15px 20px; border-radius: 9px; color: white; background: #0c9284; font-weight: 800; font-size: 13px; margin: 19px 0; }
+.identity-action:disabled { opacity: .6; }
+.identity-note { padding: 15px 17px; background: #f5f8fa; border-radius: 9px; font-size: 11px !important; }
+.identity-note code { overflow-wrap: anywhere; }
+.identity-details { background: #f9fcfd; }
+.identity-feature { display: flex; gap: 13px; padding: 18px 0; border-bottom: 1px solid #e7eef2; }
+.identity-feature > svg { flex-shrink: 0; background: #e4f7ef; color: #168a74; padding: 5px; width: 31px; height: 31px; border-radius: 8px; }
+.identity-feature strong { font-size: 12px; display: block; }
+.identity-feature small { display: block; color: #8ca0b2; font-size: 11px; line-height: 1.7; margin-top: 5px; }
+.identity-truncated { max-width: 260px; word-break: break-all; }
+@media (max-width: 900px) { .identity-layout { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .identity-panel, .identity-details { padding: 23px; } .identity-panel h2 { font-size: 21px; } }
