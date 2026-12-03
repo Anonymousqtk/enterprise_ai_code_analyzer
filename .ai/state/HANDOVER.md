@@ -13,3 +13,14 @@ Run Maven with Docker Testcontainers and frontend check/test, GitHub Actions P08
 
 ## P08 technical verification checkpoint
 On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, frontend TypeScript/Vite and Chromium desktop/mobile smoke passed in [P08 CI run 47049925483](https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47049925483). PR #11 remains Draft and owner browser acceptance is NOT complete. No actual Docker image was run in CI; actual sandbox opt-in remains manual/operator-controlled. P09/P10 not started. Never call a blocked result an executed probe.
+
+
+## P09 handover (2026-12-03, implementation committed; technical CI pending)
+- Branch: `feat/p09-rule-policy-center`, based on P08 sandbox branch.
+- P08 owner demonstrated a successful `METADATA_PROBE_OK` (59 files, 821ms). Keep P08 database and Docker source quarantine intact.
+- V9 creates a fixed Java rule catalog, project profiles, versioned immutable revision tables, and `policy:manage` granted to Owner/Manager.
+- API: `GET /policies/rules`, `GET /policies/profiles`, `POST /policies/profiles`, `PUT /policies/profiles/{id}`, `GET /policies/profiles/{id}/revisions` with project scoped auth and CSRF on writes.
+- UI: `/#policies`, profile and rule toggles/severity with revision history. No Java analysis until P10.
+- Tests: `PolicyIntegrationTest`, `frontend/tests/policy.test.mjs`, GitHub Actions `p09-rule-policies` and p09 browser smoke.
+- Current state: tests authored, not yet verified PASS. Owner must run in real Keycloak session after CI green; do not claim completed.
+- Non-goals: running untrusted source, dependency scanning, findings, AI analysis, P10.
