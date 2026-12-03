@@ -55,7 +55,8 @@ export async function start(org:string,project:string,snapshotId:string,
     body:JSON.stringify({snapshotId,policyProfileId,policyVersion})})
 }
 
-export type PmdConfig={enabled:boolean;mode:string;limitation:string}
+export type PmdConfig={enabled:boolean;ready:boolean;reasonCode:string;
+  nextStep:string;mode:string;limitation:string}
 export type PmdRun={
   id:string;snapshotId:string;snapshotSha256:string;
   status:'SUCCEEDED'|'FAILED'|'TIMED_OUT';engineVersion:string;engineImage:string;
