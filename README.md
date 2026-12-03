@@ -17,6 +17,7 @@ python scripts/quality/check_repository.py
 python scripts/quality/quality_gate.py
 python -m unittest discover -s tests -p "test_*.py" -v
 node --test tests/dashboard.test.mjs
+python scripts/quality/browser_smoke.py
 python scripts/ai/state.py resume
 ```
 Requires Python 3.12+, Node.js 22+ (tests only), Git (resume/quality gate), no paid LLM/other runtime dependencies. CI runs these commands.

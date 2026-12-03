@@ -29,3 +29,4 @@ coverage/
 artifacts/
 uploads/
 *.sarif
+p00-browser-artifacts/

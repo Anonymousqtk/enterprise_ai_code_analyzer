@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.quality.check_repository import ROOT, REQUIRED, validate
+from scripts.quality.check_repository import ROOT, REQUIRED, evidence_target, validate
 
 
 class FoundationTests(unittest.TestCase):
@@ -26,6 +26,13 @@ class FoundationTests(unittest.TestCase):
             for group in limits[language].values():
                 self.assertGreater(group["warn"], 0)
                 self.assertGreater(group["hard"], group["warn"])
+
+    def test_evidence_rejects_repository_escape(self):
+        with self.assertRaises(ValueError):
+            evidence_target(ROOT, "../../../etc/passwd")
+
+    def test_evidence_accepts_repo_relative_reference(self):
+        self.assertTrue(evidence_target(ROOT, "../AGENTS.md").is_file())
 
     def test_unique_required_paths(self):
         self.assertEqual(len(REQUIRED), len(set(REQUIRED)))

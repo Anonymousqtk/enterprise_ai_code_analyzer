@@ -19,3 +19,6 @@
 | R15 P01 boundary | No product backend/analyzer or production findings claimed | README, snapshot, PR scope |
 
 Future end-to-end work such as ZIP upload, JWT validation or actual security vulnerability detection belongs to P01+ and is **not** an P00 acceptance case.
+
+| R16 | Browser renders hydrated local snapshot at desktop/mobile widths | `scripts/quality/browser_smoke.py` + CI screenshot artifacts |
+| R17 | Evidence link cannot traverse outside repository | `test_foundation.py::test_evidence_rejects_repository_escape` |

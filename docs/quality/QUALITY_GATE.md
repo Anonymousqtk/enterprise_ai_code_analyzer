@@ -23,3 +23,7 @@ Hard file-size caps from `.ai/rules/CODE_LIMITS.json`; target ≥80% coverage of
 
 ## Completion rule
 A zero exit code from P00 CI validates **P00-only artifacts**. It does not establish a production secure or functional code analyzer. Any known blocker must be noted in handover.
+
+## Real browser CI smoke
+
+Chrome/Chromium headless renders the static dashboard at desktop 1440×900 and mobile 390×844, verifying fetched snapshot values are present in the hydrated DOM and writing screenshots as CI artifacts. This covers rendering and loading only; it does not constitute manual accessibility review, keyboard interaction testing, visual regression comparison, penetration testing or WCAG certification.

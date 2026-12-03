@@ -24,8 +24,21 @@ REQUIRED = [
     "p00/app.js", "p00/snapshot.json", "p00/README.md",
     "scripts/ai/state.py", "scripts/quality/quality_gate.py",
     ".github/workflows/foundation-checks.yml", "tests/test_state.py",
-    "tests/test_quality_gate.py", "tests/dashboard.test.mjs"
+    "tests/test_quality_gate.py", "tests/dashboard.test.mjs",
+    "scripts/quality/browser_smoke.py", "docs/architecture/ADR_RECOMMENDATIONS_P00.md"
 ]
+
+
+def evidence_target(root: Path, target: str) -> Path:
+    """Resolve local evidence only inside the Git working tree."""
+    if not isinstance(target, str) or not target or "://" in target or target.startswith(("/", "\\\\")) or "\\\\" in target or "?" in target or "#" in target:
+        raise ValueError("Unsafe evidence path")
+    candidate = (root / "p00" / target).resolve()
+    if not candidate.is_relative_to(root.resolve()):
+        raise ValueError("Evidence escapes repository root")
+    if not candidate.is_file():
+        raise ValueError("Evidence file missing")
+    return candidate
 
 
 def validate(root: Path = ROOT) -> list[str]:
@@ -54,10 +67,10 @@ def validate(root: Path = ROOT) -> list[str]:
                 errors.append("invalid snapshot status")
             for row in data["deliverables"]:
                 target = row.get("evidence", "")
-                if not target or "://" in target or target.startswith("/") or ".." in Path(target).parts and not target.startswith("../"):
-                    errors.append("invalid evidence link: " + str(target))
-                elif not (snapshot.parent / target).resolve().is_file():
-                    errors.append("missing evidence target: " + str(target))
+                try:
+                    evidence_target(root, target)
+                except ValueError as ex:
+                    errors.append("invalid evidence link: " + str(target) + " (" + str(ex) + ")")
             if data.get("phase") != "P00" or data.get("implementedProduct") is not False:
                 errors.append("incorrect P00 stage claim")
             if not isinstance(data["checks"], list) or not isinstance(data["decisions"], list):
