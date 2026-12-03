@@ -16,7 +16,7 @@ test('P10 only accepts scoped authenticated requests with CSRF on execution',()=
   assert.match(api,/policyVersion/)
 })
 test('P10 UI does not claim AST, code execution or proven vulnerabilities',()=>{
-  assert.match(page,/Chưa hỗ trợ AST/)
+  assert.match(page,/AST kiểm tra cấu trúc Java/)
   assert.match(page,/không chứng minh lỗ hổng/)
   assert.match(page,/sourceSha256/)
   assert.match(page,/skippedFiles/)
