@@ -3,6 +3,7 @@ package com.enterprise.codeintelligence.modules.javaanalysis.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -214,7 +215,8 @@ class JavaAnalysisIntegrationTest {
             .andExpect(jsonPath("$.nonJavaFiles").value(1))
             .andExpect(jsonPath("$.expectedJavaFiles").value(0))
             .andExpect(jsonPath("$.executedRules").value(0))
-            .andExpect(jsonPath("$.rules[0].status").value("NOT_RUN_NO_FILES"));
+            .andExpect(jsonPath("$.rules[?(@.ruleCode == 'JAVA_UNUSED_IMPORT')].status").value(
+                hasItem("NOT_RUN_NO_FILES")));
     }
     @Test void malformedEncodingIsRecordedAsSkipped() throws Exception{
         byte[] malformed=new byte[]{(byte)0xc3,(byte)0x28};
