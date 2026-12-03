@@ -77,3 +77,13 @@ test('P10 shows engine availability rather than claiming full deep scan',()=>{
   assert.match(api,/JavaEngineCapabilities/)
   assert.match(api,/\/capabilities/)
 })
+
+const pmdPanel=readFileSync(new URL('../src/pages/javaanalysis/PmdEnginePanel.tsx',import.meta.url),'utf8')
+test('P10 native PMD panel is scoped, disabled unless configured, and never claims full coverage',()=>{
+  assert.match(page,/PmdEnginePanel/)
+  assert.match(pmdPanel,/pmdConfig/)
+  assert.match(pmdPanel,/api\.startPmd/)
+  assert.match(pmdPanel,/!config\?\.enabled/)
+  assert.match(pmdPanel,/Chưa được công nhận hoàn tất Deep Scan/)
+  assert.match(api,/pmd\/runs/)
+})
