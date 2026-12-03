@@ -1,0 +1,166 @@
+package com.enterprise.codeintelligence.modules.javaanalysis.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.enterprise.codeintelligence.PlatformApplication;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@SpringBootTest(classes=PlatformApplication.class)
+@AutoConfigureMockMvc
+@ActiveProfiles("rbac")
+@Import(JavaAnalysisIntegrationTest.TestSecurity.class)
+@Testcontainers
+@Transactional
+class JavaAnalysisIntegrationTest {
+    private static final String ISSUER="http://127.0.0.1:8180/realms/atlas-dev";
+    @Container static PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:17-alpine");
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry r){
+        r.add("spring.datasource.url",postgres::getJdbcUrl);
+        r.add("spring.datasource.username",postgres::getUsername);
+        r.add("spring.datasource.password",postgres::getPassword);
+    }
+    @TestConfiguration
+    static class TestSecurity {
+        @Bean @Order(0)
+        SecurityFilterChain analysisChain(HttpSecurity http) throws Exception {
+            return http.securityMatcher("/api/v1/organizations/**")
+                .exceptionHandling(ex->ex.authenticationEntryPoint(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .authorizeHttpRequests(a->a.anyRequest().authenticated()).build();
+        }
+    }
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    UUID org,project,snapshot,policy,other;
+    @BeforeEach void setup() throws Exception{
+        org=UUID.randomUUID();other=UUID.randomUUID();project=UUID.randomUUID();
+        snapshot=UUID.randomUUID();policy=UUID.randomUUID();
+        jdbc.update("insert into iam_organization(id,name) values (?,?)",org,"Analysis org");
+        jdbc.update("insert into iam_organization(id,name) values (?,?)",other,"Other org");
+        jdbc.update("insert into iam_project(id,organization_id,name) values (?,?,?)",project,org,"Project");
+        for(String person:new String[]{"owner","viewer","outsider"})
+            jdbc.update("insert into iam_principal(issuer,subject) values (?,?)",ISSUER,person);
+        grant("owner","ORG_OWNER",null);grant("viewer","VIEWER",project);
+        byte[] bytes=("import java.util.List;\nclass A {\n"+
+            " String password = \"secret-value-123\";\n"+
+            " String sql = \"select * from t where id=\" + user;\n}\n")
+            .getBytes(StandardCharsets.UTF_8);
+        String digest=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        jdbc.update("""
+            insert into source_snapshot(id,organization_id,project_id,kind,display_name,
+                sha256,byte_count,entry_count,content,actor_issuer,actor_subject)
+            values(?,?,?,?,?,?,?,?,?,?,?)
+            """,snapshot,org,project,"FILE","A.java",digest,bytes.length,1,bytes,ISSUER,"owner");
+        jdbc.update("""
+            insert into source_index(snapshot_id,organization_id,project_id,sha256,
+                file_count,line_count,dependency_count) values(?,?,?,?,?,?,?)
+            """,snapshot,org,project,digest,1,5,1);
+        jdbc.update("""
+            insert into source_file_index(snapshot_id,organization_id,project_id,path,
+                language,byte_count,line_count,symbol_count,truncated)
+            values(?,?,?,?,?,?,?,?,?)
+            """,snapshot,org,project,"A.java","Java",bytes.length,5,1,false);
+        jdbc.update("""
+            insert into policy_profile(id,organization_id,project_id,name)
+            values(?,?,?,?)
+            """,policy,org,project,"Default Test");
+        UUID revision=UUID.randomUUID();
+        jdbc.update("""
+            insert into policy_revision(id,profile_id,version,actor_issuer,actor_subject)
+            values(?,?,?,?,?)
+            """,revision,policy,1,ISSUER,"owner");
+        jdbc.update("""
+            insert into policy_revision_rule(revision_id,rule_code,rule_version,enabled,severity)
+            select ?,code,rule_version,true,default_severity from policy_rule
+            """,revision);
+    }
+    private void grant(String who,String role,UUID scope){
+        jdbc.update("""
+            insert into iam_membership(principal_id,organization_id,project_id,role_id)
+            select p.id,?,?,r.id from iam_principal p cross join iam_role r
+            where p.issuer=? and p.subject=? and r.code=?
+            """,org,scope,ISSUER,who,role);
+    }
+    private org.springframework.test.web.servlet.request.RequestPostProcessor actor(String sub){
+        return jwt().jwt(token->token.issuer(ISSUER).subject(sub));
+    }
+    private String base(UUID o){
+        return "/api/v1/organizations/"+o+"/projects/"+project+"/java-analysis";
+    }
+    private String body(){
+        return "{\"snapshotId\":\""+snapshot+"\",\"policyProfileId\":\""+policy+
+            "\",\"policyVersion\":1}";
+    }
+    @Test void ownerAnalyzesAndViewerReadsRedactedFindings() throws Exception{
+        String response=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PARTIAL"))
+            .andExpect(jsonPath("$.scannedFiles").value(1))
+            .andExpect(jsonPath("$.findingCount").value(3))
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(response).get("id").asText());
+        mvc.perform(get(base(org)+"/runs/"+run+"/findings").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(content().string(org.hamcrest.Matchers.not(
+                org.hamcrest.Matchers.containsString("secret-value-123"))));
+        assertThat(jdbc.queryForObject("select count(*) from java_analysis_finding",
+            Integer.class)).isEqualTo(3);
+    }
+    @Test void viewerAndForeignTenantCannotRun() throws Exception{
+        mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        mvc.perform(post(base(other)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        mvc.perform(get(base(org)+"/runs")).andExpect(status().isUnauthorized());
+        mvc.perform(post(base(org)+"/runs").with(actor("outsider")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+    }
+    @Test void rejectsUnknownRevisionAndTamperedSnapshot() throws Exception{
+        mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body().replace("\"policyVersion\":1","\"policyVersion\":99")))
+            .andExpect(status().isNotFound());
+        jdbc.update("update source_snapshot set content=? where id=?",
+            "tampered".getBytes(StandardCharsets.UTF_8),snapshot);
+        mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isConflict());
+    }
+}
