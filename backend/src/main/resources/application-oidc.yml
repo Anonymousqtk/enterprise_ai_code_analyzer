@@ -1,0 +1,25 @@
+# Active only with SPRING_PROFILES_ACTIVE=oidc.
+# All values must come from an authorized IdP and runtime configuration.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          enterprise:
+            provider: enterprise
+            client-id: ${OIDC_CLIENT_ID}
+            client-secret: ${OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          enterprise:
+            issuer-uri: ${OIDC_ISSUER_URI}
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI}
+          audiences: ${OIDC_API_AUDIENCE}
+app:
+  security:
+    post-login-url: ${APP_POST_LOGIN_URL:http://127.0.0.1:5173/}
+    post-logout-url: ${APP_POST_LOGOUT_URL:http://127.0.0.1:5173/#identity}

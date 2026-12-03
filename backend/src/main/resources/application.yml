@@ -4,6 +4,13 @@ spring:
 server:
   address: ${SERVER_HOST:127.0.0.1}
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+      timeout: 30m
 management:
   endpoints:
     web:

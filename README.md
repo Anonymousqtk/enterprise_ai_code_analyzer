@@ -1,15 +1,15 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**Version:** 4.0 · **Current implementation:** P01 Application Foundation (in review)
+**Version:** 4.0 · **Current implementation:** P02 Identity & Authentication (in review); P01 accepted
 
-The intended product is a multi-language, evidence-driven code intelligence and risk assessment platform. The **working code today** is the application foundation: Spring Boot API, React dashboard, unit/integration tests and repository governance. ZIP/GitHub source ingestion, analyzer plugins, security findings, AI review and remediation are future phases, **not implemented**.
+The intended product is a multi-language, evidence-driven code intelligence and risk assessment platform. The implemented source includes P01 Spring Boot/React foundation and P02 OIDC/JWT authentication with fail-closed defaults. Real provider login requires IdP configuration; P03 authorization remains unimplemented. ZIP/GitHub source ingestion, analyzer plugins, security findings, AI review and remediation are future phases, **not implemented**.
 
 ## Start P01 Application Dashboard
 
 Requires Java 21, Maven 3.9+, Node.js 22.12+ and Git.
 
 ```bash
-git switch feat/p01-application-foundation
+git switch feat/p02-identity-authentication
 mvn -f backend/pom.xml spring-boot:run
 ```
 
@@ -42,6 +42,10 @@ python scripts/quality/p01_browser_smoke.py
 
 The browser integration test requires packaged backend jar, Chrome/Chromium and free ports 8080/5173. GitHub Actions automatically performs backend tests, TS compile, frontend tests and Chromium online/offline screenshots. See [P01 acceptance](docs/acceptance/P01.md).
 
+## P02 login and identity
+
+Default mode intentionally denies private APIs. To enable real login, configure a trusted external IdP as described in [P02 auth flow](docs/security/P02_AUTH_FLOW.md), set OIDC issuer/client ID/client secret/API audience outside Git and run with `SPRING_PROFILES_ACTIVE=oidc`. Open `http://127.0.0.1:5173/#identity` and choose OIDC login. The application never provisions default accounts or passwords. Logout is local session logout; external IdP SLO is not claimed.
+
 ## P00 Development Control Center
 
 ```bash
@@ -63,9 +67,10 @@ Read [AGENTS.md](AGENTS.md), [checkpoint](.ai/state/CHECKPOINT.json) and [Lean S
 
 - [V4 product specification](docs/product/PRODUCT_SPEC_V4.md)
 - [Architecture baseline and provisional P01 decision](docs/architecture/ADR_P01_IMPLEMENTATION.md)
+- [P02 identity acceptance](docs/acceptance/P02.md)
 - [P00–P23 roadmap](docs/roadmap/PHASES.md)
 - [IAM/security threat model](docs/security/SECURITY_MODEL.md)
 - [Plugin architecture and language candidates](docs/plugins/PLUGIN_CONTRACT.md)
 - [Handover protocol](docs/ai/HANDOVER_PROTOCOL.md)
 
-**Safety boundary:** P01 is a localhost development foundation. It does not implement authorization, tenant isolation, artifact processing or scanning. Do not expose sensitive actions or source content until subsequent security phases and ADR approval.
+**Safety boundary:** P02 is a localhost development foundation. It does not implement role/resource authorization, tenant isolation, artifact processing or scanning. Do not expose sensitive actions or source content until subsequent security phases and ADR approval.

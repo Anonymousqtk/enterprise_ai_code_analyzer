@@ -1,10 +1,12 @@
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { Icon, type IconName } from '../shared/components/Icon'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { IdentityPage } from '../pages/identity/IdentityPage'
 
 type NavigationEntry = { label: string; icon: IconName; href: string; available: boolean }
 const navigation: NavigationEntry[] = [
   { label: 'Overview', icon: 'grid', href: '#overview', available: true },
+  { label: 'Identity & Login', icon: 'shield', href: '#identity', available: true },
   { label: 'Code Analysis', icon: 'scan', href: '#roadmap', available: false },
   { label: 'Security Center', icon: 'shield', href: '#roadmap', available: false },
   { label: 'Dependency Explorer', icon: 'layers', href: '#roadmap', available: false },
@@ -13,6 +15,12 @@ const navigation: NavigationEntry[] = [
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [currentPage, setCurrentPage] = useState(() => window.location.hash === '#identity' ? 'identity' : 'overview')
+  useEffect(() => {
+    const update = () => setCurrentPage(window.location.hash === '#identity' ? 'identity' : 'overview')
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
   return (
     <div className="shell">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -25,8 +33,8 @@ export function App() {
         <nav className="nav-list">
           {navigation.map((item) => (
             <a key={item.label} href={item.href}
-              className={'nav-item' + (item.available ? ' nav-item--active' : '')}
-              aria-current={item.available ? 'page' : undefined}
+              className={'nav-item' + ((item.href === '#identity' && currentPage === 'identity') || (item.href === '#overview' && currentPage === 'overview') ? ' nav-item--active' : '')}
+              aria-current={(item.href === '#identity' && currentPage === 'identity') || (item.href === '#overview' && currentPage === 'overview') ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}>
               <Icon name={item.icon} size={18} />
               <span>{item.label}</span>
@@ -46,20 +54,20 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-orb" aria-hidden="true" />
-          <div><strong>Foundation release</strong><small>Phase P01 · v0.1.0</small></div>
+          <div><strong>Foundation release</strong><small>Phase P02 · v0.2.0</small></div>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)}
             aria-label="Toggle navigation" aria-expanded={menuOpen}>☰</button>
-          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>Application Overview</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : 'Application Overview'}</strong></div>
           <div className="topbar-right">
-            <span className="phase-chip">P01 FOUNDATION</span>
+            <span className="phase-chip">P02 IDENTITY</span>
             <span className="user-avatar" aria-label="Public preview without authentication">P1</span>
           </div>
         </header>
-        <DashboardPage />
+        {currentPage === 'identity' ? <IdentityPage /> : <DashboardPage />}
       </div>
     </div>
   )
