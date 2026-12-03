@@ -11,8 +11,12 @@ export function FindingsReview({org,project,issues,loading,engineStatuses,warnin
   const [search,setSearch]=useState('')
   const [severity,setSeverity]=useState('all')
   const [engine,setEngine]=useState('all')
+  const [focus,setFocus]=useState('actionable')
+  const styleCount=issues.filter(item=>item.category==='style').length
   const visible=issues.filter(item=>
-    (severity==='all'||item.severity===severity)
+    (focus==='all'||focus==='style'&&item.category==='style'
+      ||focus==='actionable'&&item.category!=='style')
+    &&(severity==='all'||item.severity===severity)
     &&(engine==='all'||item.engine===engine)
     &&(item.path+' '+item.ruleCode+' '+item.description).toLowerCase()
       .includes(search.trim().toLowerCase()))
@@ -52,6 +56,13 @@ export function FindingsReview({org,project,issues,loading,engineStatuses,warnin
     </div>:
     <>
       <div className="p10-remediation-filters">
+        <label>Loại vấn đề
+          <select value={focus} onChange={event=>setFocus(event.target.value)}>
+            <option value="actionable">Ưu tiên lỗi logic và bảo mật</option>
+            <option value="all">Tất cả cảnh báo</option>
+            <option value="style">Chỉ quy ước / định dạng</option>
+          </select>
+        </label>
         <label>Tìm file hoặc lỗi
           <input type="search" value={search} onChange={event=>setSearch(event.target.value)}
             placeholder="Tên file, rule hoặc nội dung cảnh báo"/>
@@ -76,6 +87,7 @@ export function FindingsReview({org,project,issues,loading,engineStatuses,warnin
       </div>
       <p className="p10-remediation-filter-count">
         {fileGroups.length} file có vấn đề · {visible.length}/{issues.length} cảnh báo
+        {focus==='actionable'&&styleCount>0&&<> · {styleCount} cảnh báo định dạng/import đang được ẩn để ưu tiên lỗi quan trọng</>}
       </p>
       <div className="p10-remediation-files">
         {fileGroups.map((group,i)=><details key={group.path}
@@ -91,7 +103,7 @@ export function FindingsReview({org,project,issues,loading,engineStatuses,warnin
           </div>
         </details>)}
         {fileGroups.length===0&&<div className="p10-brief-placeholder">
-          Không có file phù hợp với bộ lọc.</div>}
+          Chưa có vấn đề thuộc nhóm đang chọn. Chọn “Tất cả cảnh báo” để xem cả lỗi định dạng/import.</div>}
       </div>
     </>}
     <details className="p10-remediation-provenance">
