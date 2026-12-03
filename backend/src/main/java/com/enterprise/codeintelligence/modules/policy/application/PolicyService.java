@@ -75,7 +75,7 @@ public class PolicyService {
     private List<RuleChoice> validate(List<RuleChoice> selection) {
         var definitions=repo.rules();
         if(selection==null||selection.size()!=definitions.size())
-            throw bad("Supply exactly one choice for each active rule");
+            throw bad("Policy cần đủ "+definitions.size()+" quy tắc, mỗi quy tắc xuất hiện đúng một lần.");
         Set<String> expected=new HashSet<>();
         for(RuleView rule:definitions) expected.add(rule.code());
         Set<String> observed=new HashSet<>();
@@ -84,7 +84,7 @@ public class PolicyService {
                 ||!observed.add(choice.ruleCode())
                 ||choice.severity()==null
                 ||!Set.of("INFO","LOW","MEDIUM","HIGH","CRITICAL").contains(choice.severity()))
-                throw bad("Unknown, duplicate or invalid rule choice");
+                throw bad("Có mã quy tắc trùng/không tồn tại hoặc mức độ không hợp lệ. Chỉ chấp nhận INFO, LOW, MEDIUM, HIGH, CRITICAL.");
         }
         return selection.stream().sorted(Comparator.comparing(RuleChoice::ruleCode)).toList();
     }
