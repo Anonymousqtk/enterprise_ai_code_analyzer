@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10.2-CHECKSTYLE-SEMGREP-SOURCE-ENGINES",
+  "taskId": "P10-REMEDIATION-FIRST-DASHBOARD",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "opt-in-source-engines-code-committed-ci-owner-pending",
+  "step": "full-page-actionable-issues-aggregation-context-remediation-integrated; exact CI and owner review pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -49,19 +49,29 @@
     "Offline digest-pinned Checkstyle Java 21 JRE with SHA-256 approved JAR, XXE-disabled XML parser and source-only worker",
     "Offline digest-pinned Semgrep Community Edition with local Java security rules and redacted native JSON parser",
     "P10 UI source engines with live readiness, run controls, per-snapshot history and findings",
-    "CI source-engine Docker smoke detected two planted Semgrep signals and 77 Checkstyle violations on synthetic Java fixtures"
+    "CI source-engine Docker smoke detected two planted Semgrep signals and 77 Checkstyle violations on synthetic Java fixtures",
+    "P10 UI entirely reorganized around actionable findings, compact AST scan totals, and collapsible setup/tool/history, no successful file inventory",
+    "Issue aggregation reads latest per-snapshot AST, PMD, Checkstyle, Semgrep results and marks missing/mismatched runs without falsely claiming deep scan coverage",
+    "Affected files grouped with severity, engine and line, action-first default filter; Checkstyle and unused import styling de-prioritized but recoverable",
+    "Finding source context is bounded to 9 lines and tenant/run/finding authorization, with redaction for likely secrets",
+    "Specific rule-based code before/after remediation examples for JDBC, secrets, resources, complexity, imports, Semgrep rules; safe exact unused-import line removal preview",
+    "Explicit copy of source-scoped request for VS Code AI Agent, no automatic editing or fabricated patch approval",
+    "P10 full-page remediation guide and tests added; pending user acceptance"
   ],
   "pending": [
     "Exact latest CI backend/browser acceptance to be verified",
     "Operator must configure Docker images and Checkstyle release JAR in Windows backend session",
     "SpotBugs / Find Security Bugs isolated build-aware analysis not implemented",
     "CodeQL semantic taint / SonarQube / OpenRewrite need licensing, infrastructure or workflows",
-    "P10.3 actual file×rule×engine coverage, P09 binding and P10.5 owner acceptance"
+    "P10.3 actual file×rule×engine coverage, P09 binding and P10.5 owner acceptance",
+    "Owner verifies full-page layout with actual results in authenticated local Windows browser",
+    "P10 exact latest CI run including source context integration test to pass",
+    "Automated exact patch generation, build/test verification and safe approval remain future P10 milestones"
   ],
   "approvalRequired": [
     "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "On Windows, pull approved Semgrep/Checkstyle images, download verified Checkstyle release JAR, run scripts/dev/setup-p10-source-engines.ps1 and restart backend; verify Java Analysis dashboard. P11 remains blocked.",
+  "nextAction": "Review latest P10 CI then pull feat/p10-java-analysis, open #java-analysis, verify only affected files and source-level remediation; do NOT start P11.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -85,7 +95,9 @@
     "p10PmdCiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47070757856",
     "p10CheckstyleCiSourceSmoke": true,
     "p10SemgrepCiSourceSmoke": true,
-    "p10SourceEnginesWindowsAccepted": false
+    "p10SourceEnginesWindowsAccepted": false,
+    "p10RemediationUiOwnerAccepted": false,
+    "p10RemediationUiCodeReady": true
   },
-  "notes": "P10.2 PMD experimental backend/UI is integrated but not P09 policy-mapped; PMD JSON file list is not complete per-file coverage proof. No false deep analysis or release certification."
+  "notes": "Issue solutions are reviewed template examples unless source-specific deterministic import removal preview; never auto-edit original source. Coverage counters remain AST-only until per-engine file attestation exists."
 }
