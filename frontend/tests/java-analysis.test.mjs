@@ -110,3 +110,16 @@ test('Checkstyle and Semgrep have real source-only run controls and truthful cov
   assert.match(sourcePanel,/KHÔNG phải chứng nhận toàn bộ mã Java/)
   assert.match(api,/source-engines/)
 })
+
+const sourceCss=readFileSync(new URL('../src/pages/javaanalysis/java-analysis.css',import.meta.url),'utf8')
+test('P10 compact engine UI keeps actions visible and history progressively disclosed',()=>{
+  assert.match(page,/className="p10-source-grid"/)
+  assert.match(sourcePanel,/p10-source-card/)
+  assert.match(sourcePanel,/<details className="p10-source-details">/)
+  assert.match(sourcePanel,/Chi tiết, cấu hình và lịch sử/)
+  assert.match(sourcePanel,/disabled=\{!isReady\|\|running\}/)
+  assert.match(sourceCss,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/)
+  assert.match(sourceCss,/@media\(max-width:860px\)/)
+  assert.match(engines,/p10-engine-pending/)
+  assert.match(engines,/engine.status==='EXPERIMENTAL_OPT_IN'/)
+})
