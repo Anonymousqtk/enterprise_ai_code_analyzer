@@ -7,6 +7,7 @@ import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.*;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner.Finding;
 import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaAnalysisRepository;
+import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaCoverageRepository;
 import com.enterprise.codeintelligence.modules.javaanalysis.infrastructure.JavaSourceReader;
 import com.enterprise.codeintelligence.modules.explorer.infrastructure.SourceIndexRepository;
 import java.io.IOException;
@@ -29,13 +30,14 @@ public class JavaAnalysisService {
     private final AuthorizationGate gate;
     private final AuthenticatedIdentity identity;
     private final JavaAnalysisRepository repo;
+    private final JavaCoverageRepository coverage;
     private final SourceIndexRepository indexes;
     private final JavaSourceReader reader;
     private final TransactionTemplate tx;
     public JavaAnalysisService(AuthorizationGate gate,AuthenticatedIdentity identity,
-        JavaAnalysisRepository repo,SourceIndexRepository indexes,
+        JavaAnalysisRepository repo,JavaCoverageRepository coverage,SourceIndexRepository indexes,
         JavaSourceReader reader,TransactionTemplate tx){
-        this.gate=gate;this.identity=identity;this.repo=repo;
+        this.gate=gate;this.identity=identity;this.repo=repo;this.coverage=coverage;
         this.indexes=indexes;this.reader=reader;this.tx=tx;
     }
     public RunView start(Authentication actor,UUID org,UUID project,
@@ -123,7 +125,7 @@ public class JavaAnalysisService {
                 repo.save(id,org,project,request.snapshotId(),index.sha256(),
                     policy,actorKey.issuer(),actorKey.subject(),status,source.discovered(),
                     scannedCount,skippedCount,findings);
-                repo.saveCoverage(id,files,rules);
+                coverage.saveCoverage(id,files,rules);
                 return repo.find(org,project,id);
             });
         }finally{SLOTS.release();}
@@ -136,7 +138,7 @@ public class JavaAnalysisService {
         gate.require(actor,org,project,"project:read");
         if(repo.find(org,project,run)==null)throw new ResponseStatusException(
             HttpStatus.NOT_FOUND,"Analysis run not found");
-        return repo.coverage(org,project,run);
+        return coverage.coverage(org,project,run);
     }
     public List<FindingView> findings(Authentication actor,UUID org,UUID project,UUID run){
         gate.require(actor,org,project,"project:read");
