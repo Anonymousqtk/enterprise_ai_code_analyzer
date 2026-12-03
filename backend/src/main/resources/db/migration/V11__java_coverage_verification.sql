@@ -4,7 +4,7 @@ create table java_analysis_file_coverage (
  run_id uuid not null references java_analysis_run(id),
  path varchar(250) not null,
  status varchar(32) not null check(status in
-   ('SCANNED','SKIPPED_TOO_LARGE','SKIPPED_BINARY','SKIPPED_FINDING_LIMIT','SKIPPED_SCANNER_LIMIT')),
+   ('SCANNED','SKIPPED_TOO_LARGE','SKIPPED_BINARY','SKIPPED_FINDING_LIMIT','SKIPPED_SCANNER_LIMIT','SKIPPED_ENCODING')),
  primary key(run_id,path)
 );
 create table java_analysis_rule_coverage (
