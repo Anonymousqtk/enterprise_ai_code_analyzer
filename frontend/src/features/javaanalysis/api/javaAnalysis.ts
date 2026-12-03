@@ -18,7 +18,7 @@ export type JavaCoverage = {
   rules:{ruleCode:string;ruleVersion:number;status:string}[];
   limitations:string[]
 }
-export type EngineStatus='IMPLEMENTED_LIMITED'|'NOT_INTEGRATED'|'FUTURE_PHASE'
+export type EngineStatus='IMPLEMENTED_LIMITED'|'EXPERIMENTAL_OPT_IN'|'NOT_INTEGRATED'|'FUTURE_PHASE'
 export type EngineCapability={
   id:string;name:string;phase:string;status:EngineStatus;input:string;
   requiresBuild:boolean|null;domains:string[];rules:string[];limitation:string
