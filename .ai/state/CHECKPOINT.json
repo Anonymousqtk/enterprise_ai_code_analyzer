@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10.2-ENTERPRISE-MULTI-ENGINE-FOUNDATION",
+  "taskId": "P10.2-PMD-SOURCE-ENGINE-EXPERIMENTAL",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "engine-capability-truth-api-ui-ci-and-enterprise-spec-implemented; deep-external-workers-not-integrated",
+  "step": "experimental-pmd-api-worker-db-ui-implemented-ci-evidence-owner-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -39,7 +39,12 @@
     "Project-scoped /java-analysis/capabilities API and Engine Readiness UI added to show missing deep scan engines",
     "Quality Gate explicitly blocks P10 closure until real external engines run with isolated workers and traceable evidence",
     "Isolated digest-pinned PMD 7 local preview runner on Windows added with source-only Deep ruleset and SARIF output, not connected to P10 API",
-    "CI now statically validates PowerShell preview syntax on Windows"
+    "CI now statically validates PowerShell preview syntax on Windows",
+    "P10.2 PMD 7.29.0 opt-in Docker worker with pinned digest, no network, read-only source, restricted user, CPU/memory/PID/time limits",
+    "P10.2 native PMD JSON parser with redacted signal messages, PostgreSQL V13 run/findings audit and project-scoped API",
+    "P10.2 Java Analysis PMD panel with configuration check, execution, per-snapshot history and findings",
+    "P10.2 managed PMD deep ruleset excluding misconfigured LoosePackageCoupling",
+    "CI verified 88 backend tests, frontend and Windows PowerShell syntax; real PMD 7.29.0 fixture scan found 10 violations at a01ca31bf workflow 47070757856"
   ],
   "pending": [
     "P10 deep analysis: isolated PMD + Checkstyle source-only adapters not implemented",
@@ -48,12 +53,15 @@
     "P10 native SARIF merge/dedup, contextual SQL/JPA/security results, thresholds and performance benchmark not implemented",
     "P10 latest capability API/UI/CI commit verification and owner acceptance",
     "P10.5 owner sign-off before P11",
-    "Owner PMD Docker preview must be executed on an actual local Java source tree; runtime not yet verified"
+    "Owner PMD Docker preview must be executed on an actual local Java source tree; runtime not yet verified",
+    "P10.2 authenticated Windows PMD run against owner's indexed Java snapshot still pending",
+    "P10.2 PMD per-file attestation and mapping to immutable P09 policy remain open",
+    "P10.2 SpotBugs/FindSecurityBugs, CodeQL/Semgrep, Checkstyle, SARIF normalization and multi-engine quality gate remain open"
   ],
   "approvalRequired": [
-    "Do not start P11 before P10 full multi-engine Quality Gate and owner approval"
+    "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "Run P10 PMD preview on a local Java folder and verify SARIF, then implement isolated PMD adapter in authenticated P10 run pipeline; P11 remains blocked.",
+  "nextAction": "Owner enables digest-pinned PMD locally, runs Java snapshot from #java-analysis PMD panel; validate real findings and failure/coverage. Continue P10.2 engine orchestration, not P11.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -70,7 +78,11 @@
     "p10DeepScanIntegrated": false,
     "p10EngineCapabilitiesOwnerAccepted": false,
     "p10PmdPreviewRuntimeVerified": false,
-    "p10PmdIntegrated": false
+    "p10PmdIntegrated": false,
+    "p10PmdDockerCiPassed": true,
+    "p10PmdBackendTestsPassed": true,
+    "p10PmdWindowsOwnerAccepted": false,
+    "p10PmdCiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47070757856"
   },
-  "notes": "As of 2026-12-03 only 5 AST heuristic signals execute. PMD, SpotBugs, CodeQL, Semgrep etc are not integrated despite enterprise target specification. No compliance certification implied."
+  "notes": "P10.2 PMD experimental backend/UI is integrated but not P09 policy-mapped; PMD JSON file list is not complete per-file coverage proof. No false deep analysis or release certification."
 }
