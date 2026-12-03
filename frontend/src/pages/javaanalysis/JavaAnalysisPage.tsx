@@ -131,6 +131,7 @@ export function JavaAnalysisPage(){
       {coverage&&<>
         <p role="status" className="p10-notice"><strong>{coverage.verification}</strong>
           {' · '+coverage.scannedFiles+'/'+coverage.expectedJavaFiles+' file Java'}
+          {' · '+coverage.nonJavaFiles+'/'+coverage.totalSnapshotFiles+' file ngoài Java'}
           {' · '+coverage.executedRules+'/'+coverage.enabledRules+' rule đang bật được chạy'}
         </p>
         <p className="p10-muted">VERIFIED_LIMITED chỉ xác minh đã chạy các heuristic được hỗ trợ trên các file Java được chỉ mục; không phải chứng nhận kiểm thử toàn diện hoặc không có lỗ hổng.</p>
