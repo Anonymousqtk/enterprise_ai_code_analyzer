@@ -4,11 +4,11 @@
   "version": "4.0",
   "phase": "P05",
   "taskId": "P05-ORGANIZATIONS-PROJECTS",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-implementation-awaiting-ci",
+  "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p05-organizations-projects",
-  "lastVerifiedCommit": "edea51112ec13bfefd95c6fb595555566e693439",
+  "lastVerifiedCommit": "3ca573a1fc2a35109dc8297b640a5e4eb46d7b46",
   "completed": [
     "P04 accepted by owner, merged into foundation",
     "P05 branch from latest P04 foundation",
@@ -16,21 +16,30 @@
     "Backend organization discovery, rename and project CRUD/deactivation with optimistic locking and audit",
     "Frontend Projects & Organizations responsive screen from real APIs",
     "Testcontainers negative security matrix and Chromium smoke tests",
-    "Windows guide, security model and acceptance checklist"
+    "Windows guide, security model and acceptance checklist",
+    "P05 backend/PostgreSQL Testcontainers, frontend, Chromium desktop/mobile passed",
+    "P00/P01/P03/P04 inherited CI passed; P02 inherited regression verified"
   ],
   "pending": [
-    "Run CI; resolve compile, regression, PostgreSQL and frontend failures",
-    "Owner browser-acceptance of P05 with real Keycloak and original P03/P04 data",
-    "Production security review remains pending",
-    "P06 remains unstarted"
+    "Owner manually verifies existing organization display, create/update/deactivate project and org rename in real OIDC session",
+    "Owner confirms manager/viewer/cross-org denial and PostgreSQL data preservation",
+    "Production security and recovery policy signoff pending",
+    "P06 not started"
   ],
   "approvalRequired": [
     "P05 owner functional and security acceptance",
     "Production invitation/organization creation policy and project recovery lifecycle"
   ],
-  "nextAction": "Push branch and verify P05 technical CI. Keep PR Draft and do not start P06.",
+  "nextAction": "Review Draft PR #6; perform manual P05 test via Windows guide. Do not start P06 until acceptance.",
   "verification": {
-    "p05Ci": "pending",
+    "baselineCommit": "3ca573a1fc2a35109dc8297b640a5e4eb46d7b46",
+    "p05": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624210",
+    "p04": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624279",
+    "p03": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624130",
+    "p02": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624198",
+    "p01": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624208",
+    "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47033624154",
+    "technicalCiPassed": true,
     "ownerBrowserAcceptance": false,
     "productionReady": false
   },
