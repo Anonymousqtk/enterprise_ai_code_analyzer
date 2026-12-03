@@ -37,7 +37,9 @@
     "Machine-readable P10 engine capabilities record Java AST only as IMPLEMENTED_LIMITED; external PMD, Checkstyle, SpotBugs, Find Security Bugs, CodeQL, Semgrep, SonarQube, OpenRewrite truthfully NOT_INTEGRATED",
     "P10 engine capability truth gate added to CI with no false DEEP_SCAN_READY claim",
     "Project-scoped /java-analysis/capabilities API and Engine Readiness UI added to show missing deep scan engines",
-    "Quality Gate explicitly blocks P10 closure until real external engines run with isolated workers and traceable evidence"
+    "Quality Gate explicitly blocks P10 closure until real external engines run with isolated workers and traceable evidence",
+    "Isolated digest-pinned PMD 7 local preview runner on Windows added with source-only Deep ruleset and SARIF output, not connected to P10 API",
+    "CI now statically validates PowerShell preview syntax on Windows"
   ],
   "pending": [
     "P10 deep analysis: isolated PMD + Checkstyle source-only adapters not implemented",
@@ -45,12 +47,13 @@
     "P10 deep analysis: CodeQL/Semgrep cross-method taint and source-sink evidence not implemented",
     "P10 native SARIF merge/dedup, contextual SQL/JPA/security results, thresholds and performance benchmark not implemented",
     "P10 latest capability API/UI/CI commit verification and owner acceptance",
-    "P10.5 owner sign-off before P11"
+    "P10.5 owner sign-off before P11",
+    "Owner PMD Docker preview must be executed on an actual local Java source tree; runtime not yet verified"
   ],
   "approvalRequired": [
     "Do not start P11 before P10 full multi-engine Quality Gate and owner approval"
   ],
-  "nextAction": "Confirm latest P10 GitHub Actions, then integrate isolated source-only PMD/Checkstyle engines with execution evidence; do not claim existing AST scans are comprehensive.",
+  "nextAction": "Run P10 PMD preview on a local Java folder and verify SARIF, then implement isolated PMD adapter in authenticated P10 run pipeline; P11 remains blocked.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -65,7 +68,9 @@
     "p10AstOwnerAccepted": false,
     "p10PhaseClosed": false,
     "p10DeepScanIntegrated": false,
-    "p10EngineCapabilitiesOwnerAccepted": false
+    "p10EngineCapabilitiesOwnerAccepted": false,
+    "p10PmdPreviewRuntimeVerified": false,
+    "p10PmdIntegrated": false
   },
   "notes": "As of 2026-12-03 only 5 AST heuristic signals execute. PMD, SpotBugs, CodeQL, Semgrep etc are not integrated despite enterprise target specification. No compliance certification implied."
 }
