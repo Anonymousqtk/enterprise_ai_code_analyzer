@@ -22,6 +22,9 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -56,6 +59,9 @@ class IamAuthorizationIntegrationTest {
         @Order(0)
         SecurityFilterChain scopedTestChain(HttpSecurity http) throws Exception {
             return http.securityMatcher("/api/v1/organizations/**")
+                    .csrf(csrfConfig -> csrfConfig.csrfTokenRepository(new HttpSessionCsrfTokenRepository()))
+                    .exceptionHandling(ex -> ex.authenticationEntryPoint(
+                            new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                     .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
                     .build();
         }
