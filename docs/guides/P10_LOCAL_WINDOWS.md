@@ -58,3 +58,37 @@ GET /api/v1/organizations/{orgId}/projects/{projectId}/java-analysis/runs/{runId
 API yêu cầu phiên đăng nhập và quyền Project; không nhập UUID từ tổ chức khác.
 
 **Lưu ý:** `VERIFIED_LIMITED` không xác minh toàn bộ mã nguồn dự án, mọi ngôn ngữ, mọi quy tắc Java, hay lỗ hổng thực tế. Để khẳng định độ bao phủ rộng hơn, các giai đoạn sau cần analyzer AST, data-flow, cùng công cụ riêng cho C#, Python, JS/TS, SQL và dependency.
+
+## 6. P10.1 Java AST – kiểm thử bộ phân tích nâng cấp
+
+**Không triển khai P11 trước khi nghiệm thu toàn bộ P10.**
+
+1. Tại VS Code / PowerShell:
+   ```powershell
+   git switch feat/p10-java-analysis
+   git pull --ff-only origin feat/p10-java-analysis
+   ```
+2. Dừng backend cũ (Ctrl+C). Chạy lại `./scripts/dev/start-backend.ps1` để Flyway áp dụng V12;
+   không xóa dữ liệu, không chạy hai backend cùng cổng 8080.
+3. Mở `http://127.0.0.1:5173/#java-analysis`. Chọn **snapshot chứa Java**, không dùng ZIP C#
+   không có file Java; P11 vẫn chưa được triển khai.
+4. Chọn policy `Default Java Policy` với cả năm rule được bật. Chạy **lượt mới**
+   (lượt cũ vẫn được gắn nhãn `p10-lexical-1.0`).
+5. Trong History, kiểm tra analyzer version **`p10-ast-1.0`**. Mở Coverage:
+   - Có 5/5 rule `EXECUTED` nếu policy bật cả 5 và có file phân tích được.
+   - File parse lỗi phải là `SKIPPED_PARSE_ERROR`, run `PARTIAL`.
+   - `VERIFIED_LIMITED` **chỉ** xác nhận các file Java và detector được hỗ trợ đã chạy;
+     không phải công nhận code không có lỗi hay P10 đã nghiệm thu.
+6. Findings: kiểm tra vị trí dòng, rule, mức độ và mô tả, không lưu literal bí mật.
+   Thử kiểm tra code có nhánh điều kiện phức tạp và tạo `FileInputStream` không đóng.
+7. Đối chiếu bộ test:
+   ```powershell
+   mvn -B -ntp -f backend/pom.xml clean verify
+   npm run --prefix frontend check
+   npm run --prefix frontend test
+   ```
+8. Checklist đóng P10 và các khoảng trống ngữ nghĩa còn lại: `docs/acceptance/P10_QUALITY_GATE.md`.
+
+**Ranh giới bảo mật:** AST parser hiện chạy trong JVM backend với giới hạn dung lượng / số lượt
+đồng thời, chưa phải worker cách ly. Không gửi mã nguồn không đáng tin cậy vào môi trường
+production cho đến khi xác minh giới hạn tài nguyên và cách ly.
