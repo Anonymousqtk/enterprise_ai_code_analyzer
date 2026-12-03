@@ -64,7 +64,7 @@ test('P10 UX displays real language distribution without misleading quality perc
   assert.match(language,/role="meter"/)
   assert.match(language,/không phải phần trăm chất lượng hoặc độ an toàn/)
   assert.match(page,/LanguageScope/)
-  assert.match(page,/p10-languages/)
+  assert.match(language,/p10-languages/)
 })
 
 const engines=readFileSync(new URL('../src/pages/javaanalysis/JavaEngineReadiness.tsx',import.meta.url),'utf8')
