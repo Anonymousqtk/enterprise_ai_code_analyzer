@@ -103,6 +103,7 @@ jobs:
           data=json.load(open('/tmp/p10-semgrep.json'))
           assert isinstance(data.get('results'),list), 'missing results'
           assert not data.get('errors'), data.get('errors')
+          assert len(data['results'])>0, 'Semgrep did not identify known Java vulnerability signals'
           print('PASS Semgrep CE source-only rules; findings:',len(data['results']))
           PY
       - name: Verify Checkstyle executable CLI inside pinned Java runtime
