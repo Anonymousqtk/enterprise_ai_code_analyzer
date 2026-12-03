@@ -33,12 +33,13 @@ Ví dụ thao tác kiểm tra digest image đã được quản trị viên duy�
 docker pull python:3.12-alpine
 docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-alpine
 ```
-Nếu đã xác minh digest và chính sách tổ chức cho phép, trước khi chạy backend trong cùng PowerShell terminal:
+Nếu đã xác minh digest và chính sách tổ chức cho phép, **dừng backend đang chạy** (Ctrl+C tại terminal backend), sau đó mở một terminal PowerShell mới ở thư mục gốc repo và chạy:
 ```powershell
-$env:P08_SANDBOX_ENABLED="true"
-$env:P08_SANDBOX_IMAGE="<CHUOI_IMAGE@sha256:DIGEST_64_HEX_DA_XAC_MINH>"
-./scripts/dev/start-backend.ps1
+./scripts/dev/start-p08-sandbox.ps1 -Image "<REPO@sha256:DIGEST_64_HEX_DA_XAC_MINH>" -ApproveTrustedImage
 ```
+Script sẽ kiểm tra Docker daemon ở chế độ Linux, image có sẵn trên máy, chạy probe với đúng các giới hạn sandbox, sau đó mới khởi động backend với `P08_SANDBOX_ENABLED=true`. Không chạy đồng thời hai tiến trình backend trên cùng cổng 8080.
+
+Nếu kiểm tra không đạt, script dừng và không tự tải image, không bật sandbox. Sau khi backend khởi động thành công, tải lại `/#plugins`, chạy metadata probe và xác nhận `PASS / METADATA_PROBE_OK` trong lịch sử.
 Không copy nguyên placeholder. `P08_SANDBOX_IMAGE` phải khớp dạng `repo@sha256:64hex`, và image digest đó phải tồn tại local. Kết quả mong đợi: `PASS / METADATA_PROBE_OK` khi Docker chạy Linux container và image chứa Python; nếu Docker không khả dụng, ghi `BLOCKED / DOCKER_NOT_AVAILABLE`, không chạy thay bằng JVM.
 
 ## 5. Bài kiểm thử hồi quy
@@ -52,3 +53,16 @@ Docker cần cho Testcontainers PostgreSQL. CI Chromium chỉ kiểm tra render 
 
 ## Ranh giới P08
 Chỉ có **probe metadata cố định**, không có plugin Marketplace, chạy code người dùng, Java checker hay AI. P09 quản lý rules/policy, P10 mới có analyzer Java thực tế. Nếu bạn chưa chấp nhận sử dụng Docker image riêng thì nghiệm thu được workflow BLOCKED và registry ở local; không thể khẳng định PASS container.
+
+## 6. Khắc phục khi chưa PASS
+- `Docker CLI not found`: cài Docker Desktop và mở PowerShell mới.
+- `Docker daemon is unavailable`: khởi động Docker Desktop.
+- `requires a Linux Docker daemon`: chuyển Docker Desktop sang Linux containers.
+- `Pinned image is not available locally`: image/digest chưa được cung cấp; người vận hành phải xác minh và chuẩn bị image trước.
+- `Restricted P08 sandbox preflight failed`: kiểm tra image có Python, khả năng chạy non-root và các giới hạn tài nguyên; không nới quyền để ép chạy.
+- `NOT READY` sau khi chạy script: kiểm tra đang xem đúng backend vừa khởi động; không để terminal backend cũ chiếm cổng.
+- `BLOCKED / SANDBOX_DISABLED`: cấu hình không tới tiến trình backend; khởi động lại bằng script trên.
+- `BLOCKED / IMAGE_NOT_PINNED`: image ref không đúng định dạng digest.
+- `BLOCKED / DOCKER_NOT_AVAILABLE`: kiểm tra Docker daemon và quyền chạy Docker của tiến trình backend.
+
+**Giới hạn xác minh:** preflight xác minh Python image chạy với các cờ sandbox đã cấu hình trên máy người vận hành, không chứng nhận sandbox production hay chạy Java analysis. ChatGPT/GitHub Actions không thể kiểm tra Docker Desktop hoặc cổng localhost trên máy người dùng.
