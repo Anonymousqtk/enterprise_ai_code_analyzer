@@ -138,6 +138,20 @@ class JavaAnalysisIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(3))
             .andExpect(content().string(not(containsString("secret-value-123"))));
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
+            .andExpect(jsonPath("$.expectedJavaFiles").value(1))
+            .andExpect(jsonPath("$.scannedFiles").value(1))
+            .andExpect(jsonPath("$.skippedFiles").value(0))
+            .andExpect(jsonPath("$.enabledRules").value(5))
+            .andExpect(jsonPath("$.executedRules").value(3))
+            .andExpect(jsonPath("$.unsupportedRules").value(2))
+            .andExpect(jsonPath("$.files[0].status").value("SCANNED"));
+        assertThat(jdbc.queryForObject("select count(*) from java_analysis_file_coverage",
+            Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from java_analysis_rule_coverage",
+            Integer.class)).isEqualTo(5);
         assertThat(jdbc.queryForObject("select count(*) from java_analysis_finding",
             Integer.class)).isEqualTo(3);
     }
@@ -149,6 +163,8 @@ class JavaAnalysisIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON).content(body()))
             .andExpect(status().isForbidden());
         mvc.perform(get(base(org)+"/runs")).andExpect(status().isUnauthorized());
+        mvc.perform(get(base(other)+"/runs/"+UUID.randomUUID()+"/coverage")
+            .with(actor("owner"))).andExpect(status().isForbidden());
         mvc.perform(post(base(org)+"/runs").with(actor("outsider")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
             .andExpect(status().isForbidden());
