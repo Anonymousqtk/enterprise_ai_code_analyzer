@@ -81,7 +81,9 @@ public class JavaAnalysisService {
                 }
                 boolean longLine=file.content().lines().anyMatch(line->line.length()>4096);
                 boolean importLimit=Boolean.TRUE.equals(active.get("JAVA_UNUSED_IMPORT"))
-                    && file.content().length()>32768;
+                    && (file.content().length()>32768
+                        || file.content().lines().anyMatch(line->line.length()>512
+                            && line.stripLeading().startsWith("import ")));
                 if(longLine||importLimit){
                     skipped++;files.add(new FileCoverage(file.path(),"SKIPPED_SCANNER_LIMIT"));
                     continue;
@@ -108,6 +110,10 @@ public class JavaAnalysisService {
                 ||scanned+skipped!=source.discovered())
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Source and analysis file manifests do not reconcile");
+            if(scanned==0){
+                rules.replaceAll(r->"EXECUTED".equals(r.status())
+                    ?new RuleCoverage(r.ruleCode(),r.ruleVersion(),"NOT_RUN_NO_FILES"):r);
+            }
             String status=unsupported||skipped>0||source.discovered()==0
                 ||enabledCount==0?"PARTIAL":"COMPLETE";
             UUID id=UUID.randomUUID();
