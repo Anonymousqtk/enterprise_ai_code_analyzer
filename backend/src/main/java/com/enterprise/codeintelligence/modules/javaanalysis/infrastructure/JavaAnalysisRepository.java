@@ -3,6 +3,10 @@ package com.enterprise.codeintelligence.modules.javaanalysis.infrastructure;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.*;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Map;
 import com.enterprise.codeintelligence.modules.javaanalysis.domain.JavaHeuristicScanner.Finding;
 import java.util.List;
 import java.util.UUID;
@@ -92,13 +96,52 @@ public class JavaAnalysisRepository {
         int enabled=(int)rules.stream().filter(r->!"DISABLED".equals(r.status())).count();
         int executed=(int)rules.stream().filter(r->"EXECUTED".equals(r.status())).count();
         int unsupported=(int)rules.stream().filter(r->"UNSUPPORTED".equals(r.status())).count();
+        List<String> expectedPaths=jdbc.query("""
+            select f.path from source_file_index f join java_analysis_run r
+            on f.snapshot_id=r.snapshot_id and f.organization_id=r.organization_id
+              and f.project_id=r.project_id
+            where r.id=? and r.organization_id=? and r.project_id=?
+              and lower(f.language)='java'
+            """,(rs,n)->rs.getString(1),id,org,project);
+        record ExpectedRule(String code,int version,boolean enabled) {}
+        List<ExpectedRule> expectedRules=jdbc.query("""
+            select pr.rule_code,pr.rule_version,pr.enabled from policy_revision_rule pr
+            join java_analysis_run r on pr.revision_id=r.policy_revision_id
+            where r.id=? and r.organization_id=? and r.project_id=?
+            """,(rs,n)->new ExpectedRule(rs.getString(1),rs.getInt(2),
+                rs.getBoolean(3)),id,org,project);
+        Map<String,RuleCoverage> actualRules=new HashMap<>();
+        for(var rule:rules)actualRules.put(rule.ruleCode(),rule);
+        boolean rulesMatch=expectedRules.size()==rules.size();
+        for(var expected:expectedRules){
+            var item=actualRules.get(expected.code());
+            if(item==null||item.ruleVersion()!=expected.version()
+                ||(expected.enabled()?"DISABLED".equals(item.status())
+                    :!"DISABLED".equals(item.status())))rulesMatch=false;
+        }
+        Set<String> actualPaths=new HashSet<>();
+        for(var file:files)actualPaths.add(file.path());
+        boolean fileSetMatches=expectedPaths.size()==run.javaFiles()
+            && expectedPaths.size()==actualPaths.size()
+            && actualPaths.equals(new HashSet<>(expectedPaths));
+        Integer actualFindings=jdbc.queryForObject("""
+            select count(*) from java_analysis_finding where run_id=?
+            """,Integer.class,id);
+        String currentIndexSha=jdbc.queryForObject("""
+            select i.sha256 from source_index i join java_analysis_run r
+            on i.snapshot_id=r.snapshot_id and i.organization_id=r.organization_id
+              and i.project_id=r.project_id
+            where r.id=? and r.organization_id=? and r.project_id=?
+            """,String.class,id,org,project);
         boolean evidence=!rules.isEmpty() && files.size()==run.javaFiles()
             && scanned==run.scannedFiles() && skipped==run.skippedFiles()
-            ;
+            && rulesMatch && fileSetMatches && actualFindings!=null
+            && actualFindings==run.findingCount()
+            && run.sourceSha256().equals(currentIndexSha);
         String verification=!evidence?"UNVERIFIED":(scanned==run.javaFiles()
             && enabled>0 && enabled==executed)?"VERIFIED_LIMITED":"INCOMPLETE";
         var limitations=new ArrayList<String>();
-        if(!evidence)limitations.add("Missing or inconsistent manifest; legacy runs require rescan");
+        if(!evidence)limitations.add("Manifest, policy revision, index or findings mismatch; legacy runs require rescan");
         if(run.javaFiles()==0)limitations.add("Snapshot has no indexed Java files");
         if(nonJavaFiles>0)limitations.add(nonJavaFiles+
             " non-Java snapshot files are outside P10 analyzer scope");
