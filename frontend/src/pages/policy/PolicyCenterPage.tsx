@@ -78,7 +78,7 @@ export function PolicyCenterPage(){
     if(!isUuid(org)||!isUuid(project)){setNotice('Hãy chọn Project hợp lệ.');return}
     const chosen=profiles.find(item=>item.id===selected)
     const trimmedName=name.trim()
-    if(!chosen&&(!/^[\\p{L}0-9][\\p{L}0-9 ._()/-]*$/u.test(trimmedName)
+    if(!chosen&&(!/^[\p{L}0-9][\p{L}0-9 ._()/-]*$/u.test(trimmedName)
       ||trimmedName.length<2||trimmedName.length>120)){
       setNotice('Tên policy phải dài 2–120 ký tự, bắt đầu bằng chữ/số. Có thể dùng tiếng Việt, dấu cách, chấm, gạch nối và ngoặc.')
       return
