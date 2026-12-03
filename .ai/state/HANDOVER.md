@@ -13,3 +13,10 @@ Run `mvn -B -ntp -f backend/pom.xml clean verify` with Docker, `npm ci --prefix 
 
 ## P06 verification update
 P06 technical CI passed at `3b2a9f9`, including PostgreSQL malicious ZIP/permission tests, TypeScript build and Chromium desktop/mobile screenshots. P00-P05 regressions passed on PR. The GitHub fetch needs manual public-network test; production crypto/malware/retention remains unapproved. Owner P06 signoff pending. Draft PR #7 stacked on open P05 PR #6. P07 not started. See docs/acceptance/P06.md.
+
+## P06.1 streaming quarantine upgrade
+- Flyway V6 adds optional storage_key, relaxes BYTEA NOT NULL only for new snapshots, raises DB limits to 20 MiB/2,000 entries. Historic source records preserved.
+- LocalQuarantineStore stages bounded streams on gitignored disk, SHA-256, then promotes by server UUID; SourceRepository writes metadata+audit. Database failure attempts to remove promoted object.
+- SourceGuard validates Path/stream ZIP under 100 MiB expansion and 2,000 entries, with traversal/.git/duplicates rejected. Multipart 20 MiB, request 21 MiB, GitHub fixed-host response stream bounded.
+- CI at e8e3eae: backend 44 tests passed, frontend passed; browser outcome in P06 updated Actions. Owner must manually accept >2 MiB ZIP.
+- This is deliberately a local disk prototype, not encrypted S3/MinIO or complete crash/orphan/retention/quota protection. Do not declare production secure. P07 not started.

@@ -1,6 +1,6 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**P06 – Secure Source Ingestion (technical implementation, awaiting CI and owner testing).** P05 was accepted by owner. P06 branch is stacked on P05; PR #6 remains open, `main` untouched. P07 language discovery is not implemented.
+**P06 – Secure Source Ingestion (20 MiB streaming upgrade; technical CI verified, owner acceptance pending).** P05 was accepted by owner. P06 branch is stacked on P05; PR #6 remains open, `main` untouched. P07 language discovery is not implemented.
 
 ## Run on Windows + VS Code
 ```powershell
@@ -16,9 +16,9 @@ Open separate terminals:
 ./scripts/dev/start-backend.ps1
 ./scripts/dev/start-frontend.ps1
 ```
-Log in to Keycloak at http://127.0.0.1:5173/#identity with a P03/P05 ORG_OWNER. Open http://127.0.0.1:5173/#analysis. Select the existing Organization and an active Project from P05, then import a small `.java` file, safe ZIP, code snippet or a **public GitHub repo pinned to 40-char commit SHA**.
+Log in to Keycloak at http://127.0.0.1:5173/#identity with a P03/P05 ORG_OWNER. Open http://127.0.0.1:5173/#analysis. Select the existing Organization and an active Project from P05, then import a sample `.java` file, safe ZIP (up to 20 MiB), code snippet or a **public GitHub repo pinned to 40-char commit SHA**.
 
-The source is saved as a **QUARANTINED snapshot** in PostgreSQL with SHA-256. No code is executed or analyzed. This local dev implementation stores unencrypted BYTEA, is restricted to **non-sensitive demo source only**, and is NOT production-ready.
+The source is saved as a **QUARANTINED snapshot** with SHA-256. New source payloads are staged via bounded streaming into gitignored local disk `.local/source-quarantine`; PostgreSQL retains metadata and audit (old BYTEA snapshots preserved by additive Flyway V6). Limits: 20 MiB source, 100 MiB decompressed ZIP, 2,000 entries. No code is executed or analyzed. This local dev filesystem is **not encrypted production object storage**; use non-sensitive demo source only.
 
 ## Run tests
 ```powershell

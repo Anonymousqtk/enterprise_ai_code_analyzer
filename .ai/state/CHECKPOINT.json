@@ -8,7 +8,7 @@
   "workflow": "Lean-SDD-L3",
   "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p06-secure-source-ingestion",
-  "lastVerifiedCommit": "3b2a9f93ed83991d9b2a5776a0f33f6ed677a0af",
+  "lastVerifiedCommit": "e8e3eae3cac8ee84facfa37a3e1cd5329fc00eb9",
   "completed": [
     "P05 owner-tested and accepted; P06 stacked on P05 open PR #6",
     "Flyway V5 source snapshot/audit and source:import authorities",
@@ -21,13 +21,17 @@
     "P06 Windows guide and threat model authored",
     "P06 PostgreSQL/JUnit security suite passed 40/40 including malicious ZIP and cross-tenant rejection",
     "P06 React TypeScript/Vite/test suite and Chromium desktop/mobile passed",
-    "P00-P05 inherited authorization and application checks passed on P06 PR"
+    "P00-P05 inherited authorization and application checks passed on P06 PR",
+    "P06.1 20 MiB streaming quarantine upgrade, Flyway V6 migration retains historic BYTEA records",
+    "20 MiB / 100 MiB / 2000 ZIP entry policy applied consistently to API, frontend, ZIP guard and integration tests",
+    "44/44 backend tests passed on streaming upgrade including 3 MiB ZIP import, audit and security checks",
+    "Frontend TypeScript, Vite and source UI checks passed"
   ],
   "pending": [
-    "Owner runs real OIDC session and tests snippet, FILE, ZIP and pinned public GitHub archive",
-    "Owner checks wrong organization/project, viewer denial, oversize and malicious ZIP behavior",
-    "Owner accepts P06, P05 PR #6 stacked dependency remains to be resolved",
-    "Approve encrypted object storage/TTL/malware policies before production; P07 not started"
+    "Owner tests a >2 MiB but <=20 MiB ZIP and existing ZIP fixtures in live Keycloak session",
+    "Owner confirms quarantine storage directory stays persistent across local backend restarts",
+    "MinIO/S3 production encryption, quotas, malware and TTL policies remain future work",
+    "P07 not begun"
   ],
   "approvalRequired": [
     "Owner confirms P06 manual workflow",
@@ -45,7 +49,9 @@
     "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878074",
     "technicalCiPassed": true,
     "ownerBrowserAcceptance": false,
-    "productionReady": false
+    "productionReady": false,
+    "p06Upgrade": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47044744263",
+    "upgradeCommit": "e8e3eae3cac8ee84facfa37a3e1cd5329fc00eb9"
   },
-  "notes": "P06 only quarantines bounded sample source in local PostgreSQL; no analysis engine, private Github token support or production storage."
+  "notes": "P06.1 streams bounded sample source to ignored local disk; PostgreSQL metadata+audit, old BYTEA snapshots retained. Not encrypted production object storage; no analyzer worker or P07."
 }

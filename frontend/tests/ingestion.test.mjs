@@ -37,3 +37,9 @@ test('ZIP 400 errors expose safe backend validation detail instead of a generic 
   assert.match(api,/typeof value===\x27string\x27 && value\.length<=240/)
   assert.match(api,/Đầu vào bị từ chối:/)
 })
+
+test('P06 frontend enforces the new bounded 20 MiB intake cap',()=>{
+  assert.match(page,/file\.size>20971520/)
+  assert.match(page,/tối đa 20 MiB/)
+  assert.match(api,/giới hạn 20 MiB/)
+})
