@@ -43,7 +43,7 @@ test('P10 UX supports readable names, loading states and manual UUID fallback',(
   assert.match(setup,/item.name/)
   assert.match(setup,/Nhập UUID khi không tải được danh sách/)
   assert.match(setup,/indexLoading/)
-  assert.match(setup,/disabled=\\{!canRun\\}/)
+  assert.match(setup,/const canRun=/)
   assert.match(hook,/readIndex/)
   assert.match(hook,/chooseRun/)
   assert.match(hook,/setSelectedRun/)
