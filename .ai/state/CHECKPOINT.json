@@ -2,56 +2,37 @@
   "schemaVersion": 1,
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
-  "phase": "P06",
-  "taskId": "P06-SECURE-SOURCE-INGESTION",
-  "status": "ready-for-review",
+  "phase": "P07",
+  "taskId": "P07-SOURCE-EXPLORER",
+  "status": "in-progress",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-verified-awaiting-owner",
-  "lastVerifiedBranch": "feat/p06-secure-source-ingestion",
-  "lastVerifiedCommit": "e8e3eae3cac8ee84facfa37a3e1cd5329fc00eb9",
+  "step": "technical-ci-pending",
+  "lastVerifiedBranch": "feat/p07-source-explorer",
   "completed": [
-    "P05 owner-tested and accepted; P06 stacked on P05 open PR #6",
-    "Flyway V5 source snapshot/audit and source:import authorities",
-    "File/snippet/ZIP bounded input validation, ZIP traversal/bomb guards",
-    "GitHub public immutable pinned commit archive fetch with restricted hosts",
-    "Project-scoped RBAC and metadata-only snapshot listing",
-    "Transactional snapshot persistence with SHA-256 and QUARANTINED status",
-    "React New Analysis screen with real endpoints and source history",
-    "Negative unit and PostgreSQL integration tests authored",
-    "P06 Windows guide and threat model authored",
-    "P06 PostgreSQL/JUnit security suite passed 40/40 including malicious ZIP and cross-tenant rejection",
-    "P06 React TypeScript/Vite/test suite and Chromium desktop/mobile passed",
-    "P00-P05 inherited authorization and application checks passed on P06 PR",
-    "P06.1 20 MiB streaming quarantine upgrade, Flyway V6 migration retains historic BYTEA records",
-    "20 MiB / 100 MiB / 2000 ZIP entry policy applied consistently to API, frontend, ZIP guard and integration tests",
-    "44/44 backend tests passed on streaming upgrade including 3 MiB ZIP import, audit and security checks",
-    "Frontend TypeScript, Vite and source UI checks passed"
+    "P06 20 MiB source ingestion accepted by owner",
+    "P07 branch created on current P05 foundation with merged P06",
+    "Flyway V7 source_index and scoped file/dependency metadata tables authored",
+    "Snapshot SHA-256 verification, history BYTEA and file-backed reader, bounded ZIP lexical indexing",
+    "Real Project-scoped GET and CSRF-protected POST explorer endpoints",
+    "React Source Explorer with snapshot chooser, file tree and language/metadata detail",
+    "PostgreSQL negative authorization and lexical ZIP tests authored",
+    "P07 browser smoke and Vietnamese acceptance guide authored"
   ],
   "pending": [
-    "Owner tests a >2 MiB but <=20 MiB ZIP and existing ZIP fixtures in live Keycloak session",
-    "Owner confirms quarantine storage directory stays persistent across local backend restarts",
-    "MinIO/S3 production encryption, quotas, malware and TTL policies remain future work",
-    "P07 not begun"
+    "Run actual GitHub CI and fix backend/TypeScript/browser failures",
+    "Owner tests real P06 snapshot in authenticated browser and checks metadata",
+    "Production storage policy and parser evolution to full AST require separate phases",
+    "P08 not started"
   ],
   "approvalRequired": [
-    "Owner confirms P06 manual workflow",
-    "Production storage encryption, retention/backup and malware analysis policy"
+    "Owner P07 browser acceptance",
+    "Production source storage lifecycle and parser breadth"
   ],
-  "nextAction": "Review Draft PR #7, run P06 Windows guide for real browser acceptance; do not start P07.",
+  "nextAction": "Push implementation to GitHub, open Draft PR, pass P07 and inherited regression checks, owner signs off; do not start P08.",
   "verification": {
-    "baselineCommit": "3b2a9f93ed83991d9b2a5776a0f33f6ed677a0af",
-    "p06": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878142",
-    "p05": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878254",
-    "p04": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878151",
-    "p03": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878197",
-    "p02": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878125",
-    "p01": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878096",
-    "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878074",
-    "technicalCiPassed": true,
+    "p07Ci": "pending",
     "ownerBrowserAcceptance": false,
-    "productionReady": false,
-    "p06Upgrade": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47044744263",
-    "upgradeCommit": "e8e3eae3cac8ee84facfa37a3e1cd5329fc00eb9"
+    "productionReady": false
   },
-  "notes": "P06.1 streams bounded sample source to ignored local disk; PostgreSQL metadata+audit, old BYTEA snapshots retained. Not encrypted production object storage; no analyzer worker or P07."
+  "notes": "P07 lexical metadata only, no AST/compiler/checkers or source download."
 }

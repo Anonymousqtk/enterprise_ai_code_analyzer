@@ -3,7 +3,7 @@
 Each AI provider must first read **AGENTS.md**, `.ai/constitution.md`, `.ai/rules/WORKFLOW.md`, `.ai/state/CHECKPOINT.json`, then only the relevant task/spec/ADR/source/tests. Run `python scripts/ai/state.py resume` to confirm branch, HEAD ancestry and dirty paths. A blocked resume is a **stop**, not permission to reset the working tree.
 
 ## Non-negotiable execution
-1. Work on one accepted task/phase. The project owner tested P05 and authorized P06 bounded secure source ingestion. P06 branch is stacked on P05 because PR #6 is not yet merged. Do **not** start P07 or infer production storage/security approval. Quarantine untrusted sources, validate ZIP inputs and project-scoped source:import grants; never execute source in the API. P04 must enforce organization-scoped catalog permissions, Flyway migrations, audit, optimistic update and tests. IAM changes require negative authorization tests, SQL migrations, audit and explicit tenancy isolation.
+1. Work on one accepted task/phase. The project owner confirmed P06 acceptance and authorized P07 Source Explorer. Do not start P08 or imply production or actual code-review findings. P07 must read quarantined P06 snapshots, enforce project RBAC, hash integrity and bounded lexical indexing; no execution, extraction or source-content download.
 2. **Search before create** (symbols, APIs, DB views, components, tests). Reuse → configure → compose → refactor responsibly → new abstraction with rationale.
 3. Apply file complexity thresholds `.ai/rules/CODE_LIMITS.json`; no mechanical extraction to cheat limits.
 4. No invented test evidence, CVEs, line numbers, runtime coverage, tokens, architecture approvals or feature completion.
