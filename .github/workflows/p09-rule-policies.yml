@@ -1,0 +1,62 @@
+name: p09-rule-policies
+on:
+  push:
+    branches: ["feat/p09-rule-policy-center"]
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "scripts/quality/p09_browser_smoke.py"
+      - ".github/workflows/p09-rule-policies.yml"
+permissions:
+  contents: read
+jobs:
+  backend-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: P09 policy tests and P00–P08 regression
+        run: mvn -B -ntp -f backend/pom.xml clean verify
+  frontend-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend --no-audit --no-fund
+      - run: npm run --prefix frontend check
+      - run: npm run --prefix frontend test
+  browser-policy:
+    runs-on: ubuntu-latest
+    needs: [backend-policy,frontend-policy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: mvn -B -ntp -f backend/pom.xml package -DskipTests
+      - run: npm ci --prefix frontend --no-audit --no-fund
+      - run: python3 scripts/quality/p09_browser_smoke.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p09-policy-screenshots
+          path: p01-browser-artifacts/p09-*.png
+          if-no-files-found: ignore
