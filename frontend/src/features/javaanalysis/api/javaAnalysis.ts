@@ -109,3 +109,14 @@ export async function startSourceEngine(org:string,project:string,
     method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},
     body:JSON.stringify({snapshotId})})
 }
+
+export type FindingSourceContext={
+  path:string;lineNumber:number;startLine:number;endLine:number;
+  code:string;redacted:boolean;snapshotSha256:string
+}
+export const findingSourceContext=(org:string,project:string,engine:string,
+  runId:string,findingId:string,signal?:AbortSignal)=>{
+  const query=new URLSearchParams({engine,runId,findingId})
+  return request<FindingSourceContext>(base(org,project)+'/remediation/source-context?'+
+    query.toString(),{signal})
+}
