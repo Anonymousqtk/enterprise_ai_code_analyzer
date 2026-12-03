@@ -1,0 +1,35 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.local/
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Java
+.gradle/
+target/
+build/
+# Node
+node_modules/
+dist/
+coverage/
+# IDE
+.idea/
+.vscode/settings.json
+.DS_Store
+# Scan artifacts
+.scans/
+artifacts/
+uploads/
+*.sarif
+p00-browser-artifacts/
+p01-browser-artifacts/
+p02-browser-artifacts/

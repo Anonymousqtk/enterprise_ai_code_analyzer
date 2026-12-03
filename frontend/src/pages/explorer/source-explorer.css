@@ -1,0 +1,25 @@
+.explorer-context,.explorer-columns .panel{margin-bottom:18px}
+.explorer-context h2,.explorer-columns h2{font-size:18px;color:#26455b;margin:10px 0 17px;overflow-wrap:anywhere}
+.explorer-choices{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:12px;margin:15px 0}
+.explorer-choices label{display:grid;gap:7px;color:#71889c;font-size:11px;font-weight:700}
+.explorer-choices input,.explorer-choices select{min-width:0;max-width:100%;padding:12px;border:1px solid #dce8ed;border-radius:8px;color:#24425b;background:#fff}
+.explorer-index-button{display:inline-flex;align-items:center;gap:9px;background:#0c9684;color:#fff;border:0;border-radius:9px;padding:12px 17px;font-weight:700}
+.explorer-index-button:disabled{opacity:.5}
+.explorer-notice{font-size:12px;color:#91691d;padding:12px;background:#fff6e4;border-radius:8px;margin-top:14px}
+.explorer-muted{font-size:12px;color:#8497a8;line-height:1.6}
+.explorer-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.explorer-kpis article{display:grid;gap:10px}.explorer-kpis span{font-size:11px;color:#8b9cad}
+.explorer-kpis strong{font-size:27px;color:#164358}
+.explorer-columns{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.3fr);gap:18px}
+.explorer-details{display:grid;align-content:start;gap:18px}
+.explorer-language{display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px 0;font-size:12px}
+.explorer-language strong{font-weight:600;color:#658094}
+.explorer-track{grid-column:1/-1;background:#e7f0f3;height:6px;border-radius:6px;overflow:hidden}
+.explorer-track div{height:100%;background:#17a18b;border-radius:6px}
+.source-tree,.source-tree ul{list-style:none;padding-left:15px;margin:5px 0}
+.source-tree{padding-left:0;max-height:530px;overflow:auto}
+.source-tree button{border:0;background:transparent;text-align:left;color:#3e5a6d;padding:7px 6px;border-radius:6px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.source-tree button.selected{background:#e1f6f0;color:#067b6b}
+.explorer-details li{font-size:12px;margin:8px 0;overflow-wrap:anywhere}
+.explorer-details code{color:#0e8376}.explorer-details small{color:#8ca2b0}
+@media(max-width:920px){.explorer-choices,.explorer-columns{grid-template-columns:1fr}.explorer-kpis{grid-template-columns:repeat(2,1fr)}}

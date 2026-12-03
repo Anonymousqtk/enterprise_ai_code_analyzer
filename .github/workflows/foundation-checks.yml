@@ -1,0 +1,41 @@
+name: foundation-checks
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: P00 repository contract
+        run: python scripts/quality/check_repository.py
+      - name: P00 source hygiene and code limits
+        run: python scripts/quality/quality_gate.py
+      - name: P00 Python tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: P00 dashboard behavior tests
+        run: node --test tests/dashboard.test.mjs
+      - name: P00 real-browser smoke
+        run: python scripts/quality/browser_smoke.py
+      - name: Upload P00 browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p00-browser-screenshots
+          path: p00-browser-artifacts/
+          if-no-files-found: ignore
+      # P00 checkpoint is bound to the P00 branch. P01 has its own state.
+      - name: P00 agent resume (P00 branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/v4-enterprise-foundation'
+        run: python scripts/ai/state.py resume

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="P00 Development Control Center - Enterprise AI Code Intelligence V4">
+  <title>P00 · Development Control Center</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◆</span><div><strong>ATLAS<span class="dot">.</span></strong><small>CODE INTELLIGENCE</small></div></div>
+      <div class="nav-heading">WORKSPACE</div>
+      <nav aria-label="Trang">
+        <a href="#overview" class="nav-active" aria-current="page"><span aria-hidden="true">▦</span> Control Center</a>
+        <a href="#milestones"><span aria-hidden="true">◫</span> P00 Deliverables</a>
+        <a href="#checks"><span aria-hidden="true">✓</span> Quality & Verification</a>
+        <a href="#handover"><span aria-hidden="true">⇄</span> Agent Handover</a>
+        <a href="#decisions"><span aria-hidden="true">◈</span> Decisions & Risks</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span>Documentation baseline</span><small>v4.0 · P00 only</small></div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="breadcrumbs">Enterprise Platform <span>/</span> Development Control Center</div>
+        <div class="top-actions"><span class="readonly">READ-ONLY VIEW</span><a class="github" href="https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/pull/1" target="_blank" rel="noopener noreferrer">View GitHub PR ↗</a></div>
+      </header>
+      <main id="main" class="content">
+        <section class="hero" id="overview" aria-labelledby="hero-title">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> FOUNDATION PHASE / P00</div><h1 id="hero-title">Development<br><span>Control Center</span></h1><p>The operational baseline for a reliable multi-agent development workflow. Track governance, executable checks, AI continuity and architecture decisions before product implementation.</p><div class="hero-actions"><a class="btn btn-primary" href="#milestones">Explore P00 progress <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="../docs/acceptance/P00.md">Acceptance criteria</a></div></div>
+          <div class="hero-art" aria-hidden="true"><div class="art-glow"></div><div class="ring ring-outer"></div><div class="ring ring-middle"></div><div class="ring ring-inner"></div><div class="art-core">P00</div><span class="art-tag tag-one">SPEC</span><span class="art-tag tag-two">GUARD</span><span class="art-tag tag-three">VERIFY</span></div>
+        </section>
+        <div class="section-head"><h2>Foundation at a glance</h2><p id="snapshot-label">Checking local snapshot…</p></div>
+        <section class="metrics" aria-label="Chỉ số P00">
+          <article class="metric"><span>Deliverables tracked</span><strong id="metric-deliverables">—</strong><small>Planned and implemented artifacts</small><div class="metric-icon" aria-hidden="true">◫</div></article>
+          <article class="metric"><span>Implemented</span><strong id="metric-implemented">—</strong><small>Verified repository artifacts</small><div class="metric-icon" aria-hidden="true">✓</div></article>
+          <article class="metric"><span>Open decisions</span><strong id="metric-decisions">—</strong><small>Require approval before P01</small><div class="metric-icon" aria-hidden="true">◈</div></article>
+          <article class="metric"><span>Current phase</span><strong>P00</strong><small>Implementation gate: P01 not started</small><div class="metric-icon" aria-hidden="true">◎</div></article>
+        </section>
+        <section class="section" id="milestones"><div class="section-head"><div><div class="section-kicker">DELIVERABLE TRACKER</div><h2>Foundation workstreams</h2></div><div class="controls"><label class="sr-only" for="deliverable-filter">Lọc trạng thái</label><select id="deliverable-filter"><option value="all">All statuses</option><option value="implemented">Implemented</option><option value="pending">Pending</option><option value="approval">Approval needed</option></select></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Workstream</th><th>Outcome</th><th>Status</th><th>Evidence</th></tr></thead><tbody id="deliverable-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div><p class="table-note">Statuses reflect version-controlled P00 artifacts, not deployed product functionality.</p></div></section>
+        <div class="two-col"><section class="section" id="checks"><div class="section-head"><div><div class="section-kicker">QUALITY ASSURANCE</div><h2>Verification gates</h2></div></div><div class="panel stacked" id="check-list" aria-live="polite">Loading…</div></section><section class="section" id="handover"><div class="section-head"><div><div class="section-kicker">AI CONTINUITY</div><h2>Handover protocol</h2></div></div><div class="panel handover-panel"><p>Switch between AI agents without relying on conversation history. Every agent reads the same repository state.</p><div class="handover-steps"><div><span>01</span><strong>Load canonical rules</strong><small>AGENTS.md · constitution · workflow</small></div><div><span>02</span><strong>Verify checkpoint</strong><small>Git HEAD · branch · diff · approvals</small></div><div><span>03</span><strong>Resume scoped task</strong><small>Relevant specs · tests · next action</small></div></div><div class="command-block"><code>python scripts/ai/state.py resume</code><button id="copy-command" type="button" aria-label="Sao chép lệnh">Copy</button></div><div id="copy-status" role="status" class="sr-only"></div></div></section></div>
+        <section class="section" id="decisions"><div class="section-head"><div><div class="section-kicker">ARCHITECTURE GOVERNANCE</div><h2>Open decisions & boundaries</h2></div><a class="muted-link" href="../docs/architecture/DECISIONS.md">View ADR register ↗</a></div><div class="panel"><div id="decision-list" class="decision-grid">Loading…</div><div class="decision-foot"><span class="warning-mark">!</span> Draft architectural options are not approved. P01 should begin only after relevant decisions are accepted.</div></div></section>
+        <footer><span>ATLAS · Enterprise AI Code Intelligence Platform V4.0</span><span>Local, static and dependency-free · P00 snapshot</span></footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

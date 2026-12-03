@@ -1,0 +1,26 @@
+.projects-context{display:grid;grid-template-columns:minmax(260px,1fr) minmax(190px,260px);align-items:end;gap:12px;margin-bottom:20px}
+.projects-context h2,.projects-columns h2{margin:9px 0 12px;font-size:19px;color:#29435b}
+.projects-context p{font-size:12px;color:#8498aa;line-height:1.6}
+.projects-context>label{grid-column:2;font-size:11px;font-weight:700}
+.projects-context>select{grid-column:2;grid-row:2;border:1px solid #d6e4ea;padding:12px;border-radius:8px;background:white;color:#1f425b}
+.projects-context>form{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.projects-context>form label{font-size:11px;font-weight:700}
+.projects-context input,.projects-form input{border:1px solid #d6e4ea;padding:12px;border-radius:8px;min-width:180px;flex:1;color:#29465c}
+.projects-context button,.projects-form button[type=submit]{border:none;border-radius:8px;background:#078c83;color:white;padding:12px 15px;font-weight:700}
+.projects-summary{display:grid;grid-template-columns:2fr 1fr;gap:17px;margin-bottom:19px}
+.projects-summary strong{display:block;font-size:20px;margin:13px 0;color:#193f53;overflow-wrap:anywhere}
+.projects-summary small{color:#8596a9;font-size:11px}
+.projects-columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,.8fr);gap:19px}
+.projects-sidebar{display:grid;gap:19px;align-content:start}
+.projects-form{display:grid;gap:11px;margin-top:15px}
+.projects-form label{font-size:11px;font-weight:700;color:#687e91}
+.projects-form button[type=button]{border:1px solid #d5e2e8;background:white;border-radius:8px;padding:10px}
+.projects-table-wrap{overflow-x:auto;margin-top:16px}
+.projects-table{border-collapse:collapse;width:100%;min-width:540px;font-size:12px}
+.projects-table td,.projects-table th{padding:12px 10px;border-bottom:1px solid #e6eef1;text-align:left}
+.projects-table thead{background:#f4f8fa;color:#7890a4}
+.projects-table strong{display:block}.projects-table small{display:block;color:#8099ae;overflow-wrap:anywhere;margin-top:5px;font-size:10px}
+.projects-table button{border:1px solid #d1e2e6;background:#fff;color:#168479;border-radius:6px;padding:7px 8px;margin-right:5px}
+.projects-notice{padding:12px;background:#fdf4e6;border-radius:9px;color:#947039;margin-bottom:18px;font-size:12px}
+@media(max-width:1080px){.projects-columns{grid-template-columns:1fr}}
+@media(max-width:660px){.projects-context{grid-template-columns:1fr}.projects-context>label,.projects-context>select,.projects-context>form{grid-column:1;grid-row:auto}.projects-summary{grid-template-columns:1fr}}

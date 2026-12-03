@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
+  "version": "4.0",
+  "phase": "P09",
+  "taskId": "P09-RULE-POLICY-CENTER",
+  "status": "ready-for-review",
+  "workflow": "Lean-SDD-L3",
+  "step": "implementation-committed-ci-pending",
+  "lastVerifiedBranch": "feat/p09-rule-policy-center",
+  "completed": [
+    "P08 metadata probe PASS confirmed by project owner on 2026-12-03 (59 indexed files, 821ms)",
+    "P09 V9 policy tables and five planned immutable rule catalog definitions authored",
+    "P09 tenant-scoped policy profiles and append-only revision records authored",
+    "P09 policy:manage permission restricted to project-authorized owner/manager",
+    "P09 optimistic concurrency, explicit rule selection validation, revision audit",
+    "P09 Rule & Policy Center UI with live API/CSRF, create/update/history",
+    "P09 backend and frontend test suites authored",
+    "P09 GitHub Actions verification workflow authored"
+  ],
+  "pending": [
+    "P09 backend and frontend GitHub Actions PASS still pending",
+    "Owner authenticated UI acceptance of project policy create/update/history",
+    "Regression test completion and snapshot review",
+    "P10 Java checker not started"
+  ],
+  "approvalRequired": [
+    "Owner P09 browser acceptance",
+    "Explicit approval before starting P10"
+  ],
+  "nextAction": "Inspect P09 Actions CI, resolve failures, then verify Rule & Policy Center at #policies.",
+  "verification": {
+    "p08OwnerMetadataProbePassed": true,
+    "p08OwnerObservation": "PASS METADATA_PROBE_OK, 59 files, 821ms",
+    "p09TechnicalCiPassed": false,
+    "p09OwnerBrowserAcceptance": false,
+    "productionReady": false
+  },
+  "notes": "Rules are metadata/configuration only; P10 is the first Java source analyzer."
+}
