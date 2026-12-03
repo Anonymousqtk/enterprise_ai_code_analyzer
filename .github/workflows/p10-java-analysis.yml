@@ -8,6 +8,7 @@ on:
       - "frontend/**"
       - "scripts/quality/p10_browser_smoke.py"
       - "scripts/quality/p10_engine_capabilities_gate.py"
+      - "scripts/dev/run-p10-pmd-preview.ps1"
       - "config/java-analysis/**"
       - "docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md"
       - ".github/workflows/p10-java-analysis.yml"
@@ -28,6 +29,20 @@ jobs:
         run: python3 scripts/quality/p10_engine_capabilities_gate.py
       - name: Java unit, integration, and P00–P09 backend regression
         run: mvn -B -ntp -f backend/pom.xml clean verify
+  windows-pmd-preview-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse experimental PMD preview without invoking Docker
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/run-p10-pmd-preview.ps1",[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }
   frontend-java:
     runs-on: ubuntu-latest
     steps:
