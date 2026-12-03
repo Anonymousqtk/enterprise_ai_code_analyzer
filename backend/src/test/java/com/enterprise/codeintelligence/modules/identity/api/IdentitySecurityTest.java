@@ -33,7 +33,7 @@ class IdentitySecurityTest {
     @Test
     void publicStatusRemainsAccessible() throws Exception {
         mvc.perform(get("/api/v1/platform/status"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.phase").value("P03"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.phase").value("P04"));
     }
 
     @Test

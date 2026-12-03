@@ -1,6 +1,6 @@
 # Project delivery: one verifiable result and one screen per phase
 
-P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 RBAC/authority is in technical review; P04 onward remain planned.
+P00 is the **development governance stage**. It has a real read-only Development Control Center and automated checks; it **does not** implement production application code. P01 and P02 were tested/accepted by the owner and merged into the foundation branch. P03 was tested and accepted by the project owner. P04 Catalog Management is in implementation and technical review; P05 onward remain planned.
 
 | Phase | Outcome | Screen |
 |---|---|---|
@@ -8,7 +8,7 @@ P00 is the **development governance stage**. It has a real read-only Development
 | P01 (technical review) | Java/TS app foundation, real health APIs, build pipeline, responsive app shell | **Application Dashboard** |
 | P02 (implementation) | External OIDC, server-held session, validated bearer JWT, CSRF/logout, negative auth tests | **Identity & Login** |
 | P03 (implementation) | PostgreSQL IAM, scoped grants and revocations, audit, negative cross-tenant tests | **Role & Permission Matrix** |
-| P04 | Catalog DB/view/Flyway and admin API | Catalog Management |
+| P04 (implementation) | Organization-scoped Catalog DB/view/Flyway, RBAC read/manage, audit and optimistic updates | **Catalog Management** |
 | P05 | Organizations/projects and member isolation | Projects |
 | P06 | Secure ZIP/file/GitHub/snippet ingestion | New Analysis |
 | P07 | Language discovery, parsing and dependency indexing | Source Explorer |
