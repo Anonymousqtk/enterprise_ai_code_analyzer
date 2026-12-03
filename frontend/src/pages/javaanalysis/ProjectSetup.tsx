@@ -17,7 +17,7 @@ export function ProjectSetup(p:Props){
   const enabled=chosen?.rules.filter(rule=>rule.enabled).length??0
   const javaFiles=p.index?.languages.filter(lang=>lang.language==='Java')
     .reduce((sum,lang)=>sum+lang.files,0)??0
-  const canRun=!!p.org&&!!p.project&&!!p.snapshot&&!!chosen&&!!p.index&&javaFiles>0&&!p.running&&!p.loading
+  const canRun=!!p.org&&!!p.project&&!!p.snapshot&&!!chosen&&!!p.index&&javaFiles>0&&enabled>0&&!p.running&&!p.loading
   return <section id="p10-setup" className="panel p10-setup" aria-labelledby="p10-setup-title">
     <div className="p10-section-head"><div>
       <span className="micro-label">01 / AUTHORIZED SOURCE & POLICY</span>
