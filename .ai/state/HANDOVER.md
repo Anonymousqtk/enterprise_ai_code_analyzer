@@ -10,3 +10,6 @@ Docker metadata probe is disabled by default (BLOCKED is persisted). When explic
 
 ## Verify
 Run Maven with Docker Testcontainers and frontend check/test, GitHub Actions P08 and Chromium desktop/mobile. See `docs/acceptance/P08.md`, `docs/guides/P08_LOCAL_WINDOWS.md`, `docs/security/P08_PLUGIN_SANDBOX_THREAT_MODEL.md`. Never claim actual sandbox PASS without an operator-run pinned-image test. Never delete P03–P07 data or local quarantine directory.
+
+## P08 technical verification checkpoint
+On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, frontend TypeScript/Vite and Chromium desktop/mobile smoke passed in [P08 CI run 47049925483](https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47049925483). PR #11 remains Draft and owner browser acceptance is NOT complete. No actual Docker image was run in CI; actual sandbox opt-in remains manual/operator-controlled. P09/P10 not started. Never call a blocked result an executed probe.

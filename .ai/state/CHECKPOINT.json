@@ -4,9 +4,9 @@
   "version": "4.0",
   "phase": "P08",
   "taskId": "P08-PLUGIN-CENTER-SANDBOX",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-pending",
+  "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p08-plugin-center-sandbox",
   "completed": [
     "P07 Source Explorer accepted by owner; P06 ZIP indexing data remains unchanged",
@@ -17,26 +17,32 @@
     "Fail-closed BLOCKED audit without execution when disabled or image unpinned",
     "React Plugin Center route and real APIs for registry/status/run/history",
     "Negative PostgreSQL/Testcontainers authorization and default runtime tests authored",
-    "P08 Windows guide, threat model, browser smoke and workflow authored"
+    "P08 Windows guide, threat model, browser smoke and workflow authored",
+    "P08 backend 61/61 tests passed including PostgreSQL IAM and fail-closed audit",
+    "P08 frontend TypeScript/Vite and plugin tests passed",
+    "P08 Chromium desktop/mobile screenshot smoke passed",
+    "P00-P07 inherited regression workflows verified on PR #11"
   ],
   "pending": [
-    "Push implementation, pass backend/PostgreSQL and frontend TypeScript/test CI",
-    "Confirm P08 Chromium desktop/mobile screenshot CI",
-    "Owner tests real Keycloak registry, immutable BLOCKED audit on P07 indexed snapshot",
-    "Optionally operator verifies approved SHA-pinned Docker image probe locally; not verified by CI",
-    "Production isolated worker/signed images/quotas and pen-test not approved; P09 unstarted"
+    "Owner verifies Plugin Center and BLOCKED audit in an authenticated P07 project",
+    "If desired, operator manually approves and tests pinned local Docker image; CI does not run it",
+    "Production sandbox architecture, image attestation and plugin policy remain unapproved",
+    "P09 not started"
   ],
   "approvalRequired": [
     "Owner P08 browser acceptance",
     "Explicit operator approval before enabling Docker image",
     "Separate production sandbox security architecture and policy"
   ],
-  "nextAction": "Push P08 Draft PR, run technical CI, repair failures, request owner's manual Plugin Center acceptance. Do not start P09.",
+  "nextAction": "Review Draft PR #11 and P08 Windows guide; perform real Keycloak Project-scoped registry and default-disabled run acceptance. P09 not authorized.",
   "verification": {
-    "p08Ci": "pending",
+    "p08": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47049925483",
+    "sourceCommit": "e4e5448f295c7d9b07e8ccc0f95e384ce5258007",
+    "technicalCiPassed": true,
     "ownerBrowserAcceptance": false,
-    "productionReady": false,
-    "externalSandboxRunVerified": false
+    "externalSandboxRunVerified": false,
+    "productionReady": false
   },
-  "notes": "P08 built-in metadata-only probe. Not actual Java analyzer and no untrusted source execution."
+  "notes": "P08 built-in metadata-only probe. Not actual Java analyzer and no untrusted source execution.",
+  "lastVerifiedCommit": "e4e5448f295c7d9b07e8ccc0f95e384ce5258007"
 }

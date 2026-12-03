@@ -19,7 +19,7 @@ def main() -> int:
             for size,name in (("1440,900","p08-plugin-desktop.png"),
                               ("390,844","p08-plugin-mobile.png")):
                 dom=app.snapshot(chrome,name,size)
-                if "Plugin Center" not in dom or "Chọn Project" not in dom and "Chọn Project" not in dom:
+                if "Plugin Center" not in dom or "Chọn Project" not in dom:
                     raise RuntimeError("P08 Plugin Center route did not hydrate")
                 print("PASS "+name+" (anonymous route render only)")
         return 0
