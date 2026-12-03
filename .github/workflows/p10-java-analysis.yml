@@ -43,6 +43,37 @@ jobs:
             $errors | Format-List
             exit 1
           }
+  pmd-real-engine-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull approved PMD image before network isolation
+        run: docker pull pmdcode/pmd:7.29.0
+      - name: Run PMD source-only against safe Java fixtures in a locked-down container
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' pmdcode/pmd:7.29.0)
+          docker run --rm --pull=never --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=128 --memory=1024m --cpus=1 \
+            --user=65534:65534 --tmpfs=/tmp:rw,nosuid,size=64m \
+            --env HOME=/tmp \
+            --mount "type=bind,source=$PWD/docs/fixtures/p10,target=/scan,readonly" \
+            "$image" check -d /scan \
+            -R category/java/errorprone.xml,category/java/bestpractices.xml,category/java/design.xml,category/java/performance.xml,category/java/multithreading.xml,category/java/security.xml \
+            -f json --no-fail-on-violation > /tmp/p10-pmd-ci.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('/tmp/p10-pmd-ci.json').read_text())
+          assert isinstance(data.get('files'),list), 'PMD files array missing'
+          assert data.get('pmdVersion','').startswith('7.'), 'PMD version missing'
+          assert not data.get('processingErrors'), 'PMD parsing errors present'
+          assert not data.get('configurationErrors'), 'PMD configuration errors present'
+          count=sum(len(f.get('violations',[])) for f in data['files'])
+          print('PASS real PMD container. Version:',data['pmdVersion'],'Signals:',count)
+          PY
   frontend-java:
     runs-on: ubuntu-latest
     steps:
