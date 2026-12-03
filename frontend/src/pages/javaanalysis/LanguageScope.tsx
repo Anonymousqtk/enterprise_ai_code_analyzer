@@ -18,7 +18,7 @@ export function LanguageScope({index,loading}:Props){
           return <div className="p10-language-row" key={lang.language}>
             <div className="p10-language-text">
               <strong>{lang.language}</strong><span>{lang.files} file · {lang.lines} dòng</span>
-              <small>{java?'P10: có heuristic Java (giới hạn)':'Ngoài phạm vi phân tích P10'}</small>
+              <small>{java?'P10: phân tích Java có AST (vẫn giới hạn)':'Ngoài phạm vi phân tích P10'}</small>
             </div>
             <div className="p10-language-track" role="meter" aria-label={lang.language}
               aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}>
