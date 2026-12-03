@@ -3,6 +3,8 @@ package com.enterprise.codeintelligence.modules.javaanalysis.api;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.JavaAnalysisDtos.*;
 import com.enterprise.codeintelligence.modules.javaanalysis.api.CoverageDtos.CoverageView;
 import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaAnalysisService;
+import com.enterprise.codeintelligence.modules.javaanalysis.application.JavaEngineCapabilityService;
+import tools.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
@@ -16,7 +18,15 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/organizations/{orgId}/projects/{projectId}/java-analysis")
 public class JavaAnalysisController {
     private final JavaAnalysisService service;
-    public JavaAnalysisController(JavaAnalysisService service){this.service=service;}
+    private final JavaEngineCapabilityService engines;
+    public JavaAnalysisController(JavaAnalysisService service,JavaEngineCapabilityService engines){
+        this.service=service;this.engines=engines;
+    }
+    @GetMapping("/capabilities")
+    public JsonNode capabilities(@PathVariable UUID orgId,@PathVariable UUID projectId,
+        Authentication actor){
+        return engines.view(actor,orgId,projectId);
+    }
 
     @PostMapping("/runs")
     @ResponseStatus(HttpStatus.CREATED)
