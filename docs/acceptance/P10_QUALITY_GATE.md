@@ -76,3 +76,22 @@ Implementation architecture: `docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md`.
 - [ ] User must verify run on an indexed Java snapshot using local Keycloak/RBAC.
 
 Do not claim P10 COMPLETE, Deep Scan COMPLETE or any CWE/ASVS compliance solely from a PMD result.
+
+## P10.2 Checkstyle and Semgrep CE source-only adapters (experimental)
+
+- [x] V14 separately persists engine id, source SHA, image digest, actor and findings.
+- [x] Authenticated API `/java-analysis/source-engines/{checkstyle|semgrep}/config|runs`,
+  with `plugin:run` authorization, org/project isolation and no engine shell args from clients.
+- [x] Checkstyle JRE Docker worker: image digest pinned, trusted JAR SHA-256, Google Checks,
+  XML parser with DOCTYPE/XXE disabled. No source build.
+- [x] Semgrep CE Docker worker: digest pinned, network disabled, metrics off, local Java YAML
+  rules, JSON parser rejecting parse/config errors; *not* Pro interfile dataflow.
+- [x] Frontend source engine panels show readiness, actual run history and findings separately.
+- [ ] Positive Java fixtures detected by Semgrep/Checkstyle in latest exact-commit CI.
+- [ ] Windows owner runs both source engines against an indexed Java project and reviews status.
+- [ ] Rule selection must be bound to P09 immutable profiles; complete file manifest and
+  full engine evidence must precede a Deep Scan COMPLETE claim.
+- [ ] Higher-value bytecode/taint engines (SpotBugs, FSB, CodeQL), cross-engine correlation,
+  classpath/security hardening and P10.5 owner acceptance remain OPEN.
+
+Do not change P11 state. P15 Dependency-Check and CycloneDX are future-phase work.
