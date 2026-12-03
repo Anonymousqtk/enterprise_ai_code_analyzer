@@ -43,3 +43,10 @@ Chỉ nghiệm thu khi UI + test thực tế đạt; không suy đoán PASS từ
 
 ## 5. Điều kiện chuyển P10
 P09 được chấp nhận khi profile/revision hoạt động, permission và tenant isolation đúng, migration + regression tests đạt. Không chạy Java analyzer hoặc tuyên bố phát hiện security issue ở P09.
+
+## 6. Khi P09 báo "Không tải được tổ chức"
+- P09 sử dụng cùng endpoint `GET /api/v1/organizations` của P05; thông báo này không đồng nghĩa với việc Policy API hay dữ liệu Project bị mất.
+- Cập nhật nhánh P09 và tải lại ứng dụng. Bản sửa sẽ bỏ qua các request bị hủy, hiển thị lỗi HTTP thật và có nút **Thử tải lại tổ chức**.
+- Nhấn F12 → Network, tải lại trang và chọn `/api/v1/organizations`: HTTP 401 → đăng nhập Keycloak lại; 403 → kiểm tra IAM; 5xx → xem log backend; lỗi kết nối → xác nhận backend 8080 và Vite proxy.
+- Nếu danh mục rules và danh sách profiles vẫn tải được bằng Organization/Project UUID đã biết, không xóa/reset database; xử lý lỗi discovery riêng biệt.
+- Sau khi lưu profile P09, kiểm tra giao diện tự chọn profile vừa lưu và hiển thị revision history; các lần gọi API bị abort không được hiển thị như lỗi thật.
