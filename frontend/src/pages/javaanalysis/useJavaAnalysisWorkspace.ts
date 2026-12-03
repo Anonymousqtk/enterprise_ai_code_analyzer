@@ -78,7 +78,9 @@ export function useJavaAnalysisWorkspace(){
     if(!isUuid(org)||!isUuid(project)||!isUuid(snapshot)||!chosen){
       setError('Chọn tổ chức, dự án, snapshot và chính sách trước khi chạy.');return
     }
-    if(!index){setError('Snapshot chưa được lập chỉ mục. Mở Source Explorer (P07) trước.');return}
+    if(!index||index.snapshotId!==snapshot){
+      setError('Snapshot chưa được lập chỉ mục. Mở Source Explorer (P07) trước.');return
+    }
     setRunning(true);setError('');setNotice('')
     try{
       const run=await api.start(org,project,snapshot,profile,chosen.currentVersion)
