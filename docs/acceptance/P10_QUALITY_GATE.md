@@ -7,7 +7,7 @@
 | Slice | Outcome | Evidence | State |
 | --- | --- | --- | --- |
 | P10.1 | Java 21 AST parser in first-party read-only scanner, bounded input, no source execution; five rule signals | `JavaAstScanner`, `JavaAstScannerTest`, V12 syntax-skip coverage | Implemented; CI and owner verification pending |
-| P10.2 | Verified multi-engine deep Java analysis | Source-only PMD/Checkstyle workers; isolated bytecode SpotBugs/FSB; taint CodeQL/Semgrep where licensed; semantic and Spring/JPA analysis; rule accuracy corpus | Open — no deep engine integrated |
+| P10.2 | Verified multi-engine deep Java analysis | Source-only PMD/Checkstyle workers; isolated bytecode SpotBugs/FSB; taint CodeQL/Semgrep where licensed; semantic and Spring/JPA analysis; rule accuracy corpus | PMD opt-in API/worker implemented experimentally; real runtime and full-engine gate OPEN |
 | P10.3 | Coverage integrity / history | Per-file + per-rule manifest, partial/failed parse, checksum and immutable run version | Partially implemented, owner acceptance open |
 | P10.4 | UX/remediation | Project Quality Dashboard, next actions, findings and file/rule filters | Implemented; owner acceptance open |
 | P10.5 | End-to-end gate | CI regression, tenant auth, rollback/migration, bounded performance, malformed archive, real project demo | Open |
@@ -60,3 +60,19 @@ Implementation architecture: `docs/specs/P10_ENTERPRISE_JAVA_ANALYSIS_V2.md`.
 - [ ] Owner explicitly accepts P10 and authorizes P11.
 
 **Never replace the pending items with a synthetic pass or hide the analyzer limitations.**
+
+## P10.2 PMD source-only API slice (experimental, not P10 acceptance)
+
+- [x] Project-scoped POST `/pmd/runs`, GET history/config/findings with P03 permissions.
+- [x] Separate Flyway V13 run and finding audit, image/digest/version/actor/source SHA.
+- [x] PMD staged source-only via Docker: network disabled, no auto image pull, rootfs read-only,
+  capabilities removed, bounded memory/CPU/PIDs, timeout, no source compilation.
+- [x] PMD results normalized from native JSON; source text and raw violation messages are not persisted.
+- [x] UI has explicit opt-in gate, PMD execution, history and prioritized findings.
+- [ ] Docker PMD run and parser must PASS together on exact current commit.
+- [ ] PMD coverage per-file cannot be declared complete based on JSON violations list.
+- [ ] PMD rules still need mapping to immutable P09 profiles and centralized orchestrator.
+- [ ] Checkstyle, build-aware SpotBugs/FSB, taint engine and remediation evidence remain open.
+- [ ] User must verify run on an indexed Java snapshot using local Keycloak/RBAC.
+
+Do not claim P10 COMPLETE, Deep Scan COMPLETE or any CWE/ASVS compliance solely from a PMD result.
