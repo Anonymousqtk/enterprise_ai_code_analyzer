@@ -114,4 +114,4 @@ public class JavaCoverageRepository {
             run.javaFiles(),scanned,skipped,
             enabled,executed,unsupported,files,rules,limitations);
     }
-
+}
