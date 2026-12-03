@@ -35,3 +35,15 @@ test('P09 organization recovery exposes the actual Workspace API error',()=>{
   assert.match(page,/Thử tải lại tổ chức/)
   assert.match(page,/if\(!controller\.signal\.aborted\)setOrgError/)
 })
+
+test('P09 create policy form validates names and rule catalog before writing',()=>{
+  assert.match(page,/trimmedName/)
+  assert.match(page,/choices\.length!==rules\.length/)
+  assert.match(page,/Java Quality \(v2\)/)
+  assert.match(page,/Danh mục quy tắc chưa đầy đủ/)
+})
+test('P09 shows actionable HTTP 400 and backend problem details',()=>{
+  assert.match(api,/response\.status===400/)
+  assert.match(api,/problem\.detail/)
+  assert.match(api,/Kiểm tra tên và cấu hình/)
+})
