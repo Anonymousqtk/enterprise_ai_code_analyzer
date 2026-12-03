@@ -61,7 +61,8 @@ export function CoverageEvidence({run,coverage:c,loading}:Props){
                   <small><code>{item.ruleCode}</code> · v{item.ruleVersion}</small></div>
                 <span className={'p10-tag '+(item.status==='EXECUTED'?'p10-tag--ok':
                   item.status==='DISABLED'?'p10-tag--muted':'p10-tag--warn')}>
-                  {ruleStatusLabel[item.status]||item.status}</span>
+                  {item.status==='EXECUTED'&&run.analyzerVersion.startsWith('p10-ast-')
+                    ?'Đã chạy kiểm tra AST':ruleStatusLabel[item.status]||item.status}</span>
               </div>)}
               {c.rules.length===0&&<p>Không có dữ liệu phiên bản rule.</p>}
             </div>
