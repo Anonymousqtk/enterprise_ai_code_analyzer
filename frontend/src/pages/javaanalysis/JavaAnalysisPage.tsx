@@ -83,14 +83,25 @@ export function JavaAnalysisPage(){
       javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
         .filter(lang=>lang.language==='Java')
         .reduce((sum,lang)=>sum+lang.files,0)??0}/>
-    <SourceEnginePanel engine="checkstyle" org={w.org} project={w.project}
-      snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
-        .filter(lang=>lang.language==='Java')
-        .reduce((sum,lang)=>sum+lang.files,0)??0}/>
-    <SourceEnginePanel engine="semgrep" org={w.org} project={w.project}
-      snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
-        .filter(lang=>lang.language==='Java')
-        .reduce((sum,lang)=>sum+lang.files,0)??0}/>
+    <div className="p10-source-section">
+      <div className="p10-source-section-head">
+        <div>
+          <span className="micro-label">P10.2 / SOURCE ENGINES</span>
+          <h2>Kiểm tra mã nguồn bổ sung</h2>
+        </div>
+        <small>Chọn công cụ · Xem trạng thái · Chạy khi sẵn sàng</small>
+      </div>
+      <div className="p10-source-grid">
+        <SourceEnginePanel engine="checkstyle" org={w.org} project={w.project}
+          snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
+            .filter(lang=>lang.language==='Java')
+            .reduce((sum,lang)=>sum+lang.files,0)??0}/>
+        <SourceEnginePanel engine="semgrep" org={w.org} project={w.project}
+          snapshot={w.snapshot} javaCount={(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
+            .filter(lang=>lang.language==='Java')
+            .reduce((sum,lang)=>sum+lang.files,0)??0}/>
+      </div>
+    </div>
     <CoverageEvidence run={w.currentRun} coverage={w.coverage} loading={w.evidenceLoading}/>
     <FindingsReview run={w.currentRun} findings={w.findings} loading={w.evidenceLoading}/>
 
