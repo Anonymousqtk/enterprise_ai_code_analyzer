@@ -9,8 +9,9 @@ import { NewAnalysisPage } from '../pages/analysis/NewAnalysisPage'
 import { SourceExplorerPage } from '../pages/explorer/SourceExplorerPage'
 import { PluginCenterPage } from '../pages/plugins/PluginCenterPage'
 import { PolicyCenterPage } from '../pages/policy/PolicyCenterPage'
+import { JavaAnalysisPage } from '../pages/javaanalysis/JavaAnalysisPage'
 
-type Page = 'overview' | 'identity' | 'access' | 'catalog' | 'projects' | 'analysis' | 'explorer' | 'plugins' | 'policies'
+type Page = 'overview' | 'identity' | 'access' | 'catalog' | 'projects' | 'analysis' | 'explorer' | 'plugins' | 'policies' | 'javaanalysis'
 
 // Resolve the URL consistently for first load, sidebar clicks and browser back/forward.
 export function pageFromHash(hash: string): Page {
@@ -22,6 +23,7 @@ export function pageFromHash(hash: string): Page {
   if (hash === '#explorer') return 'explorer'
   if (hash === '#plugins') return 'plugins'
   if (hash === '#policies') return 'policies'
+  if (hash === '#java-analysis') return 'javaanalysis'
   return 'overview'
 }
 
@@ -36,6 +38,7 @@ const navigation: NavigationEntry[] = [
   { label: 'Source Explorer', icon: 'layers', href: '#explorer', available: true },
   { label: 'Plugin Center', icon: 'settings', href: '#plugins', available: true },
   { label: 'Rule & Policy Center', icon: 'layers', href: '#policies', available: true },
+  { label: 'Java Analysis', icon: 'scan', href: '#java-analysis', available: true },
   { label: 'Security Center', icon: 'shield', href: '#roadmap', available: false },
   { label: 'Dependency Explorer', icon: 'layers', href: '#roadmap', available: false },
   { label: 'Reports', icon: 'file', href: '#roadmap', available: false },
@@ -82,20 +85,20 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-orb" aria-hidden="true" />
-          <div><strong>Foundation release</strong><small>Phase P09 · v0.9.0</small></div>
+          <div><strong>Foundation release</strong><small>Phase P10 · v0.10.0</small></div>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)}
             aria-label="Toggle navigation" aria-expanded={menuOpen}>☰</button>
-          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : currentPage === 'projects' ? 'Projects' : currentPage === 'analysis' ? 'New Analysis' : currentPage === 'explorer' ? 'Source Explorer' : currentPage === 'plugins' ? 'Plugin Center' : currentPage === 'policies' ? 'Rule & Policy Center' : 'Application Overview'}</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : currentPage === 'projects' ? 'Projects' : currentPage === 'analysis' ? 'New Analysis' : currentPage === 'explorer' ? 'Source Explorer' : currentPage === 'plugins' ? 'Plugin Center' : currentPage === 'policies' ? 'Rule & Policy Center' : currentPage === 'javaanalysis' ? 'Java Analysis' : 'Application Overview'}</strong></div>
           <div className="topbar-right">
-            <span className="phase-chip">P09 RULE POLICIES</span>
+            <span className="phase-chip">P10 JAVA ANALYSIS</span>
             <span className="user-avatar" aria-label="Public preview without authentication">P1</span>
           </div>
         </header>
-        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : currentPage === 'projects' ? <ProjectsPage /> : currentPage === 'analysis' ? <NewAnalysisPage /> : currentPage === 'explorer' ? <SourceExplorerPage /> : currentPage === 'plugins' ? <PluginCenterPage /> : currentPage === 'policies' ? <PolicyCenterPage /> : <DashboardPage />}
+        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : currentPage === 'projects' ? <ProjectsPage /> : currentPage === 'analysis' ? <NewAnalysisPage /> : currentPage === 'explorer' ? <SourceExplorerPage /> : currentPage === 'plugins' ? <PluginCenterPage /> : currentPage === 'policies' ? <PolicyCenterPage /> : currentPage === 'javaanalysis' ? <JavaAnalysisPage /> : <DashboardPage />}
       </div>
     </div>
   )
