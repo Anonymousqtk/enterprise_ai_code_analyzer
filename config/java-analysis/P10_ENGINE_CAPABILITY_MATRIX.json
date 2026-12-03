@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "effectiveDate": "2026-12-03",
+  "scope": "P10 Java source analysis",
+  "scanReadiness": "AST_ONLY",
+  "honestyContract": "Only IMPLEMENTED_LIMITED capabilities can claim execution; NOT_INTEGRATED and FUTURE_PHASE must never count as scanned.",
+  "modeDefinitions": {
+    "FAST": {
+      "purpose": "changed-files/PR",
+      "target": [
+        "java-ast",
+        "pmd-java",
+        "checkstyle"
+      ]
+    },
+    "DEEP": {
+      "purpose": "whole Java project",
+      "target": [
+        "java-ast",
+        "pmd-java",
+        "checkstyle",
+        "spotbugs",
+        "find-security-bugs",
+        "codeql",
+        "semgrep"
+      ]
+    },
+    "SECURITY": {
+      "purpose": "extended security",
+      "target": [
+        "java-ast",
+        "find-security-bugs",
+        "codeql",
+        "semgrep"
+      ],
+      "linkedFuture": [
+        "dependency-check",
+        "cyclonedx"
+      ]
+    },
+    "CUSTOM": {
+      "purpose": "explicit policy-controlled engines",
+      "target": []
+    }
+  },
+  "standards": [
+    {
+      "id": "CWE",
+      "type": "finding-taxonomy",
+      "status": "MAPPING_PLANNED"
+    },
+    {
+      "id": "OWASP-ASVS-5.0",
+      "type": "verification-requirements",
+      "status": "MAPPING_PLANNED"
+    },
+    {
+      "id": "CERT-JAVA",
+      "type": "secure-coding",
+      "status": "MAPPING_PLANNED"
+    },
+    {
+      "id": "NIST-SSDF-800-218",
+      "type": "process-governance",
+      "status": "MAPPING_PLANNED"
+    },
+    {
+      "id": "SARIF-2.1.0",
+      "type": "interchange-output",
+      "status": "PLANNED"
+    },
+    {
+      "id": "CycloneDX-1.7",
+      "type": "SBOM",
+      "status": "FUTURE_PHASE"
+    }
+  ],
+  "engines": [
+    {
+      "id": "java-ast",
+      "name": "JavaParser AST",
+      "phase": "P10.1",
+      "status": "IMPLEMENTED_LIMITED",
+      "input": "source",
+      "requiresBuild": false,
+      "domains": [
+        "syntax",
+        "quality",
+        "maintainability",
+        "basic-security",
+        "reliability"
+      ],
+      "rules": [
+        "JAVA_UNUSED_IMPORT",
+        "JAVA_SQL_CONCAT",
+        "JAVA_HARDCODED_SECRET",
+        "JAVA_COMPLEX_METHOD",
+        "JAVA_RESOURCE_LEAK"
+      ],
+      "limitation": "Only five low-confidence syntactic signals; no type resolution or cross-file taint."
+    },
+    {
+      "id": "pmd-java",
+      "name": "PMD Java",
+      "phase": "P10.2-B",
+      "status": "NOT_INTEGRATED",
+      "input": "source",
+      "requiresBuild": false,
+      "domains": [
+        "correctness",
+        "maintainability",
+        "performance",
+        "design"
+      ],
+      "rules": [],
+      "limitation": "Type-aware rules require correct auxiliary classpath; no PMD worker exists."
+    },
+    {
+      "id": "checkstyle",
+      "name": "Checkstyle",
+      "phase": "P10.2-B",
+      "status": "NOT_INTEGRATED",
+      "input": "source",
+      "requiresBuild": false,
+      "domains": [
+        "style",
+        "coding-conventions"
+      ],
+      "rules": [],
+      "limitation": "Style checks are not security or semantic correctness."
+    },
+    {
+      "id": "spotbugs",
+      "name": "SpotBugs",
+      "phase": "P10.2-C",
+      "status": "NOT_INTEGRATED",
+      "input": "bytecode",
+      "requiresBuild": true,
+      "domains": [
+        "correctness",
+        "reliability",
+        "concurrency",
+        "performance"
+      ],
+      "rules": [],
+      "limitation": "Requires securely prepared bytecode/classpath; none is available yet."
+    },
+    {
+      "id": "find-security-bugs",
+      "name": "Find Security Bugs",
+      "phase": "P10.2-C",
+      "status": "NOT_INTEGRATED",
+      "input": "bytecode",
+      "requiresBuild": true,
+      "domains": [
+        "security",
+        "crypto",
+        "injection"
+      ],
+      "rules": [],
+      "limitation": "SpotBugs security plugin, depends on isolated build-aware worker."
+    },
+    {
+      "id": "codeql",
+      "name": "CodeQL Java/Kotlin",
+      "phase": "P10.2-D",
+      "status": "NOT_INTEGRATED",
+      "input": "database",
+      "requiresBuild": null,
+      "domains": [
+        "security",
+        "dataflow",
+        "taint",
+        "cross-method"
+      ],
+      "rules": [],
+      "limitation": "Licensing, build mode and cross-file analysis must be verified per deployment."
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep",
+      "phase": "P10.2-D",
+      "status": "NOT_INTEGRATED",
+      "input": "source",
+      "requiresBuild": false,
+      "domains": [
+        "security",
+        "patterns",
+        "taint"
+      ],
+      "rules": [],
+      "limitation": "Interfile/advanced rules depend on engine edition and license."
+    },
+    {
+      "id": "sonarqube",
+      "name": "SonarQube Java",
+      "phase": "P10.2-E",
+      "status": "NOT_INTEGRATED",
+      "input": "project",
+      "requiresBuild": null,
+      "domains": [
+        "quality",
+        "reliability",
+        "security",
+        "maintainability"
+      ],
+      "rules": [],
+      "limitation": "Server, toolchain, ruleset and commercial functionality depend on edition."
+    },
+    {
+      "id": "openrewrite",
+      "name": "OpenRewrite",
+      "phase": "P10.2-F",
+      "status": "NOT_INTEGRATED",
+      "input": "project",
+      "requiresBuild": null,
+      "domains": [
+        "remediation",
+        "refactoring"
+      ],
+      "rules": [],
+      "limitation": "Produces reviewable recipes/patches; not a substitute for a security scanner."
+    },
+    {
+      "id": "dependency-check",
+      "name": "OWASP Dependency-Check",
+      "phase": "P15",
+      "status": "FUTURE_PHASE",
+      "input": "dependencies",
+      "requiresBuild": null,
+      "domains": [
+        "sca",
+        "dependency-cve"
+      ],
+      "rules": [],
+      "limitation": "Owned by P15; not part of P10 code-analysis pass."
+    },
+    {
+      "id": "cyclonedx",
+      "name": "CycloneDX SBOM",
+      "phase": "P15",
+      "status": "FUTURE_PHASE",
+      "input": "dependencies",
+      "requiresBuild": null,
+      "domains": [
+        "sbom",
+        "supply-chain"
+      ],
+      "rules": [],
+      "limitation": "Owned by P15; may be linked to P10 later."
+    }
+  ]
+}
