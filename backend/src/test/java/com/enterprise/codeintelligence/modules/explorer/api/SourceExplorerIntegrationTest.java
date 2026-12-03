@@ -61,6 +61,7 @@ class SourceExplorerIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired com.enterprise.codeintelligence.modules.ingestion.infrastructure.LocalQuarantineStore quarantine;
     UUID org,foreign,project,snapshot;
 
     @BeforeEach void seed() {
@@ -127,6 +128,28 @@ class SourceExplorerIntegrationTest {
         mvc.perform(post(path(org)).with(actor("outsider")).with(csrf()))
             .andExpect(status().isForbidden());
     }
+    @Test void indexesCurrentDiskBackedP06SnapshotAndRetainsBytes() throws Exception {
+        byte[] bytes="import java.util.List;\\nclass A {}\\n"
+            .getBytes(StandardCharsets.UTF_8);
+        var staged=quarantine.stage(new java.io.ByteArrayInputStream(bytes));
+        UUID objectId=UUID.randomUUID();
+        String key=quarantine.promote(staged,objectId);
+        try {
+            jdbc.update("update source_snapshot set content=null,storage_key=? where id=?",
+                key,snapshot);
+            mvc.perform(post(path(org)).with(actor("owner")).with(csrf()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.languages[0].language").value("Java"))
+                .andExpect(jsonPath("$.dependencies[0].reference").value("java.util.List"));
+            Integer intact=jdbc.queryForObject(
+                "select count(*) from source_snapshot where id=? and content is null and storage_key=?",
+                Integer.class,snapshot,key);
+            assertThat(intact).isEqualTo(1);
+        } finally {
+            quarantine.remove(key);
+        }
+    }
+
     @Test void tamperedHistoricalBlobIsNotIndexed() throws Exception {
         jdbc.update("update source_snapshot set content=? where id=?",
             "evil".getBytes(StandardCharsets.UTF_8),snapshot);

@@ -22,7 +22,14 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
       - name: Verify source index, Flyway, PostgreSQL and prior phases
-        run: mvn -B -ntp -f backend/pom.xml clean verify
+        run: |
+          # Maven Central can throttle parallel GitHub Actions runners with HTTP 429.
+          # Retry boundedly; never treat a failed test as success.
+          for attempt in 1 2 3; do
+            if mvn -B -ntp -f backend/pom.xml clean verify; then exit 0; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 12))
+          done
   frontend-explorer:
     runs-on: ubuntu-latest
     steps:
