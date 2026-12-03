@@ -11,6 +11,7 @@ export type JavaFinding={
 }
 export type JavaCoverage = {
   runId:string;verification:'VERIFIED_LIMITED'|'INCOMPLETE'|'UNVERIFIED'
+  totalSnapshotFiles:number;nonJavaFiles:number;
   expectedJavaFiles:number;scannedFiles:number;skippedFiles:number;
   enabledRules:number;executedRules:number;unsupportedRules:number;
   files:{path:string;status:string}[];
