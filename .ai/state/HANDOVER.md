@@ -64,3 +64,15 @@ On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, fronte
   is not semantic resolution or complete security analysis.
 - Manual Windows guide: `docs/guides/P10_LOCAL_WINDOWS.md` section 6.
 - Mandatory P10 closure gate: `docs/acceptance/P10_QUALITY_GATE.md`.
+
+## P10.2 PMD integrated experimental engine (2026-12-03)
+
+- Branch: `feat/p10-java-analysis`; P10 NOT closed; P11 BLOCKED.
+- New Flyway V13: `java_pmd_run`, `java_pmd_finding` separate from legacy AST analysis and immutable P09 rules.
+- API: GET `/java-analysis/pmd/config`, POST+GET `/java-analysis/pmd/runs`, GET `/java-analysis/pmd/runs/{id}/findings`. Requires tenant-scoped P03 `project:read` / `plugin:run`.
+- Worker: `PmdDockerWorker` runs only when `P10_PMD_ENABLED=true` and `P10_PMD_IMAGE` is a valid pinned pmdcode/pmd@sha256 digest; Docker network off, read-only source, no shell, no build execution, nonroot, resource limits and 180s timeout. Without configured worker, API rejects execution (503).
+- Ruleset: `config/java-analysis/P10_PMD_DEEP_RULESET.xml`. Excludes LoosePackageCoupling due to missing project-specific parameters, instead of ignoring PMD configuration errors.
+- Java Analysis frontend: PmdEnginePanel shows opt-in gate, run history for selected snapshot and rule findings; separate from AST summary. `EXPERIMENTAL_OPT_IN` capability status is visible; Deep Scan gate remains NOT READY.
+- Tests: PmdReportParserTest, negative tenant/disabled integration tests; GitHub Actions 47070757856 had backend **88/88** PASS, frontend PASS, PowerShell syntax PASS, real PMD Docker 7.29.0 found **10** violation signals on Java fixtures. Browser smoke was still running at the checkpoint review.
+- Owner Windows guide: `docs/guides/P10_PMD_INTEGRATED_WINDOWS.md`.
+- Caveats: actual PMD Docker run on user's Windows machine NOT yet confirmed. Native PMD JSON file enumeration is not proof all Java files were scanned. No full P09 mapping, per-rule multi-engine policy, Checkstyle, SpotBugs, CodeQL, semantic taint or production-grade isolated worker. Do not mark P10 complete until P10.5.
