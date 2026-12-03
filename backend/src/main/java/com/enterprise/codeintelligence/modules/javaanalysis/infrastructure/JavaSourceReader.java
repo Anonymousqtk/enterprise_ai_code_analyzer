@@ -5,6 +5,9 @@ import com.enterprise.codeintelligence.modules.ingestion.infrastructure.LocalQua
 import com.enterprise.codeintelligence.modules.ingestion.domain.SourceGuard;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
@@ -52,7 +55,11 @@ public class JavaSourceReader {
         if(bytes.length>MAX_BYTES||containsNul(bytes))return new ReadResult(List.of(),
             List.of(new SkippedFile(name,bytes.length>MAX_BYTES
                 ?"SKIPPED_TOO_LARGE":"SKIPPED_BINARY")),1);
-        return new ReadResult(List.of(new JavaFile(name,new String(bytes,StandardCharsets.UTF_8))),List.of(),1);
+        try{
+            return new ReadResult(List.of(new JavaFile(name,decode(bytes))),List.of(),1);
+        }catch(CharacterCodingException malformed){
+            return new ReadResult(List.of(),List.of(new SkippedFile(name,"SKIPPED_ENCODING")),1);
+        }
     }
     private ReadResult zip(byte[] bytes,Set<String> indexed) throws IOException {
         List<JavaFile> accepted=new ArrayList<>();
@@ -86,7 +93,12 @@ public class JavaSourceReader {
                 if(java){
                     if(count>MAX_BYTES||binary){rejectedFiles.add(new SkippedFile(name,
                         count>MAX_BYTES?"SKIPPED_TOO_LARGE":"SKIPPED_BINARY"));}
-                    else accepted.add(new JavaFile(name,preview.toString(StandardCharsets.UTF_8)));
+                    else{
+                        try{accepted.add(new JavaFile(name,decode(preview.toByteArray())));}
+                        catch(CharacterCodingException malformed){
+                            rejectedFiles.add(new SkippedFile(name,"SKIPPED_ENCODING"));
+                        }
+                    }
                 }
                 zip.closeEntry();
             }
@@ -97,6 +109,12 @@ public class JavaSourceReader {
     private InputStream open(SourceIndexRepository.Payload payload) throws IOException {
         return payload.storageKey()!=null?quarantine.open(payload.storageKey())
             :new ByteArrayInputStream(payload.legacy()==null?new byte[0]:payload.legacy());
+    }
+    private static String decode(byte[] bytes) throws CharacterCodingException{
+        return StandardCharsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes)).toString();
     }
     private static boolean safe(String name){
         if(name==null||name.isBlank()||name.length()>250||name.startsWith("/")
