@@ -43,8 +43,8 @@ public class PolicyService {
     @Transactional
     public ProfileView create(Authentication actor,UUID org,UUID project,ProfileCreate body) {
         gate.require(actor,org,project,"policy:manage");
-        if(body==null||body.name()==null||!body.name().matches("[\\p{L}0-9][\\p{L}0-9 _-]{1,119}"))
-            throw bad("Profile name must contain 2-120 valid characters");
+        if(body==null||body.name()==null||!validProfileName(body.name().trim()))
+            throw bad("Tên policy phải có 2-120 ký tự, bắt đầu bằng chữ hoặc số; cho phép dấu cách, chấm, gạch nối, gạch dưới và ngoặc.");
         var rules=validate(body.rules());
         UUID id=UUID.randomUUID();
         try {
@@ -67,6 +67,10 @@ public class PolicyService {
                 "Profile not found in project or version changed");
         auditRevision(actor,id,body.expectedVersion()+1,rules);
         return repo.profile(org,project,id);
+    }
+    private static boolean validProfileName(String name) {
+        return name.length()>=2&&name.length()<=120
+            &&name.matches("[\\\\p{L}0-9][\\\\p{L}0-9 ._()/-]*");
     }
     private List<RuleChoice> validate(List<RuleChoice> selection) {
         var definitions=repo.rules();
