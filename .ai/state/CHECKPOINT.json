@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-COVERAGE-VERIFICATION",
+  "taskId": "P10-USER-FRIENDLY-COVERAGE-DASHBOARD",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "coverage-verification-implemented-ci-pending",
+  "step": "ux-redesign-implemented-ci-and-owner-acceptance-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -21,10 +21,17 @@
     "P10 V11 per-file and per-rule immutable coverage manifests with server-side reconciliation",
     "P10 project-scoped /runs/{id}/coverage endpoint and Verification UI",
     "P10 distinguishes non-Java files, disabled/unsupported rules, skipped file reasons, old runs without evidence",
-    "P10 negative coverage tests for missing manifest, no Java, wrong tenant and malformed encoding"
+    "P10 negative coverage tests for missing manifest, no Java, wrong tenant and malformed encoding",
+    "P10 UX: name-first Organization/Project/Snapshot/Policy selection with advanced UUID fallback",
+    "P10 UX: project status headline, real-data KPI cards, priority next steps, direct navigation",
+    "P10 UX: searchable file coverage, rule status explanations, filtering by severity/rule/path",
+    "P10 UX: history selection synchronizes snapshot and policy context; mobile responsive layout",
+    "P10 UX: no-Java indexed snapshots and zero-rule policies cannot trigger misleading scans",
+    "P10 UX: componentized React feature views, focused hooks and test coverage added"
   ],
   "pending": [
-    "P10 V11 coverage CI needs final verification on newest commit",
+    "Owner to verify redesigned Java Analysis dashboard with local Keycloak data",
+    "Latest P10 UX dashboard commit CI/Chromium smoke must be checked",
     "Owner local authenticated re-run with P09 policy v1 and optionally v2",
     "P10 reviewer acceptance of actual full Java-file lexical coverage",
     "Production-grade Java AST/dataflow and non-Java analyzers remain future work"
@@ -33,7 +40,7 @@
     "Owner P10 authenticated browser acceptance",
     "Dedicated worker/AST/taint security review before claiming broad Java coverage"
   ],
-  "nextAction": "Verify P10 V11 workflow, then update local branch, restart backend for V11 migration, rerun Java analysis and inspect /coverage.",
+  "nextAction": "Verify latest P10 Actions then pull feat/p10-java-analysis, refresh Java Analysis dashboard at #java-analysis, check priority actions, coverage files, rules and findings.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -42,7 +49,9 @@
     "p10SourceCommit": "dd85b9d79897ba043257bce71265ed8ea9a85982",
     "p10CiRun": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47056769647",
     "p10CoverageCiPassed": false,
-    "p10CoverageOwnerAccepted": false
+    "p10CoverageOwnerAccepted": false,
+    "p10UxCiPassed": false,
+    "p10UxOwnerAccepted": false
   },
   "notes": "Coverage VERIFIED_LIMITED means only all indexed Java files and enabled supported lexical heuristics executed; not an all-language or security-complete scan."
 }
