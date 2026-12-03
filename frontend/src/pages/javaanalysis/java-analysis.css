@@ -129,3 +129,18 @@
 @media(max-width:900px){.p10-verdict{grid-template-columns:1fr}.p10-verdict-progress{border-left:0;border-top:1px solid #ffffff29;padding:18px 0 0}.p10-actions{grid-template-columns:1fr}.p10-evidence-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.p10-page-header{flex-direction:column}.p10-header-refresh{margin-top:0}.p10-quicknav{flex-wrap:nowrap;overflow-x:auto}.p10-quicknav a{white-space:nowrap}.p10-verdict{padding:24px 20px}.p10-metrics{gap:9px}.p10-metric{padding:15px}.p10-action-head,.p10-section-head{flex-direction:column;gap:10px}.p10-form-grid,.p10-finding-filters{grid-template-columns:1fr}.p10-setup-footer{flex-direction:column;align-items:stretch}.p10-primary{width:100%}.p10-search{grid-template-columns:1fr}.p10-search label,.p10-search select,.p10-search input{grid-row:auto}.p10-setup,.p10-history,.p10-evidence,.p10-findings{padding:18px}.p10-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.p10-progress span{transition:none}}
+
+.p10-languages{margin-bottom:20px;padding:27px}
+.p10-language-list{display:grid;gap:15px}
+.p10-language-row{display:grid;grid-template-columns:minmax(210px,1fr) minmax(110px,1.2fr) 44px;gap:16px;align-items:center}
+.p10-language-text{min-width:0}
+.p10-language-text strong{display:block;font-size:12px;color:#25465c}
+.p10-language-text span,.p10-language-text small{display:block;font-size:11px;color:#7c93a3;margin-top:4px}
+.p10-language-text small{color:#a17442}
+.p10-language-track{height:12px;border-radius:20px;background:#edf2f5;overflow:hidden}
+.p10-language-bar{display:block;height:100%;border-radius:20px;background:#90aac2}
+.p10-language-bar--java{background:#19ad9b}
+.p10-language-percent{font-size:12px;color:#35576b;text-align:right}
+.p10-language-footnote{font-size:11px;line-height:1.7;color:#78909e;background:#f5f8fa;border-radius:9px;padding:12px;margin:2px 0 0}
+.p10-language-footnote a{font-weight:800;color:#087e75}
+@media(max-width:680px){.p10-languages{padding:18px}.p10-language-row{grid-template-columns:minmax(0,1fr) 62px;gap:7px}.p10-language-track{grid-column:1/-1;grid-row:2}.p10-language-percent{grid-column:2;grid-row:1}}
