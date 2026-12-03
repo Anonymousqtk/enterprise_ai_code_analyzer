@@ -73,6 +73,13 @@ public class JavaAnalysisRepository {
     public CoverageView coverage(UUID org,UUID project,UUID id){
         RunView run=find(org,project,id);
         if(run==null)return null;
+        int totalSnapshotFiles=jdbc.queryForObject("""
+            select i.file_count from java_analysis_run r
+            join source_index i on i.snapshot_id=r.snapshot_id
+                and i.organization_id=r.organization_id and i.project_id=r.project_id
+            where r.id=? and r.organization_id=? and r.project_id=?
+            """,Integer.class,id,org,project);
+        int nonJavaFiles=Math.max(0,totalSnapshotFiles-run.javaFiles());
         var files=jdbc.query("""
             select path,status from java_analysis_file_coverage where run_id=? order by path
             """,(rs,n)->new FileCoverage(rs.getString(1),rs.getString(2)),id);
@@ -93,11 +100,14 @@ public class JavaAnalysisRepository {
         var limitations=new ArrayList<String>();
         if(!evidence)limitations.add("Missing or inconsistent manifest; legacy runs require rescan");
         if(run.javaFiles()==0)limitations.add("Snapshot has no indexed Java files");
+        if(nonJavaFiles>0)limitations.add(nonJavaFiles+
+            " non-Java snapshot files are outside P10 analyzer scope");
         if(skipped>0)limitations.add("Some Java files were skipped; inspect per-file reasons");
         if(unsupported>0)limitations.add("Enabled policy rules have no implemented detector");
         if(enabled==0)limitations.add("No enabled policy rules");
         limitations.add("Only conservative lexical heuristics; NOT full Java, AST, data-flow or security verification");
-        return new CoverageView(id,verification,run.javaFiles(),scanned,skipped,
+        return new CoverageView(id,verification,totalSnapshotFiles,nonJavaFiles,
+            run.javaFiles(),scanned,skipped,
             enabled,executed,unsupported,files,rules,limitations);
     }
     public RunView find(UUID org,UUID project,UUID id){
