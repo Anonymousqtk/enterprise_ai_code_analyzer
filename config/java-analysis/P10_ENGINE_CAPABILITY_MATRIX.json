@@ -3,7 +3,7 @@
   "effectiveDate": "2026-12-03",
   "scope": "P10 Java source analysis",
   "scanReadiness": "AST_ONLY",
-  "honestyContract": "Only IMPLEMENTED_LIMITED capabilities can claim execution; NOT_INTEGRATED and FUTURE_PHASE must never count as scanned.",
+  "honestyContract": "AST is implemented (limited); PMD offers opt-in separate P10 API scans but is unverified for whole-file coverage or P09 policy binding. Other engines remain unavailable and must never be counted.",
   "modeDefinitions": {
     "FAST": {
       "purpose": "changed-files/PR",
@@ -103,7 +103,7 @@
       "id": "pmd-java",
       "name": "PMD Java",
       "phase": "P10.2-B",
-      "status": "NOT_INTEGRATED",
+      "status": "EXPERIMENTAL_OPT_IN",
       "input": "source",
       "requiresBuild": false,
       "domains": [
@@ -113,7 +113,7 @@
         "design"
       ],
       "rules": [],
-      "limitation": "Type-aware rules require correct auxiliary classpath; no PMD worker exists."
+      "limitation": "PMD source-only Docker worker, opt-in pinned image and separately audited rule findings; no P09 policy binding, full file attestation or live runtime acceptance yet."
     },
     {
       "id": "checkstyle",
