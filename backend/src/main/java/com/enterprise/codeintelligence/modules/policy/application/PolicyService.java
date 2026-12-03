@@ -6,6 +6,7 @@ import com.enterprise.codeintelligence.modules.iam.domain.IdentityKey;
 import com.enterprise.codeintelligence.modules.policy.api.PolicyDtos.*;
 import com.enterprise.codeintelligence.modules.policy.infrastructure.PolicyRepository;
 import java.util.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -46,8 +47,12 @@ public class PolicyService {
             throw bad("Profile name must contain 2-120 valid characters");
         var rules=validate(body.rules());
         UUID id=UUID.randomUUID();
-        if(!repo.insertProfile(id,org,project,body.name().trim()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Inactive or missing project");
+        try {
+            if(!repo.insertProfile(id,org,project,body.name().trim()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"Inactive or missing project");
+        } catch(DataIntegrityViolationException conflict) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Policy profile name already exists");
+        }
         auditRevision(actor,id,1,rules);
         return repo.profile(org,project,id);
     }
@@ -73,6 +78,7 @@ public class PolicyService {
         for(RuleChoice choice:selection) {
             if(choice==null||!expected.contains(choice.ruleCode())
                 ||!observed.add(choice.ruleCode())
+                ||choice.severity()==null
                 ||!Set.of("INFO","LOW","MEDIUM","HIGH","CRITICAL").contains(choice.severity()))
                 throw bad("Unknown, duplicate or invalid rule choice");
         }
