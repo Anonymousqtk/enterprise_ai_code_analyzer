@@ -57,9 +57,11 @@ jobs:
         run: |
           mvn -B -ntp -f backend/pom.xml package -DskipTests
           python scripts/dev/ci_oidc_smoke.py
-      - name: Keycloak logs on failure (do not print secrets)
+      - name: Diagnose local Keycloak container on failure
         if: failure()
-        run: docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml ps
+        run: |
+          docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml ps -a
+          docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml logs --no-color --tail=80 keycloak
       - name: Stop local containers
         if: always()
         run: docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml down
