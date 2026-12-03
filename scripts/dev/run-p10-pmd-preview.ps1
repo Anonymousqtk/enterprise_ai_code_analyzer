@@ -42,8 +42,10 @@ if ($LASTEXITCODE -ne 0) {
 $container = $null
 try {
     $mount = "type=bind,source=$source,target=/scan,readonly"
+    $rulesFile = (Resolve-Path (Join-Path $PSScriptRoot "../../config/java-analysis/P10_PMD_DEEP_RULESET.xml")).Path
+    $rulesMount = "type=bind,source=$rulesFile,target=/rules/p10.xml,readonly"
     $rules = if ($RulePreset -eq "Deep") {
-        "category/java/errorprone.xml,category/java/bestpractices.xml,category/java/design.xml,category/java/performance.xml,category/java/multithreading.xml,category/java/security.xml"
+        "/rules/p10.xml"
     } else { "rulesets/java/quickstart.xml" }
     $dockerArgs = @(
         "create", "--pull=never", "--network=none", "--read-only",
@@ -51,7 +53,7 @@ try {
         "--pids-limit=128", "--memory=1024m", "--cpus=1",
         "--user=65534:65534", "--workdir=/scan",
         "--tmpfs=/tmp:rw,nosuid,size=64m", "--env", "HOME=/tmp",
-        "--mount", $mount, $Image, "check", "-d", "/scan",
+        "--mount", $mount, "--mount", $rulesMount, $Image, "check", "-d", "/scan",
         "-R", $rules, "-f", "sarif",
         "-r", "/tmp/p10-pmd-preview.sarif", "--no-fail-on-violation"
     )
