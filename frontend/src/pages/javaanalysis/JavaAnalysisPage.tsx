@@ -4,7 +4,7 @@ import { snapshots,type SourceSnapshot } from '../../features/ingestion/api/sour
 import { profiles,type Profile } from '../../features/policy/api/policies'
 import { isUuid } from '../../features/iam/api/iam'
 import * as api from '../../features/javaanalysis/api/javaAnalysis'
-import type { JavaRun,JavaFinding } from '../../features/javaanalysis/api/javaAnalysis'
+import type { JavaRun,JavaFinding,JavaCoverage } from '../../features/javaanalysis/api/javaAnalysis'
 import './java-analysis.css'
 
 export function JavaAnalysisPage(){
@@ -19,6 +19,7 @@ export function JavaAnalysisPage(){
   const [history,setHistory]=useState<JavaRun[]>([])
   const [selectedRun,setSelectedRun]=useState('')
   const [findings,setFindings]=useState<JavaFinding[]>([])
+  const [coverage,setCoverage]=useState<JavaCoverage|null>(null)
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [refresh,setRefresh]=useState(0)
@@ -39,8 +40,8 @@ export function JavaAnalysisPage(){
   },[org])
   useEffect(()=>{
     const controller=new AbortController()
-    setSources([]);setProfiles([]);setHistory([]);setFindings([])
-    setSnapshot('');setProfile('');setSelectedRun('')
+    setSources([]);setProfiles([]);setHistory([]);setFindings([]);setCoverage(null)
+    setSnapshot('');setProfile('')
     if(!isUuid(org)||!isUuid(project))return
     Promise.all([snapshots(org,project,controller.signal),
       profiles(org,project,controller.signal),api.runs(org,project,controller.signal)])
@@ -48,15 +49,19 @@ export function JavaAnalysisPage(){
         if(controller.signal.aborted)return
         setSources(files);setProfiles(policies);setHistory(runs)
         setSnapshot(files[0]?.id||'');setProfile(policies[0]?.id||'')
+        setSelectedRun(current=>runs.some(item=>item.id===current)?current:'')
       }).catch(error=>{if(!controller.signal.aborted)setMessage(String(error))})
     return ()=>controller.abort()
   },[org,project,refresh])
   useEffect(()=>{
-    if(!selectedRun){setFindings([]);return}
+    if(!selectedRun){setFindings([]);setCoverage(null);return}
     const controller=new AbortController()
-    api.findings(org,project,selectedRun,controller.signal).then(items=>{
-      if(!controller.signal.aborted)setFindings(items)
-    }).catch(error=>{if(!controller.signal.aborted)setMessage(String(error))})
+    setCoverage(null)
+    Promise.all([api.findings(org,project,selectedRun,controller.signal),
+      api.coverage(org,project,selectedRun,controller.signal)])
+      .then(([items,evidence])=>{
+        if(!controller.signal.aborted){setFindings(items);setCoverage(evidence)}
+      }).catch(error=>{if(!controller.signal.aborted)setMessage(String(error))})
     return ()=>controller.abort()
   },[selectedRun,org,project])
   async function execute(){
@@ -67,6 +72,7 @@ export function JavaAnalysisPage(){
       const run=await api.start(org,project,snapshot,profile,policy.currentVersion)
       setMessage('Đã phân tích: '+run.status+' · '+run.findingCount+' tín hiệu. Kết quả heuristic không chứng minh lỗ hổng.')
       setRefresh(value=>value+1)
+      setSelectedRun(run.id)
     }catch(error){setMessage(error instanceof Error?error.message:String(error))}
     finally{setBusy(false)}
   }
@@ -119,7 +125,34 @@ export function JavaAnalysisPage(){
       </tbody></table></div>
     </section>
     <section className="panel p10-panel">
-      <div className="micro-label">03 / EVIDENCE & LIMITATIONS</div>
+      <div className="micro-label">03 / COVERAGE VERIFICATION</div>
+      <h2>Đối soát file và rule đã phân tích</h2>
+      {!selectedRun&&<p className="p10-muted">Chọn một lượt chạy để xác minh. 0 findings không chứng minh đã phân tích toàn bộ.</p>}
+      {coverage&&<>
+        <p role="status" className="p10-notice"><strong>{coverage.verification}</strong>
+          {' · '+coverage.scannedFiles+'/'+coverage.expectedJavaFiles+' file Java'}
+          {' · '+coverage.executedRules+'/'+coverage.enabledRules+' rule đang bật được chạy'}
+        </p>
+        <p className="p10-muted">VERIFIED_LIMITED chỉ xác minh đã chạy các heuristic được hỗ trợ trên các file Java được chỉ mục; không phải chứng nhận kiểm thử toàn diện hoặc không có lỗ hổng.</p>
+        <div className="p10-grid">
+          <div><h3>File manifest</h3><div className="p10-scroll">
+            <table className="p10-table"><thead><tr><th>File</th><th>Kết quả</th></tr></thead><tbody>
+              {coverage.files.map(item=><tr key={item.path}><td>{item.path}</td><td>{item.status}</td></tr>)}
+              {coverage.files.length===0&&<tr><td colSpan={2}>Không có bằng chứng file (run cũ hoặc snapshot không có Java).</td></tr>}
+            </tbody></table></div></div>
+          <div><h3>Rule manifest</h3><div className="p10-scroll">
+            <table className="p10-table"><thead><tr><th>Rule</th><th>Trạng thái</th></tr></thead><tbody>
+              {coverage.rules.map(item=><tr key={item.ruleCode}>
+                <td>{item.ruleCode} v{item.ruleVersion}</td><td>{item.status}</td>
+              </tr>)}
+            </tbody></table></div></div>
+        </div>
+        <h3>Giới hạn / lý do chưa hoàn tất</h3>
+        <ul>{coverage.limitations.map(reason=><li key={reason}>{reason}</li>)}</ul>
+      </>}
+    </section>
+    <section className="panel p10-panel">
+      <div className="micro-label">04 / EVIDENCE & LIMITATIONS</div>
       <h2>Findings {current?'· '+current.status:''}</h2>
       {current&&<p className="p10-muted">Analyzer {current.analyzerVersion} · Snapshot SHA-256 {current.sourceSha256.slice(0,16)}… · {current.skippedFiles} file Java bỏ qua. Findings chỉ là tín hiệu cần xác minh.</p>}
       <div className="p10-scroll"><table className="p10-table"><thead><tr>
