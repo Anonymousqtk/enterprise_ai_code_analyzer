@@ -1,74 +1,108 @@
 import { useState } from 'react'
-import { ruleDisplayName } from './analysisViewModel'
-import type { JavaFinding,JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
+import type { ScanIssue,EngineScanStatus } from './useUnifiedJavaIssues'
+import { RemediationIssue } from './RemediationIssue'
 
-type Props={run?:JavaRun;findings:JavaFinding[];loading:boolean}
-const severityNames:Record<string,string>={
-  CRITICAL:'Nghiêm trọng',HIGH:'Cao',MEDIUM:'Trung bình',LOW:'Thấp',INFO:'Thông tin'
+type Props={
+  org:string;project:string;issues:ScanIssue[];loading:boolean;
+  engineStatuses:EngineScanStatus[];warning:string;hasRun:boolean
 }
-export function FindingsReview({run,findings,loading}:Props){
+const rank:Record<string,number>={CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3,INFO:4}
+export function FindingsReview({org,project,issues,loading,engineStatuses,warning,hasRun}:Props){
   const [search,setSearch]=useState('')
   const [severity,setSeverity]=useState('all')
-  const [rule,setRule]=useState('all')
-  const rules=[...new Set(findings.map(f=>f.ruleCode))].sort()
-  const visible=findings.filter(item=>
+  const [engine,setEngine]=useState('all')
+  const visible=issues.filter(item=>
     (severity==='all'||item.severity===severity)
-    &&(rule==='all'||item.ruleCode===rule)
-    &&(item.path+' '+item.ruleCode+' '+item.description).toLowerCase().includes(search.toLowerCase()))
-  return <section id="p10-findings" className="panel p10-findings" aria-labelledby="p10-findings-title">
-    <div className="p10-section-head"><div>
-      <span className="micro-label">04 / FINDINGS & REVIEW</span>
-      <h2 id="p10-findings-title">Các dấu hiệu cần kiểm tra trong mã nguồn</h2>
-      <p>Ưu tiên xác minh ngữ cảnh trước khi sửa. Findings là tín hiệu heuristic, chưa phải lỗ hổng đã được chứng minh.</p>
-    </div><span className="p10-count">{run?.findingCount??0} tín hiệu</span></div>
-    {!run?<div className="p10-empty">Chọn một lượt chạy để xem danh sách các tín hiệu.</div>:
-      loading?<div className="p10-empty">Đang tải danh sách findings…</div>:
-      findings.length===0?<div className="p10-safe-empty">
-        <span className="p10-empty-mark">0</span>
-        <div><h3>Chưa phát hiện dấu hiệu trong phạm vi đã chạy</h3>
-          <p>Điều này <strong>không có nghĩa dự án không có lỗi</strong>. Hãy xem Coverage Verification để xác nhận file/rule nào thực sự được xử lý.</p>
-          <a className="p10-action-link" href="#p10-evidence">Xem độ bao phủ phân tích →</a>
-        </div>
-      </div>:
-      <>
-        <div className="p10-finding-filters">
-          <label>Tìm đường dẫn, mô tả
-            <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
-              placeholder="Ví dụ: UserService.java"/>
-          </label>
-          <label>Mức độ
-            <select value={severity} onChange={e=>setSeverity(e.target.value)}>
-              <option value="all">Tất cả mức độ</option>
-              {['CRITICAL','HIGH','MEDIUM','LOW','INFO'].map(item=><option key={item} value={item}>
-                {severityNames[item]}</option>)}
-            </select>
-          </label>
-          <label>Quy tắc
-            <select value={rule} onChange={e=>setRule(e.target.value)}>
-              <option value="all">Tất cả quy tắc</option>
-              {rules.map(item=><option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="p10-findings-count">Hiển thị {visible.length} / {findings.length} tín hiệu</div>
-        <div className="p10-finding-list">
-          {visible.map((finding,i)=><article key={finding.id} className="p10-finding">
-            <div className="p10-finding-index">{String(i+1).padStart(2,'0')}</div>
-            <div className="p10-finding-body">
-              <div className="p10-finding-title">
-                <strong>{ruleDisplayName[finding.ruleCode]||finding.ruleCode}</strong>
-                <span className="p10-tag p10-tag--warn">
-                  {severityNames[finding.severity]||finding.severity}</span>
-              </div>
-              <p>{finding.description}</p>
-              <code className="p10-filepath">{finding.path} · dòng {finding.lineNumber}</code>
-              <div className="p10-finding-meta">Bằng chứng: {finding.evidenceKind}
-                <span>Độ tin cậy: {finding.confidence}</span></div>
-              <p className="p10-finding-tip">Cần đối chiếu ngữ cảnh tại dòng này trước khi thay đổi mã nguồn.</p>
-            </div>
-          </article>)}
-          {visible.length===0&&<div className="p10-empty">Không tìm thấy findings phù hợp bộ lọc.</div>}
-        </div>
-      </>}
+    &&(engine==='all'||item.engine===engine)
+    &&(item.path+' '+item.ruleCode+' '+item.description).toLowerCase()
+      .includes(search.trim().toLowerCase()))
+  const paths=new Map<string,ScanIssue[]>()
+  visible.forEach(item=>{const set=paths.get(item.path)||[];set.push(item);paths.set(item.path,set)})
+  const fileGroups=[...paths].map(([path,items])=>({
+    path,items:items.sort((a,b)=>(rank[a.severity]??5)-(rank[b.severity]??5)
+      ||a.lineNumber-b.lineNumber),
+    priority:Math.min(...items.map(item=>rank[item.severity]??5))
+  })).sort((a,b)=>a.priority-b.priority||b.items.length-a.items.length||a.path.localeCompare(b.path))
+  const affected=new Set(issues.map(item=>item.path)).size
+  return <section id="p10-findings" className="panel p10-remediation-board"
+    aria-labelledby="p10-findings-title">
+    <div className="p10-brief-heading">
+      <div><span className="micro-label">KẾT QUẢ CẦN XỬ LÝ</span>
+        <h2 id="p10-findings-title">File có vấn đề và cách khắc phục</h2>
+        <p>Chỉ hiển thị file có cảnh báo. File quét không phát hiện vấn đề không nằm trong danh sách.</p>
+      </div>
+      <div className="p10-remediation-counter">
+        <strong>{affected}</strong><span>file có cảnh báo</span>
+        <strong>{issues.length}</strong><span>tín hiệu cần xác minh</span>
+      </div>
+    </div>
+    {warning&&<div className="p10-remediation-warning" role="status">{warning}</div>}
+    {engineStatuses.some(item=>item.status==='FAILED'||item.status==='TIMED_OUT'
+      ||item.status==='HASH_MISMATCH')&&<p className="p10-remediation-warning">
+      Có engine không chạy thành công hoặc báo cáo không khớp snapshot.
+      Không coi kết quả hiện tại là báo cáo phân tích đầy đủ.
+    </p>}
+    {!hasRun&&issues.length===0?<div className="p10-brief-placeholder">
+      Chưa có lượt quét. Chọn dự án và thực hiện phân tích để nhận danh sách vấn đề cần sửa.
+    </div>:
+    loading&&issues.length===0?<div className="p10-brief-placeholder">Đang lấy cảnh báo từ các engine…</div>:
+    issues.length===0?<div className="p10-brief-placeholder">
+      Chưa phát hiện cảnh báo trong phạm vi các engine đã chạy.
+      Điều này <strong>không có nghĩa dự án không có lỗi</strong>; xem số lượng file và rule đã thực thi.
+    </div>:
+    <>
+      <div className="p10-remediation-filters">
+        <label>Tìm file hoặc lỗi
+          <input type="search" value={search} onChange={event=>setSearch(event.target.value)}
+            placeholder="Tên file, rule hoặc nội dung cảnh báo"/>
+        </label>
+        <label>Mức ưu tiên
+          <select value={severity} onChange={event=>setSeverity(event.target.value)}>
+            <option value="all">Tất cả</option>
+            <option value="CRITICAL">Nghiêm trọng</option>
+            <option value="HIGH">Cao</option>
+            <option value="MEDIUM">Trung bình</option>
+            <option value="LOW">Thấp</option>
+            <option value="INFO">Thông tin</option>
+          </select>
+        </label>
+        <label>Engine
+          <select value={engine} onChange={event=>setEngine(event.target.value)}>
+            <option value="all">Tất cả engine</option>
+            {['AST','PMD','Checkstyle','Semgrep'].map(item=>
+              <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="p10-remediation-filter-count">
+        {fileGroups.length} file có vấn đề · {visible.length}/{issues.length} cảnh báo
+      </p>
+      <div className="p10-remediation-files">
+        {fileGroups.map((group,i)=><details key={group.path}
+          className="p10-remediation-file" open={i===0}>
+          <summary>
+            <span className="p10-remediation-file-name">{group.path}</span>
+            <span className="p10-remediation-file-count">{group.items.length} vấn đề</span>
+            <span className="p10-remediation-file-expand">Xem cách sửa</span>
+          </summary>
+          <div className="p10-remediation-file-issues">
+            {group.items.map(item=><RemediationIssue key={item.id}
+              issue={item} org={org} project={project}/>)}
+          </div>
+        </details>)}
+        {fileGroups.length===0&&<div className="p10-brief-placeholder">
+          Không có file phù hợp với bộ lọc.</div>}
+      </div>
+    </>}
+    <details className="p10-remediation-provenance">
+      <summary>Trạng thái nguồn phát hiện và giới hạn</summary>
+      {engineStatuses.map(item=><div key={item.engine}>
+        <strong>{item.engine}</strong> · {item.status}
+        {item.time?' · '+new Date(item.time).toLocaleString('vi-VN'):''}
+        {item.message?' — '+item.message:''}
+      </div>)}
+      <p>Các cảnh báo còn cần đánh giá ngữ cảnh. Trạng thái quét thành công
+        không chứng minh không còn lỗ hổng bảo mật.</p>
+    </details>
   </section>
 }
