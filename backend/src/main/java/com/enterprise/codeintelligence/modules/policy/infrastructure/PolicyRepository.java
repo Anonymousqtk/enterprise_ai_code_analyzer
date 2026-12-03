@@ -71,9 +71,9 @@ public class PolicyRepository {
             """,revision,profile,version,issuer,subject);
         for(RuleChoice rule:rules) {
             jdbc.update("""
-                insert into policy_revision_rule(revision_id,rule_code,enabled,severity)
-                values(?,?,?,?)
-                """,revision,rule.ruleCode(),rule.enabled(),rule.severity());
+                insert into policy_revision_rule(revision_id,rule_code,enabled,severity,rule_version)
+                select ?,code,?,?,rule_version from policy_rule where code=?
+                """,revision,rule.enabled(),rule.severity(),rule.ruleCode());
         }
     }
     public List<RevisionView> revisions(UUID profile) {
