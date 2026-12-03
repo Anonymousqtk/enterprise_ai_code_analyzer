@@ -14,6 +14,10 @@ export function RemediationIssue({issue,org,project}:{
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const remediation=remediationFor(issue.ruleCode,issue.engine)
+  const originalLine=context?.code.split('\n').find(value=>
+    value.startsWith(issue.lineNumber+'  '))?.slice((issue.lineNumber+'  ').length)
+  const canSuggestExactImport=issue.ruleCode==='JAVA_UNUSED_IMPORT'
+    &&originalLine?.trim().startsWith('import ')&&originalLine.trim().endsWith(';')
   async function open(){
     if(expanded){setExpanded(false);return}
     setExpanded(true)
@@ -62,6 +66,13 @@ export function RemediationIssue({issue,org,project}:{
             <p>Chưa có đoạn mã nguồn được xác minh.</p>}
         </div>
       </div>
+      {canSuggestExactImport&&<div className="p10-remediation-exact">
+        <h4>Đề xuất trực tiếp cho dòng nguồn đã chọn (chưa áp dụng)</h4>
+        <pre className="p10-code-preview p10-code-preview--before"><code>{'- '+originalLine}</code></pre>
+        <pre className="p10-code-preview p10-code-preview--after"><code>{'+ [Xóa riêng dòng import ở trên]'}</code></pre>
+        <p>Chỉ xóa sau khi xác nhận import không được sử dụng qua type/symbol resolution;
+          sau đó biên dịch và chạy kiểm thử.</p>
+      </div>}
       {remediation.before&&remediation.after&&
         <div className="p10-remediation-example">
           <h4>Mẫu sửa minh họa (không phải bản vá tự động)</h4>
