@@ -92,3 +92,10 @@ test('P10 engine status distinguishes PMD opt-in from verified deep-scan',()=>{
   assert.match(api,/EXPERIMENTAL_OPT_IN/)
   assert.match(engines,/PMD thử nghiệm/)
 })
+
+test('P10 PMD informs operators when Docker is not ready',()=>{
+  assert.match(api,/reasonCode:string/)
+  assert.match(api,/nextStep:string/)
+  assert.match(pmdPanel,/config\?\.ready/)
+  assert.match(pmdPanel,/config\?\.nextStep/)
+})
