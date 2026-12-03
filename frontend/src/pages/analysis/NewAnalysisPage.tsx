@@ -4,7 +4,7 @@ import { StatusPill } from '../../shared/components/StatusPill'
 import { isUuid } from '../../features/iam/api/iam'
 import { organizations, projects, type Organization, type Project } from '../../features/workspace/api/workspace'
 import * as source from '../../features/ingestion/api/sources'
-import type { SourceKind, SourceSnapshot } from '../../features/ingestion/api/sources'
+import type { SourceSnapshot } from '../../features/ingestion/api/sources'
 import './new-analysis.css'
 
 type Mode = 'UPLOAD' | 'SNIPPET' | 'GITHUB'
