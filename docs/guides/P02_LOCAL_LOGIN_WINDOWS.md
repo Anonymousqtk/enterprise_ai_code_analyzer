@@ -108,3 +108,7 @@ docker compose --env-file .local/keycloak/admin.env -f compose.keycloak.yml down
 - Docker container chỉ bind `127.0.0.1:8180`. **Không công khai** Keycloak dev qua mạng.
 - Test này chứng minh luồng browser login ở máy bạn; CI có thể test discovery và fail-closed API. Không chứng minh production SSO, authorization, session rotation ở cụm, RBAC/tenant hoặc bảo mật triển khai.
 - P03 vẫn là bước sau và chưa được triển khai.
+
+### Lưu ý về quyền file
+
+File import `.local/keycloak/realm.json` được đặt quyền có thể đọc từ container vì Keycloak chạy bằng tài khoản không phải root. File này **có client secret và mật khẩu test**, nên chỉ dùng trên máy cá nhân đáng tin cậy, thư mục `.local/` tuyệt đối không được commit hoặc chia sẻ. Các file `settings.json` và `admin.env` vẫn giới hạn quyền riêng tư; không dùng cấu hình test trên máy chung nhiều người.

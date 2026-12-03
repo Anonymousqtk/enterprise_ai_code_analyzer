@@ -22,11 +22,15 @@ ISSUER = "http://127.0.0.1:8180/realms/atlas-dev"
 CALLBACK = "http://127.0.0.1:8080/login/oauth2/code/enterprise"
 
 
-def require_private(path: Path, text: str) -> None:
+def require_private(path: Path, text: str, *, container_readable: bool = False) -> None:
     # Refuse to overwrite credentials silently; avoid race overwrites.
     fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         stream.write(text)
+    if container_readable and os.name == "posix":
+        # Keycloak runs unprivileged in Docker. The generated import file must
+        # be readable there; .local/ is gitignored and dev-only.
+        path.chmod(0o644)
 
 
 def initialize() -> dict:
@@ -92,7 +96,8 @@ def initialize() -> dict:
     }
     # Created with exclusive and owner-only permissions on supported OSes.
     require_private(CONFIG, json.dumps(settings, ensure_ascii=False, indent=2) + "\n")
-    require_private(REALM, json.dumps(realm, ensure_ascii=False, indent=2) + "\n")
+    require_private(REALM, json.dumps(realm, ensure_ascii=False, indent=2) + "\n",
+                    container_readable=True)
     require_private(ADMIN, "KC_BOOTSTRAP_ADMIN_USERNAME=atlas-local-admin\n"
                     + "KC_BOOTSTRAP_ADMIN_PASSWORD=" + admin_password + "\n")
     return settings
