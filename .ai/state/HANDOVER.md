@@ -36,3 +36,13 @@ On implementation commit `e4e5448`, 61/61 backend Maven/PostgreSQL tests, fronte
 - Frontend `/#java-analysis` with run history and findings.
 - Tests: scanner unit, PostgreSQL integration tests, frontend contract and CI browser smoke; execution results must be verified before PASS claims.
 - No P11 changes authorized.
+
+## P10 user-friendly dashboard handover (UX redesign; owner acceptance pending)
+
+- Existing `/#java-analysis` route now shows real project status, four KPIs, prioritized work queue, readable dropdowns, guided scan readiness, scoped run history, file/rule coverage inspector and searchable findings.
+- Reuse: `useJavaWorkspaceScope`, `useJavaEvidence`, `useJavaAnalysisWorkspace` coordinate API calls. `analysisViewModel.projectActions` derives next actions from actual backend coverage, not fabricated scores.
+- Separate UI components: `ProjectSetup`, `AnalysisSummary`, `HistoryPanel`, `CoverageEvidence`, `FindingsReview`. Responsive scoped CSS in `java-analysis.css`.
+- Data correctness: selected run auto-selects its snapshot/policy; only a P07 index matching current snapshot enables scanning; no-Java or no-enabled-rule input is blocked with explanation.
+- Security: P03 resource-scoped authenticated backend remains authoritative; frontend is only presentation. Never infer 'safe' from zero findings or mark unverified historical runs as PASS.
+- Tests: `frontend/tests/java-analysis.test.mjs`, `p10_browser_smoke.py` extended to check key dashboard elements; latest branch CI and authenticated local acceptance still to be recorded.
+- UX spec / acceptance: `docs/ux/P10_DASHBOARD_REDESIGN.md`. Do not start P11 without P10 owner approval.
