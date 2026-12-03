@@ -66,3 +66,14 @@ test('P10 UX displays real language distribution without misleading quality perc
   assert.match(page,/LanguageScope/)
   assert.match(page,/p10-languages/)
 })
+
+const engines=readFileSync(new URL('../src/pages/javaanalysis/JavaEngineReadiness.tsx',import.meta.url),'utf8')
+test('P10 shows engine availability rather than claiming full deep scan',()=>{
+  assert.match(page,/JavaEngineReadiness/)
+  assert.match(page,/p10-engines/)
+  assert.match(engines,/Deep Scan chưa sẵn sàng/)
+  assert.match(engines,/NOT_INTEGRATED/)
+  assert.match(engines,/IMPLEMENTED_LIMITED/)
+  assert.match(api,/JavaEngineCapabilities/)
+  assert.match(api,/\/capabilities/)
+})
