@@ -49,6 +49,7 @@ export function JavaAnalysisPage(){
         indexed={!!w.index}
         javaFilesIndexed={w.index?.languages.filter(lang=>lang.language==='Java')
           .reduce((sum,lang)=>sum+lang.files,0)}
+        enabledRulesConfigured={w.selectedProfile?.rules.filter(rule=>rule.enabled).length}
         hasPolicy={!!w.selectedProfile}
         indexLoading={w.indexLoading} evidenceLoading={w.evidenceLoading}
         run={w.currentRun} coverage={w.coverage} findings={w.findings}/>
