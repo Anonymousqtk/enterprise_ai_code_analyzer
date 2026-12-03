@@ -61,7 +61,7 @@ export function JavaAnalysisPage(){
 
     <div id="p10-history">
       <HistoryPanel runs={w.history} sources={w.sources} selected={w.selectedRun}
-        onSelect={w.setSelectedRun}/>
+        onSelect={w.chooseRun}/>
     </div>
     <CoverageEvidence run={w.currentRun} coverage={w.coverage} loading={w.evidenceLoading}/>
     <FindingsReview run={w.currentRun} findings={w.findings} loading={w.evidenceLoading}/>
