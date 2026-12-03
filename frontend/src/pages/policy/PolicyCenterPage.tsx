@@ -21,9 +21,9 @@ export function PolicyCenterPage(){
   const [history,setHistory]=useState<Revision[]>([])
   const [pending,setPending]=useState(false)
   const [notice,setNotice]=useState('')
-  const [refresh,setRefresh]=useState(0)
   const [orgRefresh,setOrgRefresh]=useState(0)
   const [orgError,setOrgError]=useState('')
+  const [projectError,setProjectError]=useState('')
   useEffect(()=>{
     const controller=new AbortController()
     organizations(controller.signal).then(items=>{
@@ -39,10 +39,14 @@ export function PolicyCenterPage(){
   },[orgRefresh])
   useEffect(()=>{
     const controller=new AbortController()
-    setProjects([]);setProject('')
+    setProjects([]);setProject('');setProjectError('')
     if(isUuid(org))projects(org,controller.signal).then(items=>{
       if(!controller.signal.aborted)setProjects(items)
-    }).catch(()=>setNotice('Không tải được danh sách Project.'))
+    }).catch(error=>{
+      if(!controller.signal.aborted)setProjectError(error instanceof Error
+        ?'Không tải được danh sách Project: '+error.message
+        :'Không tải được danh sách Project.')
+    })
     return ()=>controller.abort()
   },[org])
   useEffect(()=>{
@@ -56,7 +60,7 @@ export function PolicyCenterPage(){
       setChoices(defaultChoices(available))
     }).catch(error=>{if(!controller.signal.aborted)setNotice(String(error))})
     return ()=>controller.abort()
-  },[org,project,refresh])
+  },[org,project])
   useEffect(()=>{
     const chosen=profiles.find(profile=>profile.id===selected)
     setChoices(chosen?chosen.rules:defaultChoices(rules))
@@ -78,8 +82,10 @@ export function PolicyCenterPage(){
       const result=chosen
         ?await api.update(org,project,chosen.id,chosen.currentVersion,choices)
         :await api.create(org,project,name.trim(),choices)
+      setProfiles(current=>[...current.filter(item=>item.id!==result.id),result]
+        .sort((a,b)=>a.name.localeCompare(b.name)))
+      setSelected(result.id)
       setNotice('Đã lưu policy revision v'+result.currentVersion+'. Không chạy Java analyzer ở P09.')
-      setRefresh(value=>value+1)
     }catch(error){setNotice(error instanceof Error?error.message:String(error))}
     finally{setPending(false)}
   }
@@ -109,6 +115,7 @@ export function PolicyCenterPage(){
           Thử tải lại tổ chức
         </button>
       </div>}
+      {projectError&&<p role="alert" className="p09-notice">{projectError}</p>}
       {notice&&<p role="status" className="p09-notice">{notice}</p>}
     </section>
     <section className="p09-layout">
