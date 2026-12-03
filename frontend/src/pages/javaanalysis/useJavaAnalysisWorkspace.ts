@@ -105,7 +105,7 @@ export function useJavaAnalysisWorkspace(){
   const currentRun=history.find(item=>item.id===selectedRun&&item.snapshotId===snapshot)
   return {...scope,sources,profileList,snapshot,profile,index,
     selectedProfile,selectedSource,selectedProject,selectedOrg,
-    history,selectedRun,currentRun,coverage,findings,loading,indexLoading,evidenceLoading,running,
+    history,selectedRun,currentRun,coverage,findings,reloadCount:refresh,loading,indexLoading,evidenceLoading,running,
     error,notice,setSnapshot,setProfile,setSelectedRun,setError,setNotice,execute,chooseRun,
     reload:()=>setRefresh(v=>v+1)}
 }
