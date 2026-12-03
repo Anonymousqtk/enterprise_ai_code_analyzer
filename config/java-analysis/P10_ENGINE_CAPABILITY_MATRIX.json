@@ -3,7 +3,7 @@
   "effectiveDate": "2026-12-03",
   "scope": "P10 Java source analysis",
   "scanReadiness": "AST_ONLY",
-  "honestyContract": "AST is implemented (limited); PMD offers opt-in separate P10 API scans but is unverified for whole-file coverage or P09 policy binding. Other engines remain unavailable and must never be counted.",
+  "honestyContract": "AST limited, PMD/Checkstyle/Semgrep opt-in independent source-only engines with evidence. Other engines remain unavailable; no P10 Deep Scan certification.",
   "modeDefinitions": {
     "FAST": {
       "purpose": "changed-files/PR",
@@ -119,7 +119,7 @@
       "id": "checkstyle",
       "name": "Checkstyle",
       "phase": "P10.2-B",
-      "status": "NOT_INTEGRATED",
+      "status": "EXPERIMENTAL_OPT_IN",
       "input": "source",
       "requiresBuild": false,
       "domains": [
@@ -127,7 +127,7 @@
         "coding-conventions"
       ],
       "rules": [],
-      "limitation": "Style checks are not security or semantic correctness."
+      "limitation": "Opt-in pinned JRE Docker + SHA-256 verified Checkstyle JAR; per-project findings available; only coding conventions, no full semantic security verification."
     },
     {
       "id": "spotbugs",
@@ -180,7 +180,7 @@
       "id": "semgrep",
       "name": "Semgrep",
       "phase": "P10.2-D",
-      "status": "NOT_INTEGRATED",
+      "status": "EXPERIMENTAL_OPT_IN",
       "input": "source",
       "requiresBuild": false,
       "domains": [
@@ -189,7 +189,7 @@
         "taint"
       ],
       "rules": [],
-      "limitation": "Interfile/advanced rules depend on engine edition and license."
+      "limitation": "Opt-in pinned Semgrep CE Docker; offline three local Java security rules; no commercial interfile taint, findings are unverified signals."
     },
     {
       "id": "sonarqube",
