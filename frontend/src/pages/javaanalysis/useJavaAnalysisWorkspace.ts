@@ -103,6 +103,15 @@ export function useJavaAnalysisWorkspace() {
     return ()=>controller.abort()
   },[org,project,selectedRun,refresh])
 
+  useEffect(()=>{
+    if(!snapshot){setSelectedRun('');return}
+    setSelectedRun(current=>{
+      const chosen=history.find(item=>item.id===current)
+      if(chosen?.snapshotId===snapshot)return current
+      return history.find(item=>item.snapshotId===snapshot)?.id||''
+    })
+  },[snapshot,history])
+
   async function execute(){
     const chosen=profileList.find(item=>item.id===profile)
     if(!isUuid(org)||!isUuid(project)||!isUuid(snapshot)||!chosen){
@@ -123,7 +132,7 @@ export function useJavaAnalysisWorkspace() {
   const selectedSource=sources.find(item=>item.id===snapshot)
   const selectedProject=projectList.find(item=>item.id===project)
   const selectedOrg=orgs.find(item=>item.id===org)
-  const currentRun=history.find(item=>item.id===selectedRun)
+  const currentRun=history.find(item=>item.id===selectedRun&&item.snapshotId===snapshot)
   return {orgs,projectList,sources,profileList,org,project,snapshot,profile,index,
     selectedProfile,selectedSource,selectedProject,selectedOrg,
     history,selectedRun,currentRun,coverage,findings,loading,indexLoading,evidenceLoading,running,
