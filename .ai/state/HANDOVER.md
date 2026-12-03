@@ -10,3 +10,6 @@ Source stored in small PostgreSQL BYTEA for localhost prototype only. No encrypt
 
 ## Verification
 Run `mvn -B -ntp -f backend/pom.xml clean verify` with Docker, `npm ci --prefix frontend`, `npm run --prefix frontend check`, `npm run --prefix frontend test`. See `docs/acceptance/P06.md` and `docs/guides/P06_LOCAL_WINDOWS.md`. Inspect actual GitHub Actions and fix failures before owner review. Never alter P03/P04/P05 data or bypass authorization.
+
+## P06 verification update
+P06 technical CI passed at `3b2a9f9`, including PostgreSQL malicious ZIP/permission tests, TypeScript build and Chromium desktop/mobile screenshots. P00-P05 regressions passed on PR. The GitHub fetch needs manual public-network test; production crypto/malware/retention remains unapproved. Owner P06 signoff pending. Draft PR #7 stacked on open P05 PR #6. P07 not started. See docs/acceptance/P06.md.

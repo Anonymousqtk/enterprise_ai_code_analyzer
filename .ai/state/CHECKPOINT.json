@@ -4,11 +4,11 @@
   "version": "4.0",
   "phase": "P06",
   "taskId": "P06-SECURE-SOURCE-INGESTION",
-  "status": "in-progress",
+  "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "technical-ci-pending",
+  "step": "technical-ci-verified-awaiting-owner",
   "lastVerifiedBranch": "feat/p06-secure-source-ingestion",
-  "lastVerifiedCommit": "b8c912fcff9a555c82fd8b5c296328b3cc3ee3ab",
+  "lastVerifiedCommit": "3b2a9f93ed83991d9b2a5776a0f33f6ed677a0af",
   "completed": [
     "P05 owner-tested and accepted; P06 stacked on P05 open PR #6",
     "Flyway V5 source snapshot/audit and source:import authorities",
@@ -18,21 +18,32 @@
     "Transactional snapshot persistence with SHA-256 and QUARANTINED status",
     "React New Analysis screen with real endpoints and source history",
     "Negative unit and PostgreSQL integration tests authored",
-    "P06 Windows guide and threat model authored"
+    "P06 Windows guide and threat model authored",
+    "P06 PostgreSQL/JUnit security suite passed 40/40 including malicious ZIP and cross-tenant rejection",
+    "P06 React TypeScript/Vite/test suite and Chromium desktop/mobile passed",
+    "P00-P05 inherited authorization and application checks passed on P06 PR"
   ],
   "pending": [
-    "Push code and pass actual Maven/PostgreSQL tests, frontend TypeScript and Chromium smoke",
-    "Owner tests file, ZIP, snippet and GitHub pinned public repo",
-    "Encrypted at-rest object storage, malware scanning and retention approved before production",
-    "P07 unstarted"
+    "Owner runs real OIDC session and tests snippet, FILE, ZIP and pinned public GitHub archive",
+    "Owner checks wrong organization/project, viewer denial, oversize and malicious ZIP behavior",
+    "Owner accepts P06, P05 PR #6 stacked dependency remains to be resolved",
+    "Approve encrypted object storage/TTL/malware policies before production; P07 not started"
   ],
   "approvalRequired": [
     "Owner confirms P06 manual workflow",
     "Production storage encryption, retention/backup and malware analysis policy"
   ],
-  "nextAction": "Create draft stacked PR on P05 branch, run P06 GitHub Actions and repair CI failures, request owner browser acceptance. Do not start P07.",
+  "nextAction": "Review Draft PR #7, run P06 Windows guide for real browser acceptance; do not start P07.",
   "verification": {
-    "p06Ci": "pending",
+    "baselineCommit": "3b2a9f93ed83991d9b2a5776a0f33f6ed677a0af",
+    "p06": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878142",
+    "p05": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878254",
+    "p04": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878151",
+    "p03": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878197",
+    "p02": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878125",
+    "p01": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878096",
+    "p00": "https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/actions/runs/47035878074",
+    "technicalCiPassed": true,
     "ownerBrowserAcceptance": false,
     "productionReady": false
   },
