@@ -68,7 +68,11 @@ public class JavaCoverageRepository {
         if(skipped>0)limitations.add("Some Java files were skipped; inspect per-file reasons");
         if(unsupported>0)limitations.add("Enabled policy rules have no implemented detector");
         if(enabled==0)limitations.add("No enabled policy rules");
-        limitations.add("Only conservative lexical heuristics; NOT full Java, AST, data-flow or security verification");
+        if(run.analyzerVersion().startsWith("p10-ast-")){
+            limitations.add("AST-based Java checks only; full semantic resolution, taint/data-flow and verified security are not yet available");
+        }else{
+            limitations.add("Legacy lexical heuristics; no Java AST, data-flow or verified security analysis");
+        }
         return new CoverageView(id,verification,totalSnapshotFiles,nonJavaFiles,
             run.javaFiles(),scanned,skipped,
             enabled,executed,unsupported,files,rules,limitations);
