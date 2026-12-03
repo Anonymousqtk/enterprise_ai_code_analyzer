@@ -24,7 +24,8 @@ public class JavaSourceReader {
     private final SourceIndexRepository indexes;
     private final LocalQuarantineStore quarantine;
     public record JavaFile(String path,String content) {}
-    public record ReadResult(List<JavaFile> files,int discovered,int skipped) {}
+    public record ReadResult(List<JavaFile> files,List<SkippedFile> skippedFiles,int discovered) {}
+    public record SkippedFile(String path,String status) {}
 
     public JavaSourceReader(SourceIndexRepository indexes,LocalQuarantineStore quarantine){
         this.indexes=indexes;this.quarantine=quarantine;
@@ -47,13 +48,17 @@ public class JavaSourceReader {
         if("ZIP".equals(payload.kind())||"GITHUB".equals(payload.kind()))
             return zip(bytes,javaPaths);
         String name=payload.name();
-        if(!javaPaths.contains(name))return new ReadResult(List.of(),0,0);
-        if(bytes.length>MAX_BYTES||containsNul(bytes))return new ReadResult(List.of(),1,1);
-        return new ReadResult(List.of(new JavaFile(name,new String(bytes,StandardCharsets.UTF_8))),1,0);
+        if(!javaPaths.contains(name))return new ReadResult(List.of(),List.of(),0);
+        if(bytes.length>MAX_BYTES||containsNul(bytes))return new ReadResult(List.of(),
+            List.of(new SkippedFile(name,bytes.length>MAX_BYTES
+                ?"SKIPPED_TOO_LARGE":"SKIPPED_BINARY")),1);
+        return new ReadResult(List.of(new JavaFile(name,new String(bytes,StandardCharsets.UTF_8))),List.of(),1);
     }
     private ReadResult zip(byte[] bytes,Set<String> indexed) throws IOException {
         List<JavaFile> accepted=new ArrayList<>();
-        int found=0,skipped=0,entries=0;
+        int found=0,entries=0;
+        Set<String> seen=new HashSet<>();
+        List<SkippedFile> rejectedFiles=new ArrayList<>();
         long expanded=0;
         try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(bytes))){
             ZipEntry entry;
@@ -64,7 +69,10 @@ public class JavaSourceReader {
                 if(!safe(name))throw rejected("Unsafe ZIP entry");
                 if(entry.isDirectory()){zip.closeEntry();continue;}
                 boolean java=indexed.contains(name);
-                if(java)found++;
+                if(java){
+                    if(!seen.add(name))throw rejected("Duplicate indexed Java file in ZIP");
+                    found++;
+                }
                 ByteArrayOutputStream preview=new ByteArrayOutputStream();
                 int n;boolean binary=false;int count=0;
                 while((n=zip.read(chunk))!=-1){
@@ -76,14 +84,15 @@ public class JavaSourceReader {
                     }
                 }
                 if(java){
-                    if(count>MAX_BYTES||binary){skipped++;}
+                    if(count>MAX_BYTES||binary){rejectedFiles.add(new SkippedFile(name,
+                        count>MAX_BYTES?"SKIPPED_TOO_LARGE":"SKIPPED_BINARY"));}
                     else accepted.add(new JavaFile(name,preview.toString(StandardCharsets.UTF_8)));
                 }
                 zip.closeEntry();
             }
         }
         if(found!=indexed.size())throw rejected("Indexed Java file manifest mismatch");
-        return new ReadResult(List.copyOf(accepted),found,skipped);
+        return new ReadResult(List.copyOf(accepted),List.copyOf(rejectedFiles),found);
     }
     private InputStream open(SourceIndexRepository.Payload payload) throws IOException {
         return payload.storageKey()!=null?quarantine.open(payload.storageKey())
