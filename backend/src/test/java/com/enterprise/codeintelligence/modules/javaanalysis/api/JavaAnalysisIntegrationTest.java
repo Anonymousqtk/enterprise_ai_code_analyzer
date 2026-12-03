@@ -332,6 +332,43 @@ class JavaAnalysisIntegrationTest {
                 .with(actor("owner"))).andExpect(status().isForbidden());
         }
     }
+    @Test void authorizedRemediationContextIsScopedAndRedactsSecrets() throws Exception {
+        String response=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(response).get("id").asText());
+        UUID secretFinding=jdbc.queryForObject("""
+            select id from java_analysis_finding
+            where run_id=? and rule_code='JAVA_HARDCODED_SECRET'
+            """,UUID.class,run);
+        UUID sqlFinding=jdbc.queryForObject("""
+            select id from java_analysis_finding
+            where run_id=? and rule_code='JAVA_SQL_CONCAT'
+            """,UUID.class,run);
+        String query="?engine=AST&runId="+run+"&findingId="+secretFinding;
+        mvc.perform(get(base(org)+"/remediation/source-context"+query)
+            .with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.path").value("A.java"))
+            .andExpect(jsonPath("$.lineNumber").value(3))
+            .andExpect(jsonPath("$.redacted").value(true))
+            .andExpect(jsonPath("$.code").value(containsString("REDACTED")))
+            .andExpect(content().string(not(containsString("secret-value-123"))));
+        mvc.perform(get(base(org)+"/remediation/source-context?engine=AST&runId="
+            +run+"&findingId="+sqlFinding).with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.lineNumber").value(4))
+            .andExpect(jsonPath("$.code").value(containsString("select * from t")));
+        mvc.perform(get(base(org)+"/remediation/source-context"+query)
+            .with(actor("outsider"))).andExpect(status().isForbidden());
+        mvc.perform(get(base(other)+"/remediation/source-context"+query)
+            .with(actor("owner"))).andExpect(status().isForbidden());
+        mvc.perform(get(base(org)+"/remediation/source-context?engine=AST&runId="
+            +run+"&findingId="+UUID.randomUUID()).with(actor("viewer")))
+            .andExpect(status().isNotFound());
+    }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
