@@ -34,10 +34,13 @@ public class PmdAnalysisService {
         this.gate=gate;this.identity=identity;this.indexes=indexes;
         this.reader=reader;this.worker=worker;this.repo=repo;this.tx=tx;
     }
-    public record Config(boolean enabled,String mode,String limitation){}
+    public record Config(boolean enabled,boolean ready,String reasonCode,
+        String nextStep,String mode,String limitation){}
     public Config config(Authentication actor,UUID org,UUID project){
         gate.require(actor,org,project,"project:read");
-        return new Config(worker.configured(),"PMD_SOURCE_ONLY",
+        var readiness=worker.readiness();
+        return new Config(worker.configured(),readiness.ready(),readiness.code(),
+            readiness.instruction(),"PMD_SOURCE_ONLY",
             "Explicit opt-in required. PMD is not bound to P09 rules, does not perform"
             +" source-to-sink taint or certify all Java files.");
     }
@@ -46,8 +49,9 @@ public class PmdAnalysisService {
         gate.require(actor,org,project,"plugin:run");
         if(snapshot==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
             "An indexed snapshot is required");
-        if(!worker.configured())throw new ResponseStatusException(
-            HttpStatus.SERVICE_UNAVAILABLE,"PMD worker disabled or image digest missing");
+        var readiness=worker.readiness();
+        if(!readiness.ready())throw new ResponseStatusException(
+            HttpStatus.SERVICE_UNAVAILABLE,readiness.code()+": "+readiness.instruction());
         var index=indexes.view(org,project,snapshot);
         if(index==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,
             "Indexed project snapshot not found");
