@@ -18,6 +18,16 @@ export type JavaCoverage = {
   rules:{ruleCode:string;ruleVersion:number;status:string}[];
   limitations:string[]
 }
+export type EngineStatus='IMPLEMENTED_LIMITED'|'NOT_INTEGRATED'|'FUTURE_PHASE'
+export type EngineCapability={
+  id:string;name:string;phase:string;status:EngineStatus;input:string;
+  requiresBuild:boolean|null;domains:string[];rules:string[];limitation:string
+}
+export type JavaEngineCapabilities={
+  schemaVersion:number;scanReadiness:string;honestyContract:string;
+  engines:EngineCapability[];
+  standards:{id:string;type:string;status:string}[]
+}
 const base=(org:string,project:string)=>'/api/v1/organizations/'+encodeURIComponent(org)
   +'/projects/'+encodeURIComponent(project)+'/java-analysis'
 async function request<T>(url:string,init:RequestInit={}):Promise<T>{
@@ -30,6 +40,8 @@ async function request<T>(url:string,init:RequestInit={}):Promise<T>{
     :'Java analysis API HTTP '+response.status)
   return await response.json() as T
 }
+export const capabilities=(org:string,project:string,signal?:AbortSignal)=>
+  request<JavaEngineCapabilities>(base(org,project)+'/capabilities',{signal})
 export const runs=(org:string,project:string,signal?:AbortSignal)=>
   request<JavaRun[]>(base(org,project)+'/runs',{signal})
 export const findings=(org:string,project:string,id:string,signal?:AbortSignal)=>
