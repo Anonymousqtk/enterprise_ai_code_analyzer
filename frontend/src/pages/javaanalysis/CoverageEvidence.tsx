@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { JavaCoverage, JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
-import { fileStatusLabel,ruleStatusLabel,verificationLabel } from './analysisViewModel'
+import { fileStatusLabel,ruleStatusLabel,ruleDisplayName,verificationLabel } from './analysisViewModel'
 
 type Props={run?:JavaRun;coverage:JavaCoverage|null;loading:boolean}
 const short=(value:string)=>value.length>95?value.slice(0,40)+'…'+value.slice(-48):value
@@ -57,7 +57,7 @@ export function CoverageEvidence({run,coverage:c,loading}:Props){
               <span className="p10-count">{c.executedRules}/{c.enabledRules} đã chạy</span></div>
             <div className="p10-rule-list">
               {c.rules.map(item=><div className="p10-rule-row" key={item.ruleCode}>
-                <div><strong>{item.ruleCode.replace(/^JAVA_/,'').replaceAll('_',' ')}</strong>
+                <div><strong>{ruleDisplayName[item.ruleCode]||item.ruleCode}</strong>
                   <small><code>{item.ruleCode}</code> · v{item.ruleVersion}</small></div>
                 <span className={'p10-tag '+(item.status==='EXECUTED'?'p10-tag--ok':
                   item.status==='DISABLED'?'p10-tag--muted':'p10-tag--warn')}>
