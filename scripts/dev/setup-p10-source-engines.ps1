@@ -19,7 +19,7 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 if ($LASTEXITCODE -ne 0) { throw "Docker daemon is unavailable." }
 function Get-ApprovedDigest([string]$tag,[string]$pattern){
   if ($ApproveImagePull) {
-    & docker pull $tag
+    & docker pull $tag | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Could not pull $tag" }
   }
   $digest = & docker image inspect --format "{{index .RepoDigests 0}}" $tag
