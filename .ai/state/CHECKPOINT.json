@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-USER-FRIENDLY-COVERAGE-DASHBOARD",
+  "taskId": "P10.1-JAVA-AST-FOUNDATION",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "ux-redesign-implemented-ci-and-owner-acceptance-pending",
+  "step": "ast-five-rule-implementation-ci-and-owner-validation-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -27,20 +27,24 @@
     "P10 UX: searchable file coverage, rule status explanations, filtering by severity/rule/path",
     "P10 UX: history selection synchronizes snapshot and policy context; mobile responsive layout",
     "P10 UX: no-Java indexed snapshots and zero-rule policies cannot trigger misleading scans",
-    "P10 UX: componentized React feature views, focused hooks and test coverage added"
+    "P10 UX: componentized React feature views, focused hooks and test coverage added",
+    "P10.1 JavaParser 3.28.2 Java 21 AST scanner and five conservative rule detectors implemented without Java code execution",
+    "P10.1 AST parse failures are recorded SKIPPED_PARSE_ERROR, covered by Flyway V12 and negative test",
+    "P10.1 analyzer version p10-ast-1.0 and legacy lexical runs remain immutable",
+    "P10.1 updated dashboard wording and coverage evidence, policy rule counts based on active AST scanner",
+    "P10.1 quality gate and local Windows acceptance guide added"
   ],
   "pending": [
-    "Owner to verify redesigned Java Analysis dashboard with local Keycloak data",
-    "Latest P10 UX dashboard commit CI/Chromium smoke must be checked",
-    "Owner local authenticated re-run with P09 policy v1 and optionally v2",
-    "P10 reviewer acceptance of actual full Java-file lexical coverage",
-    "Production-grade Java AST/dataflow and non-Java analyzers remain future work"
+    "P10.1 exact latest commit CI pass and owner Java sample verification",
+    "P10.2 semantic rule accuracy / gold corpus, cross-file symbol resolution and dataflow",
+    "P10.3 hardened independent parser worker resource constraints",
+    "P10.4 UX acceptance and comprehensive regression",
+    "P10.5 formal owner sign-off required before P11"
   ],
   "approvalRequired": [
-    "Owner P10 authenticated browser acceptance",
-    "Dedicated worker/AST/taint security review before claiming broad Java coverage"
+    "Do not start P11 without explicit owner acceptance after P10.5"
   ],
-  "nextAction": "Verify latest P10 Actions then pull feat/p10-java-analysis, refresh Java Analysis dashboard at #java-analysis, check priority actions, coverage files, rules and findings.",
+  "nextAction": "Verify latest CI then owner tests five-rule AST analysis on a real Java snapshot; compare P10 quality gate.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -51,7 +55,9 @@
     "p10CoverageCiPassed": false,
     "p10CoverageOwnerAccepted": false,
     "p10UxCiPassed": false,
-    "p10UxOwnerAccepted": false
+    "p10UxOwnerAccepted": false,
+    "p10AstOwnerAccepted": false,
+    "p10PhaseClosed": false
   },
-  "notes": "Coverage VERIFIED_LIMITED means only all indexed Java files and enabled supported lexical heuristics executed; not an all-language or security-complete scan."
+  "notes": "Five AST detectors are low-confidence syntax signals, not full semantic/dataflow or guaranteed false-positive-free security findings. Keep P11 blocked."
 }
