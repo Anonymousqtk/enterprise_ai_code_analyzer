@@ -129,7 +129,7 @@ class JavaAnalysisIntegrationTest {
         String response=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body()))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.status").value("PARTIAL"))
+            .andExpect(jsonPath("$.status").value("COMPLETE"))
             .andExpect(jsonPath("$.scannedFiles").value(1))
             .andExpect(jsonPath("$.findingCount").value(3))
             .andReturn().getResponse().getContentAsString();
@@ -141,13 +141,13 @@ class JavaAnalysisIntegrationTest {
             .andExpect(content().string(not(containsString("secret-value-123"))));
         mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
+            .andExpect(jsonPath("$.verification").value("VERIFIED_LIMITED"))
             .andExpect(jsonPath("$.expectedJavaFiles").value(1))
             .andExpect(jsonPath("$.scannedFiles").value(1))
             .andExpect(jsonPath("$.skippedFiles").value(0))
             .andExpect(jsonPath("$.enabledRules").value(5))
-            .andExpect(jsonPath("$.executedRules").value(3))
-            .andExpect(jsonPath("$.unsupportedRules").value(2))
+            .andExpect(jsonPath("$.executedRules").value(5))
+            .andExpect(jsonPath("$.unsupportedRules").value(0))
             .andExpect(jsonPath("$.files[0].status").value("SCANNED"));
         assertThat(jdbc.queryForObject("select count(*) from java_analysis_file_coverage",
             Integer.class)).isEqualTo(1);
@@ -237,6 +237,27 @@ class JavaAnalysisIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
             .andExpect(jsonPath("$.files[0].status").value("SKIPPED_ENCODING"));
+    }
+    @Test void invalidJavaIsSkippedAndNeverReportedAsFullyAnalyzed() throws Exception{
+        byte[] broken="class Broken { void foo( { }".getBytes(StandardCharsets.UTF_8);
+        String digest=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+            .digest(broken));
+        jdbc.update("update source_snapshot set content=?,sha256=?,byte_count=? where id=?",
+            broken,digest,broken.length,snapshot);
+        jdbc.update("update source_index set sha256=? where snapshot_id=?",digest,snapshot);
+        String response=mvc.perform(post(base(org)+"/runs").with(actor("owner")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PARTIAL"))
+            .andExpect(jsonPath("$.scannedFiles").value(0))
+            .andExpect(jsonPath("$.skippedFiles").value(1))
+            .andReturn().getResponse().getContentAsString();
+        UUID run=UUID.fromString(new tools.jackson.databind.ObjectMapper()
+            .readTree(response).get("id").asText());
+        mvc.perform(get(base(org)+"/runs/"+run+"/coverage").with(actor("viewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verification").value("INCOMPLETE"))
+            .andExpect(jsonPath("$.files[0].status").value("SKIPPED_PARSE_ERROR"));
     }
     @Test void viewerAndForeignTenantCannotRun() throws Exception{
         mvc.perform(post(base(org)+"/runs").with(actor("viewer")).with(csrf())
