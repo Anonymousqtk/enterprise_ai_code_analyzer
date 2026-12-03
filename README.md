@@ -1,41 +1,41 @@
 # Enterprise AI Code Intelligence & Risk Analysis Platform
 
-**Current phase: P04 – Catalog Management (implementation and technical review)**. P00–P03 were accepted/tested by the owner. P04 introduces real organization-scoped PostgreSQL catalog data; code scanning and P05 Projects are still planned.
+**P05 – Organizations & Projects** implementation, pending technical CI and owner browser acceptance. P00–P04 were accepted by owner and merged into `feat/v4-enterprise-foundation`. P06 is not started.
 
-## Start with VS Code / Windows
+## Start P05 on Windows
 ```powershell
 git fetch origin
-git switch --track origin/feat/p04-database-catalog
+git switch --track origin/feat/p05-organizations-projects
 ```
-If branch already exists locally: `git switch feat/p04-database-catalog` then `git pull --ff-only`.
+If the branch already exists locally: `git switch feat/p05-organizations-projects` then `git pull --ff-only`.
 
-Start in **four distinct PowerShell terminals** at the project root:
+Run four separate terminals:
 ```powershell
 ./scripts/dev/start-keycloak.ps1
 ./scripts/dev/start-rbac.ps1
 ./scripts/dev/start-backend.ps1
 ./scripts/dev/start-frontend.ps1
 ```
+Login at `http://127.0.0.1:5173/#identity` with your P03 ORG_OWNER. Open `http://127.0.0.1:5173/#projects` to see authorized organizations and projects. Existing P03/P04 data is preserved; Flyway V4 applies automatically without resetting PostgreSQL.
 
-Sign in at http://127.0.0.1:5173/#identity (P02). Use your P03 `ORG_OWNER` membership. Run `python scripts/dev/local_rbac.py show` to obtain Organization UUID. Open **http://127.0.0.1:5173/#catalog**, paste UUID and select **Tải danh mục**.
+## P05 scope
+- Authorized organization discovery and rename.
+- Create, edit and soft-deactivate projects with optimistic version checks and audit.
+- Organization/project resource scopes enforced by existing P03 IAM DB.
+- New responsive Projects screen, negative cross-tenant security tests and CI.
 
-P04 Flyway migration automatically adds `sys_catalog_type`, `sys_catalog_item`, `v_sys_catalog` and audit. No destructive reset of the P03 DB is necessary. To test, create a type `PROGRAMMING_LANGUAGE`, add `JAVA`, edit it and deactivate it.
-
-## Validate
-```bash
+## Verify
+```powershell
 mvn -B -ntp -f backend/pom.xml clean verify
 npm ci --prefix frontend
 npm run --prefix frontend check
 npm run --prefix frontend test
-python -m unittest discover -s tests -p 'test_*.py' -v
 ```
-Maven integration tests require Docker/Testcontainers. Check GitHub Actions for full CI and Chrome screenshots.
+Docker required for PostgreSQL Testcontainers.
 
-## Documentation
-- [Vietnamese P04 user guide](docs/guides/P04_CATALOG_WINDOWS.md)
-- [P04 acceptance checklist](docs/acceptance/P04.md)
-- [P04 catalog design and authorization](docs/database/P04_CATALOG_MODEL.md)
-- [Project phase roadmap](docs/roadmap/PHASES.md)
-- [AI handover state](.ai/state/CHECKPOINT.json)
+- [Windows P05 guide](docs/guides/P05_PROJECTS_WINDOWS.md)
+- [Acceptance criteria](docs/acceptance/P05.md)
+- [Resource boundary model](docs/security/P05_RESOURCE_BOUNDARIES.md)
+- [Roadmap](docs/roadmap/PHASES.md)
 
-**Security:** all catalog data is organization-scoped. A verified P03 role with `catalog:read` can read; only `catalog:manage` can write. This is a localhost development environment, not production certification.
+No public organization bootstrap, P06 ingestion, source scanning or production security certification in P05.

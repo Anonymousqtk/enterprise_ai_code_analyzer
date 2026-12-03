@@ -1,6 +1,6 @@
 export type PlatformStatus = {
   application: string
-  phase: 'P04'
+  phase: 'P05'
   status: 'FOUNDATION_READY'
   environment: string
   version: string
@@ -32,7 +32,7 @@ export async function getPlatformStatus(signal: AbortSignal): Promise<PlatformSt
 export function isPlatformStatus(value: unknown): value is PlatformStatus {
   if (typeof value !== 'object' || value === null) return false
   const body = value as Record<string, unknown>
-  return body.phase === 'P04' && body.status === 'FOUNDATION_READY' &&
+  return body.phase === 'P05' && body.status === 'FOUNDATION_READY' &&
     typeof body.application === 'string' &&
     typeof body.environment === 'string' &&
     typeof body.version === 'string' &&
