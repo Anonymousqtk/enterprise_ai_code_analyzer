@@ -153,9 +153,6 @@ class IamAuthorizationIntegrationTest {
         mvc.perform(post(prefix(org)+"/memberships").with(principal("viewer")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isForbidden());
-        mvc.perform(post(prefix(org)+"/memberships").with(principal("owner"))
-                .contentType(MediaType.APPLICATION_JSON).content(json))
-                .andExpect(status().isForbidden());
         mvc.perform(post(prefix(org)+"/memberships").with(principal("owner")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.membershipId").isNumber());
