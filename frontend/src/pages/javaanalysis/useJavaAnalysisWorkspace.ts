@@ -1,65 +1,38 @@
-import { useEffect, useState } from 'react'
-import { organizations, projects, type Organization, type Project } from '../../features/workspace/api/workspace'
-import { snapshots, type SourceSnapshot } from '../../features/ingestion/api/sources'
-import { profiles, type Profile } from '../../features/policy/api/policies'
-import { readIndex, type SourceIndex, ExplorerApiError } from '../../features/explorer/api/explorer'
+import { useEffect,useState } from 'react'
+import { snapshots,type SourceSnapshot } from '../../features/ingestion/api/sources'
+import { profiles,type Profile } from '../../features/policy/api/policies'
+import { readIndex,type SourceIndex,ExplorerApiError } from '../../features/explorer/api/explorer'
 import { isUuid } from '../../features/iam/api/iam'
 import * as api from '../../features/javaanalysis/api/javaAnalysis'
-import type { JavaRun, JavaFinding, JavaCoverage } from '../../features/javaanalysis/api/javaAnalysis'
+import type { JavaRun } from '../../features/javaanalysis/api/javaAnalysis'
+import { useJavaWorkspaceScope } from './useJavaWorkspaceScope'
+import { useJavaEvidence } from './useJavaEvidence'
 
-const describe = (error:unknown) => error instanceof Error ? error.message : 'Không tải được dữ liệu.'
-
-export function useJavaAnalysisWorkspace() {
-  const [orgs,setOrgs] = useState<Organization[]>([])
-  const [projectList,setProjectList] = useState<Project[]>([])
-  const [sources,setSources] = useState<SourceSnapshot[]>([])
-  const [profileList,setProfiles] = useState<Profile[]>([])
-  const [org,setOrg] = useState('')
-  const [project,setProject] = useState('')
-  const [snapshot,setSnapshot] = useState('')
-  const [profile,setProfile] = useState('')
-  const [index,setIndex] = useState<SourceIndex|null>(null)
-  const [history,setHistory] = useState<JavaRun[]>([])
-  const [selectedRun,setSelectedRun] = useState('')
-  const [coverage,setCoverage] = useState<JavaCoverage|null>(null)
-  const [findings,setFindings] = useState<JavaFinding[]>([])
-  const [loading,setLoading] = useState(false)
-  const [indexLoading,setIndexLoading] = useState(false)
-  const [evidenceLoading,setEvidenceLoading] = useState(false)
-  const [running,setRunning] = useState(false)
-  const [error,setError] = useState('')
-  const [notice,setNotice] = useState('')
-  const [refresh,setRefresh] = useState(0)
-  const [orgRefresh,setOrgRefresh] = useState(0)
-
-  useEffect(()=>{
-    const controller=new AbortController()
-    organizations(controller.signal).then(items=>{
-      if(controller.signal.aborted)return
-      setOrgs(items)
-      setOrg(current=>items.some(item=>item.id===current)?current:current||items[0]?.id||'')
-    }).catch(err=>{if(!controller.signal.aborted)setError('Không tải được tổ chức: '+describe(err))})
-    return ()=>controller.abort()
-  },[orgRefresh])
-
-  useEffect(()=>{
-    const controller=new AbortController()
-    setProjectList([])
-    setProject('')
-    if(!isUuid(org))return
-    projects(org,controller.signal).then(items=>{
-      if(controller.signal.aborted)return
-      setProjectList(items)
-      setProject(current=>items.some(item=>item.id===current)?current:items[0]?.id||'')
-    }).catch(err=>{if(!controller.signal.aborted)setError('Không tải được dự án: '+describe(err))})
-    return ()=>controller.abort()
-  },[org])
+const detail=(error:unknown)=>error instanceof Error?error.message:'Không tải được dữ liệu.'
+export function useJavaAnalysisWorkspace(){
+  const [error,setError]=useState('')
+  const scope=useJavaWorkspaceScope(setError)
+  const {org,project,orgs,projectList}=scope
+  const [sources,setSources]=useState<SourceSnapshot[]>([])
+  const [profileList,setProfiles]=useState<Profile[]>([])
+  const [snapshot,setSnapshot]=useState('')
+  const [profile,setProfile]=useState('')
+  const [index,setIndex]=useState<SourceIndex|null>(null)
+  const [history,setHistory]=useState<JavaRun[]>([])
+  const [selectedRun,setSelectedRun]=useState('')
+  const [loading,setLoading]=useState(false)
+  const [indexLoading,setIndexLoading]=useState(false)
+  const [running,setRunning]=useState(false)
+  const [notice,setNotice]=useState('')
+  const [refresh,setRefresh]=useState(0)
+  const {coverage,findings,evidenceLoading}=
+    useJavaEvidence(org,project,selectedRun,refresh,setError)
 
   useEffect(()=>{
     const controller=new AbortController()
     setSources([]);setProfiles([]);setHistory([])
-    setSnapshot('');setProfile('');setSelectedRun('');setCoverage(null);setFindings([])
-    if(!isUuid(org)||!isUuid(project))return
+    setSnapshot('');setProfile('');setSelectedRun('')
+    if(!isUuid(org)||!isUuid(project)){setLoading(false);return}
     setLoading(true)
     Promise.all([snapshots(org,project,controller.signal),
       profiles(org,project,controller.signal),api.runs(org,project,controller.signal)])
@@ -70,7 +43,7 @@ export function useJavaAnalysisWorkspace() {
         setProfile(current=>policies.some(item=>item.id===current)?current:policies[0]?.id||'')
         setSelectedRun(current=>runs.some(item=>item.id===current)?current:runs[0]?.id||'')
         setError('')
-      }).catch(err=>{if(!controller.signal.aborted)setError('Không tải được dữ liệu dự án: '+describe(err))})
+      }).catch(err=>{if(!controller.signal.aborted)setError('Không tải được dữ liệu dự án: '+detail(err))})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false)})
     return ()=>controller.abort()
   },[org,project,refresh])
@@ -78,30 +51,18 @@ export function useJavaAnalysisWorkspace() {
   useEffect(()=>{
     const controller=new AbortController()
     setIndex(null)
-    if(!isUuid(org)||!isUuid(project)||!isUuid(snapshot))return
+    if(!isUuid(org)||!isUuid(project)||!isUuid(snapshot)){
+      setIndexLoading(false);return
+    }
     setIndexLoading(true)
     readIndex(org,project,snapshot,controller.signal).then(value=>{
       if(!controller.signal.aborted)setIndex(value)
     }).catch(err=>{
-      if(!controller.signal.aborted && !(err instanceof ExplorerApiError && err.status===404))
-        setError('Không đọc được chỉ mục P07: '+describe(err))
+      if(!controller.signal.aborted&&!(err instanceof ExplorerApiError&&err.status===404))
+        setError('Không đọc được chỉ mục P07: '+detail(err))
     }).finally(()=>{if(!controller.signal.aborted)setIndexLoading(false)})
     return ()=>controller.abort()
   },[org,project,snapshot,refresh])
-
-  useEffect(()=>{
-    const controller=new AbortController()
-    setCoverage(null);setFindings([])
-    if(!isUuid(org)||!isUuid(project)||!isUuid(selectedRun))return
-    setEvidenceLoading(true)
-    Promise.all([api.coverage(org,project,selectedRun,controller.signal),
-      api.findings(org,project,selectedRun,controller.signal)])
-      .then(([details,issues])=>{
-        if(!controller.signal.aborted){setCoverage(details);setFindings(issues)}
-      }).catch(err=>{if(!controller.signal.aborted)setError('Không tải được bằng chứng phân tích: '+describe(err))})
-      .finally(()=>{if(!controller.signal.aborted)setEvidenceLoading(false)})
-    return ()=>controller.abort()
-  },[org,project,selectedRun,refresh])
 
   useEffect(()=>{
     if(!snapshot){setSelectedRun('');return}
@@ -124,26 +85,22 @@ export function useJavaAnalysisWorkspace() {
       setSelectedRun(run.id)
       setNotice('Đã ghi nhận lượt phân tích. Xem mục Kết quả và Việc cần làm để xác minh mức độ bao phủ.')
       setRefresh(value=>value+1)
-    }catch(err){setError('Không thể chạy Java Analysis: '+describe(err))}
+    }catch(err){setError('Không thể chạy Java Analysis: '+detail(err))}
     finally{setRunning(false)}
   }
-
   function chooseRun(id:string){
     const run=history.find(item=>item.id===id)
     if(!run)return
-    setSnapshot(run.snapshotId)
-    setProfile(run.policyProfileId)
-    setSelectedRun(run.id)
+    setSnapshot(run.snapshotId);setProfile(run.policyProfileId);setSelectedRun(run.id)
   }
   const selectedProfile=profileList.find(item=>item.id===profile)
   const selectedSource=sources.find(item=>item.id===snapshot)
   const selectedProject=projectList.find(item=>item.id===project)
   const selectedOrg=orgs.find(item=>item.id===org)
   const currentRun=history.find(item=>item.id===selectedRun&&item.snapshotId===snapshot)
-  return {orgs,projectList,sources,profileList,org,project,snapshot,profile,index,
+  return {...scope,sources,profileList,snapshot,profile,index,
     selectedProfile,selectedSource,selectedProject,selectedOrg,
     history,selectedRun,currentRun,coverage,findings,loading,indexLoading,evidenceLoading,running,
-    error,notice,setOrg,setProject,setSnapshot,setProfile,setSelectedRun,
-    setError,setNotice,execute,chooseRun,reload:()=>setRefresh(v=>v+1),
-    reloadOrganizations:()=>{setError('');setOrgRefresh(v=>v+1)}}
+    error,notice,setSnapshot,setProfile,setSelectedRun,setError,setNotice,execute,chooseRun,
+    reload:()=>setRefresh(v=>v+1)}
 }
