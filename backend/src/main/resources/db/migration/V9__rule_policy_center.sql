@@ -51,6 +51,7 @@ create table policy_revision (
 create table policy_revision_rule (
  revision_id uuid not null references policy_revision(id),
  rule_code varchar(64) not null references policy_rule(code),
+ rule_version integer not null check(rule_version > 0),
  enabled boolean not null,
  severity varchar(16) not null
    check(severity in ('INFO','LOW','MEDIUM','HIGH','CRITICAL')),
