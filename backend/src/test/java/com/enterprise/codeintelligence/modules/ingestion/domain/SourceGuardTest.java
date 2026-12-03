@@ -34,6 +34,18 @@ class SourceGuardTest {
         assertThat(SourceGuard.checkZip(bytes.toByteArray())).isEqualTo(3);
     }
 
+    @Test void zippedProjectWithMoreThanTwoMegabytesIsAccepted() throws Exception {
+        java.util.Random random=new java.util.Random(42);
+        byte[] payload=new byte[3*1024*1024];
+        random.nextBytes(payload);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        try(ZipOutputStream out=new ZipOutputStream(bytes)) {
+            out.putNextEntry(new ZipEntry("project/src/test.bin"));
+            out.write(payload);out.closeEntry();
+        }
+        assertThat(bytes.size()).isGreaterThan(2*1024*1024);
+        assertThat(SourceGuard.checkZip(bytes.toByteArray())).isEqualTo(1);
+    }
     @Test void validZipCountsEntries() throws Exception {
         assertThat(SourceGuard.checkZip(zip("src/Main.java","readme.md"))).isEqualTo(2);
     }
@@ -46,7 +58,7 @@ class SourceGuardTest {
         }
     }
     @Test void zipBombAndExcessEntriesRejected() throws Exception {
-        byte[] repeated=new byte[9*1024*1024];
+        byte[] repeated=new byte[101*1024*1024];
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         try(ZipOutputStream out=new ZipOutputStream(bytes)) {
             out.putNextEntry(new ZipEntry("huge.txt"));
@@ -54,7 +66,7 @@ class SourceGuardTest {
         }
         assertThatThrownBy(()->SourceGuard.checkZip(bytes.toByteArray()))
             .isInstanceOf(ResponseStatusException.class);
-        String[] paths=new String[101];
+        String[] paths=new String[2001];
         for(int i=0;i<paths.length;i++)paths[i]="src/P"+i+".java";
         assertThatThrownBy(()->SourceGuard.checkZip(zip(paths)))
             .isInstanceOf(ResponseStatusException.class);
@@ -68,7 +80,7 @@ class SourceGuardTest {
             .isInstanceOf(ResponseStatusException.class);
         assertThatThrownBy(()->SourceGuard.checkFile("src.java",new byte[]{1,0,2}))
             .isInstanceOf(ResponseStatusException.class);
-        assertThatThrownBy(()->SourceGuard.checkFile("src.java",new byte[2097153]))
+        assertThatThrownBy(()->SourceGuard.checkFile("src.java",new byte[20971521]))
             .isInstanceOf(ResponseStatusException.class);
     }
 }

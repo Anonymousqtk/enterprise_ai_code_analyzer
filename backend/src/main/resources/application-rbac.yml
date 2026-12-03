@@ -12,8 +12,10 @@ spring:
     locations: classpath:db/migration
   servlet:
     multipart:
-      max-file-size: 2MB
-      max-request-size: 3MB
+      max-file-size: 20MB
+      max-request-size: 21MB
 app:
   iam:
     enabled: true
+  ingestion:
+    quarantine-root: ${SOURCE_QUARANTINE_ROOT:.local/source-quarantine}

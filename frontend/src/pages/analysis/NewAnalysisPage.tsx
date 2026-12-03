@@ -64,8 +64,8 @@ export function NewAnalysisPage() {
       setNotice('Organization ID và Project ID phải là UUID hợp lệ.')
       return
     }
-    if(mode==='UPLOAD'&&(!file||file.size>2097152)){
-      setNotice('Chọn một tệp không quá 2 MiB.')
+    if(mode==='UPLOAD'&&(!file||file.size>20971520)){
+      setNotice('Chọn một tệp không quá 20 MiB.')
       return
     }
     setBusy(true);setNotice('')
@@ -122,7 +122,7 @@ export function NewAnalysisPage() {
       </div>
       <form className="analysis-form" onSubmit={e=>{void submit(e)}}>
         {mode==='UPLOAD'&&<div>
-          <label htmlFor="analysis-file">Tệp mã nguồn hoặc ZIP (tối đa 2 MiB)</label>
+          <label htmlFor="analysis-file">Tệp mã nguồn hoặc ZIP (tối đa 20 MiB)</label>
           <input id="analysis-file" type="file" required
             onChange={e=>setFile(e.target.files?.[0]??null)}/>
           <p>ZIP được kiểm tra path traversal và kích thước giải nén, không giải nén hay chạy trên API.</p>

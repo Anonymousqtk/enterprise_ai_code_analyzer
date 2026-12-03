@@ -108,10 +108,14 @@ class IngestionIntegrationTest {
             "select count(*) from source_ingestion_audit where organization_id=? and project_id=?",
             Integer.class,org,project);
         assertThat(count).isEqualTo(2);
-        Integer stored=jdbc.queryForObject(
-            "select octet_length(content) from source_snapshot where display_name='Example.java'",
-            Integer.class);
-        assertThat(stored).isPositive();
+        String storageKey=jdbc.queryForObject(
+            "select storage_key from source_snapshot where display_name='Example.java'",
+            String.class);
+        assertThat(storageKey).endsWith(".snapshot");
+        Boolean noBlob=jdbc.queryForObject(
+            "select content is null from source_snapshot where display_name='Example.java'",
+            Boolean.class);
+        assertThat(noBlob).isTrue();
     }
     @Test void cannotImportAsViewerOutsiderOrCrossTenant() throws Exception {
         String body="{\"name\":\"A.java\",\"code\":\"class A {}\"}";
@@ -162,6 +166,28 @@ class IngestionIntegrationTest {
             "secret".getBytes());
         mvc.perform(multipart(path(org,project)+"/upload").file(invalid)
             .with(user("owner")).with(csrf())).andExpect(status().isBadRequest());
+    }
+    @Test void zipLargerThanTwoMiBUsesFileBackedQuarantine() throws Exception {
+        byte[] random=new byte[3*1024*1024];
+        new java.util.Random(42).nextBytes(random);
+        java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream();
+        try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(output)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("src/binary.dat"));
+            zip.write(random);
+            zip.closeEntry();
+        }
+        var archive=new MockMultipartFile("file","project.zip","application/zip",
+            output.toByteArray());
+        mvc.perform(multipart(path(org,project)+"/upload").file(archive)
+            .with(user("owner")).with(csrf()))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.kind").value("ZIP"))
+            .andExpect(jsonPath("$.byteCount").value(
+                org.hamcrest.Matchers.greaterThan(2097152)));
+        Integer stored=jdbc.queryForObject(
+            "select count(*) from source_snapshot where kind='ZIP' and content is null and storage_key is not null",
+            Integer.class);
+        assertThat(stored).isEqualTo(1);
     }
     @Test void githubRejectsUnpinnedAndArbitraryHostWithoutNetworking() throws Exception {
         mvc.perform(post(path(org,project)+"/github").with(user("owner")).with(csrf())

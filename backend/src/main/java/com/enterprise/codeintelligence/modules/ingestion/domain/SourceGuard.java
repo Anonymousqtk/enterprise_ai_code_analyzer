@@ -62,6 +62,8 @@ public final class SourceGuard {
         if(value==null||value.length==0||value.length>MAX_BYTES)
             throw bad("Source must contain 1 to 2097152 bytes");
     }
+    public static void checkUploadName(String name) {checkName(name);}
+
     private static void checkName(String name) {
         if(name==null||name.isBlank()||name.length()>180) throw bad("Invalid file name");
         checkPath(name);

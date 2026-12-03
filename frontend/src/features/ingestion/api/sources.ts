@@ -12,7 +12,7 @@ export class SourceApiError extends Error {
   constructor(readonly status: number, detail?: string) {
     super(status===401?'Chưa đăng nhập Keycloak.'
       :status===403?'Không có quyền source:import hoặc project:read cho dự án này.'
-      :status===413?'Mã nguồn vượt quá giới hạn 2 MiB.'
+      :status===413?'Mã nguồn vượt quá giới hạn 20 MiB.'
        :status===400?detail ? 'Đầu vào bị từ chối: ' + detail : 'Đầu vào không hợp lệ (tên tệp, ZIP hoặc commit SHA).'
       :status===502?'Không tải được kho GitHub công khai.'
       :'API trả mã HTTP '+status)
