@@ -33,6 +33,7 @@ export function JavaAnalysisPage(){
       <a href="#p10-actions">Việc cần làm</a>
       <a href="#p10-setup">Thiết lập & chạy</a>
       <a href="#p10-history">Lịch sử</a>
+      <a href="#p10-languages">Ngôn ngữ</a>
       <a href="#p10-evidence">Độ bao phủ</a>
       <a href="#p10-findings">Tín hiệu phát hiện</a>
     </nav>
