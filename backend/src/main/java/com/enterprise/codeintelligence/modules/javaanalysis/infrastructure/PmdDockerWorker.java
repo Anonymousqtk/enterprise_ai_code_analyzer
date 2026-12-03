@@ -63,7 +63,7 @@ public class PmdDockerWorker {
             int gid=((Number)Files.getAttribute(root,"unix:gid")).intValue();
             if(uid==0||gid<0)throw new IOException("Refusing root-owned staging source");
             return uid+":"+gid;
-        }catch(UnsupportedOperationException e){
+        }catch(UnsupportedOperationException|IllegalArgumentException e){
             return "65534:65534"; // Windows Docker Desktop bind-mount mapping
         }
     }
