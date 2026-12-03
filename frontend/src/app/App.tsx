@@ -7,8 +7,9 @@ import { CatalogPage } from '../pages/catalog/CatalogPage'
 import { ProjectsPage } from '../pages/projects/ProjectsPage'
 import { NewAnalysisPage } from '../pages/analysis/NewAnalysisPage'
 import { SourceExplorerPage } from '../pages/explorer/SourceExplorerPage'
+import { PluginCenterPage } from '../pages/plugins/PluginCenterPage'
 
-type Page = 'overview' | 'identity' | 'access' | 'catalog' | 'projects' | 'analysis' | 'explorer'
+type Page = 'overview' | 'identity' | 'access' | 'catalog' | 'projects' | 'analysis' | 'explorer' | 'plugins'
 
 // Resolve the URL consistently for first load, sidebar clicks and browser back/forward.
 export function pageFromHash(hash: string): Page {
@@ -18,6 +19,7 @@ export function pageFromHash(hash: string): Page {
   if (hash === '#projects') return 'projects'
   if (hash === '#analysis') return 'analysis'
   if (hash === '#explorer') return 'explorer'
+  if (hash === '#plugins') return 'plugins'
   return 'overview'
 }
 
@@ -30,6 +32,7 @@ const navigation: NavigationEntry[] = [
   { label: 'Projects', icon: 'layers', href: '#projects', available: true },
   { label: 'Code Analysis', icon: 'scan', href: '#analysis', available: true },
   { label: 'Source Explorer', icon: 'layers', href: '#explorer', available: true },
+  { label: 'Plugin Center', icon: 'settings', href: '#plugins', available: true },
   { label: 'Security Center', icon: 'shield', href: '#roadmap', available: false },
   { label: 'Dependency Explorer', icon: 'layers', href: '#roadmap', available: false },
   { label: 'Reports', icon: 'file', href: '#roadmap', available: false },
@@ -76,20 +79,20 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-orb" aria-hidden="true" />
-          <div><strong>Foundation release</strong><small>Phase P07 · v0.7.0</small></div>
+          <div><strong>Foundation release</strong><small>Phase P08 · v0.8.0</small></div>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)}
             aria-label="Toggle navigation" aria-expanded={menuOpen}>☰</button>
-          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : currentPage === 'projects' ? 'Projects' : currentPage === 'analysis' ? 'New Analysis' : currentPage === 'explorer' ? 'Source Explorer' : 'Application Overview'}</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{currentPage === 'identity' ? 'Identity & Authentication' : currentPage === 'access' ? 'Role & Permissions' : currentPage === 'catalog' ? 'Catalog Management' : currentPage === 'projects' ? 'Projects' : currentPage === 'analysis' ? 'New Analysis' : currentPage === 'explorer' ? 'Source Explorer' : currentPage === 'plugins' ? 'Plugin Center' : 'Application Overview'}</strong></div>
           <div className="topbar-right">
-            <span className="phase-chip">P07 SOURCE EXPLORER</span>
+            <span className="phase-chip">P08 PLUGIN CENTER</span>
             <span className="user-avatar" aria-label="Public preview without authentication">P1</span>
           </div>
         </header>
-        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : currentPage === 'projects' ? <ProjectsPage /> : currentPage === 'analysis' ? <NewAnalysisPage /> : currentPage === 'explorer' ? <SourceExplorerPage /> : <DashboardPage />}
+        {currentPage === 'identity' ? <IdentityPage /> : currentPage === 'access' ? <RolePermissionPage /> : currentPage === 'catalog' ? <CatalogPage /> : currentPage === 'projects' ? <ProjectsPage /> : currentPage === 'analysis' ? <NewAnalysisPage /> : currentPage === 'explorer' ? <SourceExplorerPage /> : currentPage === 'plugins' ? <PluginCenterPage /> : <DashboardPage />}
       </div>
     </div>
   )
