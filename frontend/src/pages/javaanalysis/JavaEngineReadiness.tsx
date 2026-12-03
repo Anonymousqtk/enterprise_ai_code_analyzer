@@ -57,7 +57,9 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
             ?'Chỉ AST bước đầu; chưa phải Deep Scan':data.scanReadiness}</small>
         </div>
         <div className="p10-engine-grid">
-          {data.engines.map(engine=><article className="p10-engine-item" key={engine.id}>
+          {data.engines.filter(engine=>engine.status==='IMPLEMENTED_LIMITED'
+            ||engine.status==='EXPERIMENTAL_OPT_IN').map(engine=>
+            <article className="p10-engine-item" key={engine.id}>
             <div className="p10-engine-item-top">
               <strong>{engine.name}</strong>
               <span className={'p10-tag '+(engine.status==='IMPLEMENTED_LIMITED'
@@ -72,9 +74,23 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
             <EngineActivationGuide engine={engine}/>
           </article>)}
         </div>
-        <p className="p10-engine-note">Để được đánh giá toàn diện, cần engine bảo mật
-          theo luồng dữ liệu, phân tích bytecode, kiểm tra kiến trúc và đối soát
-          dependency. Công cụ chưa tích hợp tuyệt đối không được tính vào tỷ lệ hoàn thành.</p>
+        <details className="p10-engine-pending">
+          <summary>{pending.length} engine chưa tích hợp · Xem điều kiện triển khai</summary>
+          <div className="p10-engine-pending-list">
+            {data.engines.filter(engine=>engine.status==='NOT_INTEGRATED'
+              ||engine.status==='FUTURE_PHASE').map(engine=>
+              <div className="p10-engine-pending-row" key={engine.id}>
+                <div>
+                  <strong>{engine.name}</strong>
+                  <small>{engine.phase} · {engine.limitation}</small>
+                </div>
+                <span className="p10-tag p10-tag--muted">{statusLabel[engine.status]}</span>
+                <EngineActivationGuide engine={engine}/>
+              </div>)}
+          </div>
+        </details>
+        <p className="p10-engine-footnote">Deep Scan chưa hoàn tất: các engine đang thiếu
+          không được tính vào độ bao phủ đã xác minh.</p>
       </>}
   </section>
 }
