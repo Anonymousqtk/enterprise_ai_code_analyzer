@@ -1,6 +1,8 @@
 package com.enterprise.codeintelligence.modules.javaanalysis.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -135,8 +137,7 @@ class JavaAnalysisIntegrationTest {
         mvc.perform(get(base(org)+"/runs/"+run+"/findings").with(actor("viewer")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(3))
-            .andExpect(content().string(org.hamcrest.Matchers.not(
-                org.hamcrest.Matchers.containsString("secret-value-123"))));
+            .andExpect(content().string(not(containsString("secret-value-123"))));
         assertThat(jdbc.queryForObject("select count(*) from java_analysis_finding",
             Integer.class)).isEqualTo(3);
     }
