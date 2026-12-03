@@ -46,7 +46,10 @@ export function JavaAnalysisPage(){
 
     <section id="p10-overview">
       <AnalysisSummary hasProject={isUuid(w.project)} hasSnapshot={isUuid(w.snapshot)}
-        indexed={!!w.index} hasPolicy={!!w.selectedProfile}
+        indexed={!!w.index}
+        javaFilesIndexed={w.index?.languages.filter(lang=>lang.language==='Java')
+          .reduce((sum,lang)=>sum+lang.files,0)}
+        hasPolicy={!!w.selectedProfile}
         indexLoading={w.indexLoading} evidenceLoading={w.evidenceLoading}
         run={w.currentRun} coverage={w.coverage} findings={w.findings}/>
     </section>
