@@ -42,7 +42,7 @@ export function PmdEnginePanel({org,project,snapshot,javaCount}:{
     return ()=>controller.abort()
   },[org,project,selected,ready])
   async function start(){
-    if(!ready||!isUuid(snapshot)||!config?.enabled||busy)return
+    if(!ready||!isUuid(snapshot)||!config?.ready||busy)return
     setBusy(true);setError('');setNotice('')
     try{
       const run=await api.startPmd(org,project,snapshot)
@@ -62,17 +62,17 @@ export function PmdEnginePanel({org,project,snapshot,javaCount}:{
       <p>Phân tích các nhóm error-prone, thiết kế, hiệu năng, concurrency và bảo mật.
         Kết quả được lưu riêng, chưa liên kết Policy P09 hoặc phân tích taint liên phương thức.</p>
     </div><span className={'p10-tag '+(config?.enabled?'p10-tag--ok':'p10-tag--warn')}>
-      {config?.enabled?'Được phép chạy':'Chưa cấu hình worker'}</span></div>
+      {config?.ready?'Sẵn sàng chạy':config?.enabled?'Docker chưa sẵn sàng':'Chưa cấu hình worker'}</span></div>
     {loading?<p className="p10-muted">Đang kiểm tra worker…</p>:
       <div className="p10-pmd-toolbar">
         <div className="p10-readiness">
-          <strong>{config?.enabled?'PMD Docker đã cấu hình':'PMD chưa sẵn sàng'}</strong>
+          <strong>{config?.ready?'PMD Docker đã sẵn sàng':'PMD chưa sẵn sàng'}</strong>
           <small>{config?.enabled
             ?'Worker dùng Docker không mạng, image được ghim digest; kiểm chứng kết quả sau mỗi lần chạy.'
             :'Quản trị viên cần bật P10_PMD_ENABLED và cấu hình P10_PMD_IMAGE có digest.'}</small>
         </div>
         <button type="button" className="p10-primary" disabled={!config?.enabled||
-          !isUuid(snapshot)||javaCount===0||busy} onClick={()=>void start()}>
+          !config?.ready||!isUuid(snapshot)||javaCount===0||busy} onClick={()=>void start()}>
           {busy?'Đang chạy PMD…':'Phân tích bằng PMD'}
         </button>
       </div>}
