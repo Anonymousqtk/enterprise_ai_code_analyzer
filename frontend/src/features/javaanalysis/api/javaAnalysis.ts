@@ -78,3 +78,34 @@ export async function startPmd(org:string,project:string,snapshotId:string){
     headers:{'Content-Type':'application/json',...await csrfHeader()},
     body:JSON.stringify({snapshotId})})
 }
+
+export type SourceEngineId='checkstyle'|'semgrep'
+export type SourceEngineConfig={
+  enabled:boolean;ready:boolean;reasonCode:string;nextStep:string;limitation:string
+}
+export type SourceEngineRun={
+  id:string;snapshotId:string;snapshotSha256:string;engineId:SourceEngineId;
+  engineVersion:string;status:'SUCCEEDED'|'FAILED'|'TIMED_OUT';
+  javaFiles:number;evidenceFiles:number;findingCount:number;
+  failureReason:string|null;createdAt:string
+}
+export type SourceEngineFinding={
+  id:string;ruleCode:string;path:string;lineNumber:number;priority:number;
+  description:string;evidenceKind:string
+}
+const sourceEngine=(org:string,project:string,engine:SourceEngineId)=>
+  base(org,project)+'/source-engines/'+engine
+export const sourceEngineConfig=(org:string,project:string,engine:SourceEngineId,signal?:AbortSignal)=>
+  request<SourceEngineConfig>(sourceEngine(org,project,engine)+'/config',{signal})
+export const sourceEngineRuns=(org:string,project:string,engine:SourceEngineId,signal?:AbortSignal)=>
+  request<SourceEngineRun[]>(sourceEngine(org,project,engine)+'/runs',{signal})
+export const sourceEngineFindings=(org:string,project:string,engine:SourceEngineId,
+  runId:string,signal?:AbortSignal)=>
+  request<SourceEngineFinding[]>(sourceEngine(org,project,engine)+'/runs/'+
+    encodeURIComponent(runId)+'/findings',{signal})
+export async function startSourceEngine(org:string,project:string,
+  engine:SourceEngineId,snapshotId:string){
+  return request<SourceEngineRun>(sourceEngine(org,project,engine)+'/runs',{
+    method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},
+    body:JSON.stringify({snapshotId})})
+}
