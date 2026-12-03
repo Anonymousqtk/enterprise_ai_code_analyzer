@@ -56,3 +56,13 @@ test('P10 evidence and finding filters never infer safety from zero findings',()
   assert.match(review,/setSeverity/)
   assert.match(review,/không có nghĩa dự án không có lỗi/)
 })
+
+const language=readFileSync(new URL('../src/pages/javaanalysis/LanguageScope.tsx',import.meta.url),'utf8')
+test('P10 UX displays real language distribution without misleading quality percentages',()=>{
+  assert.match(language,/index\?\.languages/)
+  assert.match(language,/lang\.files/)
+  assert.match(language,/role="meter"/)
+  assert.match(language,/không phải phần trăm chất lượng hoặc độ an toàn/)
+  assert.match(page,/LanguageScope/)
+  assert.match(page,/p10-languages/)
+})
