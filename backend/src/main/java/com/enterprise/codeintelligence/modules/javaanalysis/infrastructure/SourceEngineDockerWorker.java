@@ -99,7 +99,7 @@ public class SourceEngineDockerWorker {
                 // The staging folder contains only attested Java files. Do not let
                 // Semgrep's default ignore list silently skip test/build directories.
                 Files.writeString(dir.resolve(".semgrepignore"),
-                    "# P10 sealed Java snapshot: no implicit path exclusions.\\n",
+                    "# P10 sealed Java snapshot: no implicit path exclusions.\n",
                     StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);
             }
             String uid=user(dir);
