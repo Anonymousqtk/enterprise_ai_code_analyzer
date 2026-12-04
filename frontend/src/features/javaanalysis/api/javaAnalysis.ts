@@ -125,7 +125,8 @@ export type ExternalEngineId='sonarqube'|'dependency-check'
 export type ExternalEngineConfig={ready:boolean;reason:string;limitation:string}
 export type ExternalEngineRun={
   id:string;snapshotId:string;engineId:ExternalEngineId;
-  status:'EXTERNAL_UNVERIFIED';findingCount:number;createdAt:string
+  status:'EXTERNAL_UNVERIFIED'|'SUCCEEDED_LIMITED'|'BLOCKED'|'FAILED'|'TIMED_OUT';
+  findingCount:number;createdAt:string;artifactCount:number;failureReason:string|null
 }
 export type ExternalEngineFinding={rule:string;path:string;severity:string;kind:string}
 const externalEngine=(org:string,project:string,engine:ExternalEngineId)=>
@@ -148,4 +149,10 @@ export async function importDependencyCheck(org:string,project:string,snapshotId
   return request<ExternalEngineRun>(externalEngine(org,project,'dependency-check')+
     '/imports?snapshotId='+encodeURIComponent(snapshotId),{
     method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},body:report})
+}
+
+export async function runDependencyCheck(org:string,project:string,snapshotId:string){
+  return request<ExternalEngineRun>(externalEngine(org,project,'dependency-check')+'/runs',{
+    method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},
+    body:JSON.stringify({snapshotId})})
 }
