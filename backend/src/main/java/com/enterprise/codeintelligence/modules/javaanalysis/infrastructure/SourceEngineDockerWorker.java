@@ -96,6 +96,11 @@ public class SourceEngineDockerWorker {
                 try(var rules=new ClassPathResource("java-analysis/P10_SEMGREP_JAVA_RULES.yml").getInputStream()){
                     Files.copy(rules,dir.resolve("p10-semgrep.yml"));
                 }
+                // The staging folder contains only attested Java files. Do not let
+                // Semgrep's default ignore list silently skip test/build directories.
+                Files.writeString(dir.resolve(".semgrepignore"),
+                    "# P10 sealed Java snapshot: no implicit path exclusions.\\n",
+                    StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);
             }
             String uid=user(dir);
             List<String> cmd=new ArrayList<>(List.of("docker","run","--rm","--name",container,
