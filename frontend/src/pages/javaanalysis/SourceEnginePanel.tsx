@@ -22,6 +22,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
   const [running,setRunning]=useState(false)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
+  const [visibleCount,setVisibleCount]=useState(25)
   const active=isUuid(org)&&isUuid(project)
   useEffect(()=>{
     const controller=new AbortController()
@@ -43,6 +44,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
   },[history,snapshot])
   useEffect(()=>{
     const controller=new AbortController()
+    setVisibleCount(25)
     setFindings([])
     if(!runId||!active)return
     api.sourceEngineFindings(org,project,engine,runId,controller.signal)
@@ -75,6 +77,18 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     :config?.reasonCode==='DISABLED'?'Chưa bật'
     :config?.reasonCode==='IMAGE_NOT_LOCAL'?'Thiếu Docker image':'Cần cấu hình'
   const latest=history.find(item=>item.snapshotId===snapshot)
+  const errors:Record<string,string>={
+    CHECKSTYLE_XML_MISSING:'Checkstyle không trả báo cáo XML hợp lệ. Kiểm tra JAR và Docker.',
+    CHECKSTYLE_UNEXPECTED_STDOUT:'Kết quả Checkstyle có dữ liệu ngoài báo cáo XML chuẩn.',
+    CHECKSTYLE_XML_MALFORMED:'Báo cáo Checkstyle không đọc được. Cần kiểm tra cấu hình JAR.',
+    CHECKSTYLE_EXIT_COUNT_MISMATCH:'Số lỗi trong báo cáo không khớp mã kết thúc Checkstyle.',
+    CHECKSTYLE_ERROR_COUNT_MISMATCH:'Tổng số lỗi của Checkstyle không khớp nội dung XML.',
+    REPORT_TOO_MANY_FINDINGS:'Số cảnh báo vượt giới hạn 5.000; chưa thể xác nhận quét hoàn tất.',
+    REPORT_TOO_LARGE:'Báo cáo quá lớn (giới hạn 8 MB); cần chia đợt phân tích.',
+    REPORT_UNKNOWN_FILE:'Checkstyle báo file không khớp snapshot Java đã chọn.',
+    CHECKSTYLE_LINE_MISSING:'Báo cáo có cảnh báo thiếu số dòng; chưa thể xác minh vị trí.',
+    ENGINE_EXIT_1:'Engine trả lỗi thực thi; kiểm tra image và cấu hình worker.'
+  }
   return <section id={'p10-'+engine} className="panel p10-source-card"
     aria-labelledby={'p10-'+engine+'-title'}>
     <div className="p10-source-top">
@@ -109,7 +123,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     <details className="p10-source-details">
       <summary>Chi tiết, cấu hình và lịch sử <span aria-hidden="true">⌄</span></summary>
       <div className="p10-source-detail-body">
-        <p className="p10-source-explanation">{config?.limitation||'Chưa có dữ liệu năng lực engine.'}</p>
+        <p className="p10-source-explanation"><strong>Phạm vi phân tích (không phải lỗi):</strong> {config?.limitation||'Chưa có dữ liệu năng lực engine.'}</p>
         {!config?.ready&&<p className="p10-source-explanation">
           <strong>Cần làm:</strong> {config?.nextStep||'Kiểm tra backend.'}
           {config&&<small> Mã: {config.reasonCode}</small>}
@@ -123,6 +137,9 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
             </option>)}
         </select>
         {chosen&&<>
+          {chosen.status!=='SUCCEEDED'&&chosen.failureReason&&<p className="p10-source-feedback p10-source-feedback--error" role="alert">
+            <strong>Nguyên nhân thất bại:</strong> {errors[chosen.failureReason]||'Không thể phân tích báo cáo. Mã lỗi: '+chosen.failureReason}
+          </p>}
           <div className="p10-source-run-meta">
             <strong>{chosen.status}</strong>
             <span>{chosen.findingCount} tín hiệu · {chosen.evidenceFiles}/{chosen.javaFiles} file xuất hiện trong báo cáo</span>
@@ -130,7 +147,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
           </div>
           <div className="p10-table-scroll"><table className="p10-table">
             <thead><tr><th>Quy tắc</th><th>Ưu tiên</th><th>File / dòng</th><th>Gợi ý</th></tr></thead>
-            <tbody>{findings.map(item=><tr key={item.id}>
+            <tbody>{findings.slice(0,visibleCount).map(item=><tr key={item.id}>
               <td><strong>{item.ruleCode}</strong></td>
               <td>{item.priority}/5</td><td><code>{item.path}:{item.lineNumber}</code></td>
               <td>{item.description}</td>
@@ -139,6 +156,10 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
               Chưa có tín hiệu trong báo cáo; không chứng minh mã nguồn an toàn.
             </td></tr>}</tbody>
           </table></div>
+          {visibleCount<findings.length&&<button type="button" className="p10-pmd-more"
+            onClick={()=>setVisibleCount(count=>count+25)}>
+            Xem thêm 25 cảnh báo · Đã hiện {Math.min(visibleCount,findings.length)}/{findings.length}
+          </button>}
           <p className="p10-source-note">Số file được nêu trong báo cáo KHÔNG phải chứng nhận toàn bộ mã Java đã được phân tích.</p>
         </>}
       </div>
