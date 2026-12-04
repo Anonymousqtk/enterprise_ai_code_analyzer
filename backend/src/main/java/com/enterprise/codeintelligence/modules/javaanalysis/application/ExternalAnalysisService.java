@@ -16,6 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Profile("rbac")
 public class ExternalAnalysisService {
+    private static final java.util.concurrent.Semaphore DEPENDENCY_SLOT=
+        new java.util.concurrent.Semaphore(1);
     public record Config(boolean ready,String reason,String limitation){}
     private final AuthorizationGate gate;
     private final AuthenticatedIdentity identities;
@@ -55,12 +57,16 @@ public class ExternalAnalysisService {
         var indexed=requiredIndex(org,project,snapshot);
         var principal=identities.resolve(actor);
         if(principal==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        if(!DEPENDENCY_SLOT.tryAcquire())throw new ResponseStatusException(
+            HttpStatus.TOO_MANY_REQUESTS,"DEPENDENCY_WORKER_BUSY");
         DependencyCheckDockerWorker.Outcome outcome;
-        try{outcome=dependency.execute(org,project,snapshot);}
-        catch(java.io.IOException e){
-            outcome=new DependencyCheckDockerWorker.Outcome(
-                "FAILED","DEPENDENCY_STAGING_FAILED",0,List.of());
-        }
+        try{
+            try{outcome=dependency.execute(org,project,snapshot);}
+            catch(java.io.IOException|RuntimeException e){
+                outcome=new DependencyCheckDockerWorker.Outcome(
+                    "FAILED","DEPENDENCY_WORKER_UNAVAILABLE",0,List.of());
+            }
+        }finally{DEPENDENCY_SLOT.release();}
         UUID id=UUID.randomUUID();
         var result=outcome;
         return tx.execute(transaction->{
