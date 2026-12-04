@@ -137,7 +137,7 @@ export function JavaAnalysisPage(){
 
     {runningScans.filter(item=>activeTab!=='tools'||item.engine!==selectedTool)
       .map(item=><div className="p10-scan-floating" key={item.engine}>
-        <ScanProgress state={item} now={scanProgress.clock} compact/>
+        <ScanProgress state={item} compact/>
         <button type="button" className="p10-scan-open-tool" onClick={()=>{
           setSelectedTool(item.engine);setActiveTab('tools')
         }}>Mở công cụ</button>
@@ -180,7 +180,7 @@ export function JavaAnalysisPage(){
               Xem các vấn đề đã phát hiện
             </button>}
           </div>
-          <ScanProgress state={selectedProgress} now={scanProgress.clock}/>
+          <ScanProgress state={selectedProgress}/>
           {selectedTool==='java-ast'&&<div id="p10-config" className="p10-tool-ast">
             <div className="p10-tool-detail-head">
               <div><span className="micro-label">JAVA PARSER · AST</span>
