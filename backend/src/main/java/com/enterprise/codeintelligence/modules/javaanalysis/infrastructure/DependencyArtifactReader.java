@@ -42,7 +42,7 @@ public class DependencyArtifactReader {
         Files.write(destination.resolve(filename),bytes,StandardOpenOption.CREATE_NEW);
         return new Staged(1,bytes.length);
     }
-    private static Staged fromZip(byte[] data,Path dest)throws IOException{
+    static Staged fromZip(byte[] data,Path dest)throws IOException{
         int entries=0,count=0;long sum=0;
         Set<String> accepted=new HashSet<>();
         byte[] buffer=new byte[8192];
