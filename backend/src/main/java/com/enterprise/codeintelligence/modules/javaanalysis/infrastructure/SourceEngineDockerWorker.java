@@ -136,10 +136,22 @@ public class SourceEngineDockerWorker {
             // Unlike Semgrep, Checkstyle returns the number of audit errors (capped at 255).
             // It can append a short audit footer after XML; parse the XML *before* classifying
             // a nonzero Checkstyle exit as an execution failure.
-            if(!checkstyle&&exit!=0)return fail("FAILED","ENGINE_EXIT_"+exit);
+            if(!checkstyle&&exit!=0){
+                if(Files.size(report)<=8_000_000){
+                    try{
+                        SourceEngineReportParser.semgrep(
+                            Files.readString(report,StandardCharsets.UTF_8),json,
+                            sourcePaths(source));
+                    }catch(SourceEngineReportParser.InvalidReport invalid){
+                        return fail("FAILED",invalid.code());
+                    }catch(RuntimeException invalid){
+                        return fail("FAILED","SEMGREP_REPORT_INVALID");
+                    }
+                }
+                return fail("FAILED","SEMGREP_ENGINE_EXIT_"+exit);
+            }
             if(Files.size(report)>8_000_000)return fail("FAILED","REPORT_TOO_LARGE");
-            Set<String> paths=new HashSet<>();
-            source.forEach(f->paths.add(f.path()));
+            Set<String> paths=sourcePaths(source);
             try{
                 String body=Files.readString(report,StandardCharsets.UTF_8);
                 var parsed=checkstyle?
@@ -151,8 +163,8 @@ public class SourceEngineDockerWorker {
                     parsed.evidenceFiles(),parsed.findings());
             }catch(SourceEngineReportParser.InvalidReport invalid){
                 return fail("FAILED",invalid.code());
-            }catch(IllegalArgumentException invalid){
-                return fail("FAILED","INVALID_ENGINE_REPORT");
+            }catch(RuntimeException invalid){
+                return fail("FAILED",checkstyle?"CHECKSTYLE_REPORT_INVALID":"SEMGREP_REPORT_INVALID");
             }
         }catch(InterruptedException ex){
             Thread.currentThread().interrupt();removeContainer(container);
@@ -160,6 +172,11 @@ public class SourceEngineDockerWorker {
         }finally{
             Files.deleteIfExists(report);Files.deleteIfExists(errors);
         }
+    }
+    private static Set<String> sourcePaths(List<JavaSourceReader.JavaFile> source){
+        Set<String> paths=new HashSet<>();
+        source.forEach(file->paths.add(file.path()));
+        return paths;
     }
     static boolean checkstyleExitMatches(int code,int errors){
         return errors>=0&&code==Math.min(255,errors);
