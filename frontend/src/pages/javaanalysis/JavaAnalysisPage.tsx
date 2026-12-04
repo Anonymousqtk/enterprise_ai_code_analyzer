@@ -14,6 +14,7 @@ import { EngineActivationGuide } from './EngineActivationGuide'
 import { PmdEnginePanel } from './PmdEnginePanel'
 import { SourceEnginePanel } from './SourceEnginePanel'
 import { FindingsReview } from './FindingsReview'
+import { ScanProgress,useScanRunProgress,type RunEngine } from './ScanRunProgress'
 import './java-analysis.css'
 
 type WorkspaceTab='issues'|'tools'|'coverage'|'history'
@@ -29,6 +30,8 @@ export function JavaAnalysisPage(){
   const [activeTab,setActiveTab]=useState<WorkspaceTab>('issues')
   const [selectedTool,setSelectedTool]=useState('java-ast')
   const [selectedEngine,setSelectedEngine]=useState<EngineCapability|null>(null)
+  const scanProgress=useScanRunProgress()
+  const scanScope=[w.org,w.project,w.snapshot].join('|')
   const javaCount=(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
     .filter(lang=>lang.language==='Java').reduce((sum,lang)=>sum+lang.files,0)??0
   const combined=useUnifiedJavaIssues(w.org,w.project,w.snapshot,
@@ -65,6 +68,27 @@ export function JavaAnalysisPage(){
     setActiveTab(tabs[next].id)
     document.getElementById('p10-tab-'+tabs[next].id)?.focus()
   }
+  async function runAst(){
+    const scope=scanScope
+    if(scanProgress.running('java-ast',scope)||w.running)return
+    scanProgress.start('java-ast',scope)
+    try{
+      const result=await w.execute()
+      scanProgress.finish('java-ast',scope,!result?'error':
+        result.status==='COMPLETE'?'success':'partial',
+        !result?'Không thể hoàn tất lượt phân tích. Kiểm tra thông báo lỗi ở trên.':
+        result.status==='COMPLETE'?'Đã kiểm tra '+result.scannedFiles+' file Java trong phạm vi AST.':
+          'Đã quét '+result.scannedFiles+'/'+result.javaFiles+
+            ' file Java. Có giới hạn hoặc quy tắc chưa thực thi; xem Độ bao phủ.')
+    }catch(error){
+      scanProgress.finish('java-ast',scope,'error',
+        error instanceof Error?error.message:'Không thể hoàn tất lượt phân tích AST.')
+    }
+  }
+  const scanKeys:RunEngine[]=['java-ast','pmd-java','checkstyle','semgrep']
+  const runningScans=scanProgress.inScope(scanScope).filter(item=>item.status==='running')
+  const selectedProgress=scanKeys.includes(selectedTool as RunEngine)
+    ?scanProgress.get(selectedTool as RunEngine,scanScope):undefined
   const tabId='p10-tab-'+activeTab
 
   return <main className="dashboard p10-page p10-page--remediation p10-page--focused" id="main"
@@ -111,6 +135,14 @@ export function JavaAnalysisPage(){
         onNavigate={navigateAction}/>
     </section>
 
+    {runningScans.filter(item=>activeTab!=='tools'||item.engine!==selectedTool)
+      .map(item=><div className="p10-scan-floating" key={item.engine}>
+        <ScanProgress state={item} now={scanProgress.clock} compact/>
+        <button type="button" className="p10-scan-open-tool" onClick={()=>{
+          setSelectedTool(item.engine);setActiveTab('tools')
+        }}>Mở công cụ</button>
+      </div>)}
+
     <nav className="p10-workspace-tabs" role="tablist" onKeyDown={handleTabKeys}
       aria-label="Không gian làm việc Java Analysis">
       {tabs.map(tab=><button key={tab.id} type="button" role="tab"
@@ -148,6 +180,7 @@ export function JavaAnalysisPage(){
               Xem các vấn đề đã phát hiện
             </button>}
           </div>
+          <ScanProgress state={selectedProgress} now={scanProgress.clock}/>
           {selectedTool==='java-ast'&&<div id="p10-config" className="p10-tool-ast">
             <div className="p10-tool-detail-head">
               <div><span className="micro-label">JAVA PARSER · AST</span>
@@ -159,17 +192,23 @@ export function JavaAnalysisPage(){
             <ProjectSetup orgs={w.orgs} projects={w.projectList} sources={w.sources}
               policies={w.profileList} org={w.org} project={w.project} snapshot={w.snapshot}
               profile={w.profile} index={w.index} indexLoading={w.indexLoading}
-              loading={w.loading} running={w.running} onOrg={w.setOrg}
+              loading={w.loading} running={w.running||scanProgress.running('java-ast',scanScope)} onOrg={w.setOrg}
               onProject={w.setProject} onSnapshot={w.setSnapshot}
-              onProfile={w.setProfile} onRun={()=>void w.execute()}
+              onProfile={w.setProfile} onRun={()=>void runAst()}
               onReload={w.reload} onRetryOrgs={w.reloadOrganizations}/>
           </div>}
           {selectedTool==='pmd-java'&&
             <PmdEnginePanel org={w.org} project={w.project} snapshot={w.snapshot}
-              javaCount={javaCount} onRunComplete={w.reload}/>}
+              javaCount={javaCount} onRunComplete={w.reload}
+              scanRunning={scanProgress.running('pmd-java',scanScope)}
+              onScanStart={()=>scanProgress.start('pmd-java',scanScope)}
+              onScanFinish={(outcome,detail)=>scanProgress.finish('pmd-java',scanScope,outcome,detail)}/>}
           {(selectedTool==='checkstyle'||selectedTool==='semgrep')&&
             <SourceEnginePanel engine={selectedTool} org={w.org} project={w.project}
-              snapshot={w.snapshot} javaCount={javaCount} onRunComplete={w.reload}/>}
+              snapshot={w.snapshot} javaCount={javaCount} onRunComplete={w.reload}
+              scanRunning={scanProgress.running(selectedTool,scanScope)}
+              onScanStart={()=>scanProgress.start(selectedTool,scanScope)}
+              onScanFinish={(outcome,detail)=>scanProgress.finish(selectedTool,scanScope,outcome,detail)}/>}
           {selectedTool!=='java-ast'&&selectedTool!=='pmd-java'&&
             selectedTool!=='checkstyle'&&selectedTool!=='semgrep'&&
             <div className="p10-tool-coming-soon">
