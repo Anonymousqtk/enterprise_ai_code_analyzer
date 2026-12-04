@@ -36,7 +36,7 @@ const instructions:Record<string,{purpose:string;requirement:string;step:string}
   sonarqube:{
     purpose:'Quality Gate và danh mục issues trên SonarQube Server.',
     requirement:'Máy chủ, URL, token có quyền, project key và bản phân tích Java.',
-    step:'Cần cấu hình SonarQube Server trước khi phát triển connector P10.2-E.'},
+    step:'Đã có adapter đồng bộ issues từ server. Cấu hình P10_SONAR_URL, TOKEN, PROJECT_KEY và SNAPSHOT_SHA256 ở backend; không chạy scanner trong nền.'},
   openrewrite:{
     purpose:'Đề xuất refactor hoặc tạo bản vá có thể kiểm duyệt.',
     requirement:'Recipe, build/context đáng tin cậy, test và người duyệt patch.',
@@ -44,7 +44,7 @@ const instructions:Record<string,{purpose:string;requirement:string;step:string}
   'dependency-check':{
     purpose:'Kiểm tra thư viện có CVE.',
     requirement:'Dependency graph, advisory database và cập nhật dữ liệu.',
-    step:'Thuộc P15, không phải tiêu chí đã triển khai của P10.'},
+    step:'Có adapter nhập JSON báo cáo đã chạy từ công cụ bên ngoài. Chưa có worker hoặc NVD update tự động; nghiệm thu P15 riêng.'},
   cyclonedx:{
     purpose:'Xuất SBOM và chuỗi cung ứng phần mềm.',
     requirement:'Dependency graph/build manifests và phiên bản CycloneDX.',
@@ -58,8 +58,10 @@ export function EngineActivationGuide({engine}:{engine:EngineCapability}){
     <p><strong>Chức năng:</strong> {guide.purpose}</p>
     <p><strong>Điều kiện:</strong> {guide.requirement}</p>
     <p><strong>Thực hiện:</strong> {guide.step}</p>
-    {(engine.id==='checkstyle'||engine.id==='semgrep')&&
-      <a className="p10-action-link" href="https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P10_ALL_ENGINES_WINDOWS.md"
+    {(engine.id==='checkstyle'||engine.id==='semgrep'||engine.id==='sonarqube'||engine.id==='dependency-check')&&
+      <a className="p10-action-link" href={engine.id==='sonarqube'||engine.id==='dependency-check'
+          ?'https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P10_SONAR_OWASP_INTEGRATION.md'
+          :'https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P10_ALL_ENGINES_WINDOWS.md'}
         target="_blank" rel="noopener noreferrer">Hướng dẫn thiết lập trên Windows</a>}
   </details>
 }
