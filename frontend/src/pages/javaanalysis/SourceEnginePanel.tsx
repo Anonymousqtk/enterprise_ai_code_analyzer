@@ -82,7 +82,10 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
   const errors:Record<string,string>={
     INVALID_ENGINE_REPORT:'Lượt chạy cũ gặp lỗi xử lý báo cáo; hãy chạy lại bằng backend mới.',
     CHECKSTYLE_REPORT_INVALID:'Báo cáo Checkstyle không vượt qua bước kiểm tra định dạng. Hãy kiểm tra engine và cấu hình.',
-    REPORT_FINDING_INVALID:'Engine trả về cảnh báo thiếu thông tin định vị hoặc tên rule hợp lệ.',
+    REPORT_FINDING_INVALID:'Lượt quét cũ có finding không hợp lệ. Hãy cập nhật backend và chạy lượt mới.',
+    CHECKSTYLE_RULE_INVALID:'Checkstyle trả tên quy tắc không hợp lệ; cần kiểm tra cấu hình rules hoặc phiên bản JAR.',
+    SEMGREP_RULE_INVALID:'Semgrep trả mã quy tắc không hợp lệ; cần kiểm tra bộ local rules.',
+    SEMGREP_LINE_INVALID:'Semgrep trả cảnh báo thiếu số dòng hợp lệ trong báo cáo JSON.',
     SEMGREP_JSON_MALFORMED:'Semgrep không xuất JSON hợp lệ. Kiểm tra phiên bản image và lỗi thực thi.',
     SEMGREP_SCHEMA_INVALID:'Báo cáo Semgrep thiếu cấu trúc results/errors theo hợp đồng.',
     SEMGREP_SCAN_ERRORS:'Semgrep trả về lỗi trong quá trình phân tích. Kiểm tra rules cục bộ và Java source.',
