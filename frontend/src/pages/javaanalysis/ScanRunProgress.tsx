@@ -79,7 +79,7 @@ export function ScanProgress({state,now,compact=false}:{
     <div className={'p10-scan-progress-track'+(pending?' is-indeterminate':'')}
       role="progressbar" aria-label={'Tiến độ '+engineName[state.engine]}
       aria-valuemin={0} aria-valuemax={100}
-      aria-valuenow={pending?undefined:100}
+      aria-valuenow={state.status==='success'?100:undefined}
       aria-valuetext={pending?'Đang xử lý; chưa có tỷ lệ hoàn thành từ máy chủ':
         statusText[state.status]}>
       <div className="p10-scan-progress-fill"/>
