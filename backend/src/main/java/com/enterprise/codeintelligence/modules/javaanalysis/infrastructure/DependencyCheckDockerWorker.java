@@ -69,10 +69,11 @@ public class DependencyCheckDockerWorker {
                 "--tmpfs=/tmp:rw,nosuid,size=256m",
                 "--mount","type=bind,source="+scan+",target=/scan,readonly",
                 "--mount","type=bind,source="+output+",target=/report",
-                "--mount","type=bind,source="+database+",target=/data,readonly",
+                "--mount","type=bind,source="+database+",target=/data",
                 "--entrypoint","/usr/share/dependency-check/bin/dependency-check.sh",
                 image,"--scan","/scan","--out","/report","--format","JSON",
-                "--data","/data","--noupdate","--disableNodeJS","--disableAssembly"));
+                "--data","/data","--noupdate","--disableCentral","--disableOssIndex",
+                "--disableHostedSuppressions","--disableNodeJS","--disableAssembly"));
             var outcome=run(cmd,output,container,staged.artifacts());
             return outcome;
         }finally{
