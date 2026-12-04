@@ -92,6 +92,10 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
       {busy?'Đang chạy, chờ kết quả engine…':sonar?'Đồng bộ SonarQube':
         scanMode==='scan'?'Chạy OWASP Dependency-Check':'Nhập báo cáo JSON'}
     </button>
+    {busy&&<div role="status" aria-live="polite">
+      <progress aria-label="OWASP / SonarQube đang xử lý"/>
+      <span>Đang xử lý bằng engine; chưa có phần trăm chính xác từ công cụ.</span>
+    </div>}
     {error&&<p role="alert" className="p10-source-feedback p10-source-feedback--error">{error}</p>}
     {message&&<p role="status" className="p10-source-feedback">{message}</p>}
     <details className="p10-source-details">
