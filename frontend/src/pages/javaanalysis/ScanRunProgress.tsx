@@ -29,13 +29,6 @@ const formatDuration=(ms:number)=>{
  */
 export function useScanRunProgress(){
   const [entries,setEntries]=useState<Record<string,ScanState>>({})
-  const [clock,setClock]=useState(()=>Date.now())
-  const active=Object.values(entries).some(item=>item.status==='running')
-  useEffect(()=>{
-    if(!active)return
-    const timer=window.setInterval(()=>setClock(Date.now()),1000)
-    return ()=>window.clearInterval(timer)
-  },[active])
   const key=(engine:RunEngine,scope:string)=>scope+'|'+engine
   function start(engine:RunEngine,scope:string){
     setEntries(current=>{
@@ -45,7 +38,6 @@ export function useScanRunProgress(){
     })
   }
   function finish(engine:RunEngine,scope:string,status:RunOutcome,detail?:string){
-    setClock(Date.now())
     setEntries(current=>{
       const id=key(engine,scope),previous=current[id]
       if(!previous||previous.status!=='running')return current
@@ -55,12 +47,18 @@ export function useScanRunProgress(){
   const get=(engine:RunEngine,scope:string)=>entries[key(engine,scope)]
   const running=(engine:RunEngine,scope:string)=>get(engine,scope)?.status==='running'
   const inScope=(scope:string)=>Object.values(entries).filter(item=>item.scope===scope)
-  return {start,finish,get,running,inScope,clock}
+  return {start,finish,get,running,inScope}
 }
 
-export function ScanProgress({state,now,compact=false}:{
-  state:ScanState|null|undefined;now:number;compact?:boolean
+export function ScanProgress({state,compact=false}:{
+  state:ScanState|null|undefined;compact?:boolean
 }){
+  const [now,setNow]=useState(()=>Date.now())
+  useEffect(()=>{
+    if(state?.status!=='running')return
+    const timer=window.setInterval(()=>setNow(Date.now()),1000)
+    return ()=>window.clearInterval(timer)
+  },[state?.startedAt,state?.status])
   if(!state)return null
   const pending=state.status==='running'
   const elapsed=Math.max(0,(state.finishedAt??now)-state.startedAt)
