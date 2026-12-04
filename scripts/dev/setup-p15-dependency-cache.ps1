@@ -1,8 +1,8 @@
 # P15 operator-only NVD database bootstrap. Never run NVD updates inside scan API.
 [CmdletBinding()]
 param(
-  [string]$ImageTag = "owasp/dependency-check:13.0.0",
-  [string]$DataDir = "C:\SecurityData\owasp-dependency-check-v13",
+  [string]$ImageTag = "owasp/dependency-check:12.2.2",
+  [string]$DataDir = "C:\SecurityData\owasp-dependency-check-v12.2.2",
   [switch]$UpdateDatabase,
   [switch]$ApproveNetworkUpdate,
   [switch]$ApproveImagePull
@@ -10,7 +10,8 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
-# CVE-2026-6785/6786 trigger reference.url(1000) bug fixed in v12.2.2.
+# CVE-2026-6785/6786 URL schema fix is present in 12.2.2.
+# 13.0.0 has a separate regression: empty NVD API key breaks updates (#8715).
 if ($ImageTag -notmatch '^(?:docker\.io/)?owasp/dependency-check:(\d+\.\d+\.\d+)$') {
   throw "Use an official pinned version tag, not latest or a custom tag."
 }
@@ -19,7 +20,7 @@ if ($version -lt [version]"12.2.2") {
   throw "Old OWASP image has Mozilla CVE URL bug (#8466). Use 12.2.2 or later."
 }
 if ($version.Major -ne 13 -and $DataDir -eq "C:\SecurityData\owasp-dependency-check-v13") {
-  throw "Use a separate -DataDir for non-v13 versions (incompatible H2 schema)."
+  throw "Use a separate -DataDir for versions other than 12.2.2 (incompatible H2 schema)."
 }
 if (-not [System.IO.Path]::IsPathFullyQualified($DataDir)) {
   throw "-DataDir must be an absolute path."
