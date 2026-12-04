@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-const api=readFileSync(new URL('../src/../features/javaanalysis/api/javaAnalysis.ts',import.meta.url),'utf8')
+const api=readFileSync(new URL('../src/features/javaanalysis/api/javaAnalysis.ts',import.meta.url),'utf8')
 const page=readFileSync(new URL('../src/pages/javaanalysis/JavaAnalysisPage.tsx',import.meta.url),'utf8')
 const engines=readFileSync(new URL('../src/pages/javaanalysis/JavaEngineReadiness.tsx',import.meta.url),'utf8')
 const pmdPanel=readFileSync(new URL('../src/pages/javaanalysis/PmdEnginePanel.tsx',import.meta.url),'utf8')
