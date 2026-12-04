@@ -491,3 +491,43 @@ color:#2b4d60;background:white;max-width:560px;width:100%}
 .p10-pmd-report[open]>summary::after{transform:rotate(180deg)}
 .p10-pmd-report .p10-pmd-history{margin:13px 0 9px}
 @media(prefers-reduced-motion:reduce){.p10-pmd-report>summary::after{transition:none}}
+
+
+/* P10 scan execution: truthful indeterminate progress until the backend returns. */
+.p10-scan-progress{min-width:0;overflow:hidden;border:1px solid #cce6e3;background:#f3faf9;border-radius:11px;margin:0 0 15px;padding:12px 14px;animation:p10-enter .2s ease-out}
+.p10-scan-progress--success{background:#f0faf5;border-color:#c8e8d9}
+.p10-scan-progress--partial{background:#fffbf2;border-color:#f0e3c6}
+.p10-scan-progress--error{background:#fff5f2;border-color:#f0d9d0}
+.p10-scan-progress-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.p10-scan-progress-label{display:flex;align-items:center;min-width:0;gap:9px}
+.p10-scan-progress-label strong{color:#24665d;font-size:12px;line-height:1.5}
+.p10-scan-progress--partial .p10-scan-progress-label strong{color:#987133}
+.p10-scan-progress--error .p10-scan-progress-label strong{color:#ad6149}
+.p10-scan-indicator{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:#1b9b7c}
+.p10-scan-indicator.is-running{animation:p10-pulse 1.5s ease-in-out infinite;box-shadow:0 0 0 4px #229e7b1a}
+.p10-scan-progress--partial .p10-scan-indicator{background:#b08c49}
+.p10-scan-progress--error .p10-scan-indicator{background:#bc684e}
+.p10-scan-elapsed{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#627e88;font-weight:650}
+.p10-scan-progress-track{height:7px;background:#d8e8e5;border-radius:999px;margin-top:10px;overflow:hidden;position:relative}
+.p10-scan-progress-fill{height:100%;width:100%;background:#20a98b;border-radius:999px;transition:width .2s ease}
+.p10-scan-progress-track.is-indeterminate>.p10-scan-progress-fill{position:absolute;left:0;top:0;width:36%;background:linear-gradient(90deg,#2ca68948,#169a82,#2ca68948);animation:p10-scan-moving 1.4s ease-in-out infinite;will-change:transform}
+.p10-scan-progress--partial .p10-scan-progress-fill{background:#e4af4d}
+.p10-scan-progress--error .p10-scan-progress-fill{width:100%;background:repeating-linear-gradient(115deg,#bd775b,#bd775b 9px,#edc4b2 9px,#edc4b2 16px)}
+.p10-scan-progress-description{color:#68838c;font-size:11px;line-height:1.5;margin:9px 0 0}
+.p10-scan-progress--compact{flex:1;margin:0;padding:10px 12px}
+.p10-scan-progress--compact .p10-scan-progress-track{height:5px;margin-top:7px}
+.p10-scan-floating{display:flex;align-items:center;gap:12px;margin:0 0 11px;padding:5px;border:1px solid #d4e7e4;border-radius:11px;background:#f9fcfb}
+.p10-scan-open-tool{flex-shrink:0;border:1px solid #bcddd5;border-radius:8px;background:white;color:#1b8070;padding:9px 13px;font-size:11px;font-weight:750;cursor:pointer}
+.p10-scan-open-tool:hover{background:#e6f5f0}
+@keyframes p10-scan-moving{0%{transform:translateX(-115%)}50%{transform:translateX(155%)}100%{transform:translateX(315%)}}
+@keyframes p10-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media(max-width:560px){
+  .p10-scan-progress-header{align-items:flex-start;flex-direction:column;gap:5px}
+  .p10-scan-floating{align-items:stretch;flex-direction:column}
+  .p10-scan-open-tool{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .p10-scan-progress,.p10-scan-progress-track.is-indeterminate>.p10-scan-progress-fill,
+  .p10-scan-indicator.is-running{animation:none!important;transition:none!important}
+  .p10-scan-progress-track.is-indeterminate>.p10-scan-progress-fill{left:28%;width:45%}
+}
