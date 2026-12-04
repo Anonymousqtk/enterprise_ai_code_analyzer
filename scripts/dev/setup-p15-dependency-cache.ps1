@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
   [string]$ImageTag = "owasp/dependency-check:12.1.6",
-  [string]$DataDir = "C:\\SecurityData\\owasp-dependency-check",
+  [string]$DataDir = "C:\SecurityData\owasp-dependency-check",
   [switch]$UpdateDatabase,
   [switch]$ApproveNetworkUpdate,
   [switch]$ApproveImagePull
