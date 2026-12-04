@@ -40,6 +40,17 @@ public class ExternalAnalysisController {
         return service.syncSonar(actor,orgId,projectId,
             request==null?null:request.snapshotId());
     }
+    @PostMapping("/runs")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ExternalEvidenceRepository.Run scan(@PathVariable UUID orgId,
+        @PathVariable UUID projectId,@PathVariable String engineId,
+        @RequestBody SyncRequest request,Authentication actor){
+        if(!"dependency-check".equals(engineId))
+            throw new org.springframework.web.server.ResponseStatusException(
+                HttpStatus.NOT_FOUND,"WORKER_NOT_AVAILABLE");
+        return service.scanDependency(actor,orgId,projectId,
+            request==null?null:request.snapshotId());
+    }
     @PostMapping(path="/imports",consumes="application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public ExternalEvidenceRepository.Run importReport(@PathVariable UUID orgId,
