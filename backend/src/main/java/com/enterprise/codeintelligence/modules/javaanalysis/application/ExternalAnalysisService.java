@@ -79,7 +79,7 @@ public class ExternalAnalysisService {
                 .filter(run->run.id().equals(id)).findFirst().orElseThrow();
         });
     }
-    private SourceIndexRepository.IndexView requiredIndex(UUID org,UUID project,UUID snapshot){
+    private com.enterprise.codeintelligence.modules.explorer.api.ExplorerDtos.IndexView requiredIndex(UUID org,UUID project,UUID snapshot){
         if(snapshot==null)throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST,"SNAPSHOT_REQUIRED");
         var indexed=index.view(org,project,snapshot);
