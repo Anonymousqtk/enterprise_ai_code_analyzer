@@ -80,7 +80,14 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     :config?.reasonCode==='IMAGE_NOT_LOCAL'?'Thiếu Docker image':'Cần cấu hình'
   const latest=history.find(item=>item.snapshotId===snapshot)
   const errors:Record<string,string>={
-    INVALID_ENGINE_REPORT:'Báo cáo từ lượt chạy cũ không hợp lệ; hãy cập nhật backend và chạy lại.',
+    INVALID_ENGINE_REPORT:'Lượt chạy cũ gặp lỗi xử lý báo cáo; hãy chạy lại bằng backend mới.',
+    CHECKSTYLE_REPORT_INVALID:'Báo cáo Checkstyle không vượt qua bước kiểm tra định dạng. Hãy kiểm tra engine và cấu hình.',
+    REPORT_FINDING_INVALID:'Engine trả về cảnh báo thiếu thông tin định vị hoặc tên rule hợp lệ.',
+    SEMGREP_JSON_MALFORMED:'Semgrep không xuất JSON hợp lệ. Kiểm tra phiên bản image và lỗi thực thi.',
+    SEMGREP_SCHEMA_INVALID:'Báo cáo Semgrep thiếu cấu trúc results/errors theo hợp đồng.',
+    SEMGREP_SCAN_ERRORS:'Semgrep trả về lỗi trong quá trình phân tích. Kiểm tra rules cục bộ và Java source.',
+    SEMGREP_REPORT_INVALID:'Báo cáo Semgrep không thể chuẩn hóa; kiểm tra phiên bản engine.',
+    SEMGREP_ENGINE_EXIT_1:'Semgrep kết thúc không thành công (exit 1); kiểm tra cấu hình và Docker.',
     CHECKSTYLE_XML_MISSING:'Checkstyle không trả báo cáo XML hợp lệ. Kiểm tra JAR và Docker.',
     CHECKSTYLE_UNEXPECTED_STDOUT:'Kết quả Checkstyle có dữ liệu ngoài báo cáo XML chuẩn.',
     CHECKSTYLE_XML_MALFORMED:'Báo cáo Checkstyle không đọc được. Cần kiểm tra cấu hình JAR.',
