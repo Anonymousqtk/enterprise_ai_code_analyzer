@@ -117,6 +117,7 @@ public final class SourceEngineReportParser {
         for(var finding:root.path("results")){
             String rule=finding.path("check_id").asText("");
             String file=path(finding.path("path").asText(""),allowed);
+            if(!verified.contains(file))throw new InvalidReport("SEMGREP_FINDING_UNSCANNED");
             int line=finding.path("start").path("line").asInt(0);
             String severity=finding.path("extra").path("severity").asText("");
             int priority="ERROR".equalsIgnoreCase(severity)?2:
