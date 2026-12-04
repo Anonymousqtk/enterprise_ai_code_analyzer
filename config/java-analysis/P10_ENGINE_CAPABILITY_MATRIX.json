@@ -3,7 +3,7 @@
   "effectiveDate": "2026-12-03",
   "scope": "P10 Java source analysis",
   "scanReadiness": "AST_ONLY",
-  "honestyContract": "AST limited, PMD/Checkstyle/Semgrep opt-in independent source-only engines with evidence. Other engines remain unavailable; no P10 Deep Scan certification.",
+  "honestyContract": "AST limited, PMD/Checkstyle/Semgrep opt-in independent source-only engines with evidence. Other engines remain unavailable; no P10 Deep Scan certification. SonarQube and Dependency-Check are external evidence adapters only (EXTERNAL_UNVERIFIED), not P10 execution or P15 acceptance.",
   "modeDefinitions": {
     "FAST": {
       "purpose": "changed-files/PR",
@@ -195,7 +195,7 @@
       "id": "sonarqube",
       "name": "SonarQube Java",
       "phase": "P10.2-E",
-      "status": "NOT_INTEGRATED",
+      "status": "EXPERIMENTAL_OPT_IN",
       "input": "project",
       "requiresBuild": null,
       "domains": [
@@ -205,7 +205,7 @@
         "maintainability"
       ],
       "rules": [],
-      "limitation": "Server, toolchain, ruleset and commercial functionality depend on edition."
+      "limitation": "Read-only SonarQube Server issues sync (operator-bound URL, project key and snapshot hash). Existing external analysis only; no SonarScanner execution, bytecode attestation or quality gate certification."
     },
     {
       "id": "openrewrite",
@@ -224,8 +224,8 @@
     {
       "id": "dependency-check",
       "name": "OWASP Dependency-Check",
-      "phase": "P15",
-      "status": "FUTURE_PHASE",
+      "phase": "P15 (early evidence adapter)",
+      "status": "EXPERIMENTAL_OPT_IN",
       "input": "dependencies",
       "requiresBuild": null,
       "domains": [
@@ -233,7 +233,7 @@
         "dependency-cve"
       ],
       "rules": [],
-      "limitation": "Owned by P15; not part of P10 code-analysis pass."
+      "limitation": "P15 external JSON report import only. No OWASP CLI execution, NVD updates, authenticated dependency graph or claim that snapshot dependencies were scanned."
     },
     {
       "id": "cyclonedx",
