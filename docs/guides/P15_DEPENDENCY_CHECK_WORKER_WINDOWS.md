@@ -86,6 +86,44 @@ Tài liệu chính thức:
 https://dependency-check.github.io/DependencyCheck/data/cacheh2.html
 https://dependency-check.github.io/DependencyCheck/dependency-check-cli/arguments.html
 
+## Vì sao chỉ có pom.xml / build.gradle mà kết quả lại BLOCKED?
+
+OWASP Dependency-Check CLI không tự chạy Maven/Gradle để resolve dependency tree
+chỉ từ file khai báo. Issue upstream #7639 mô tả trường hợp chỉ cung cấp pom.xml
+thì CLI không tự phân giải dependency. Jar Analyzer cần JAR/WAR có metadata nhận diện;
+Maven Central analyzer có thể bổ sung metadata nhưng cần truy cập mạng.
+Tham khảo:
+https://github.com/dependency-check/DependencyCheck/issues/7639
+https://dependency-check.github.io/DependencyCheck/analyzers/index.html
+https://dependency-check.github.io/DependencyCheck/data/index.html
+
+Vì vậy P15 không được coi POM/Gradle manifest là một dependency artifact đã quét.
+Nếu snapshot chỉ có manifest, UI trả `DEPENDENCY_MANIFESTS_ONLY` thay vì báo quét thành công.
+
+### Maven – xuất các dependency JAR đã resolve
+
+Tại máy phát triển tin cậy, trong thư mục chứa pom.xml, chạy:
+
+```powershell
+mvn -B -DincludeScope=runtime dependency:copy-dependencies `
+  -DoutputDirectory=target/dependency
+```
+
+Đưa các file `target/dependency/*.jar` cùng source project vào ZIP mới,
+upload ZIP thành snapshot mới, chờ P07 lập chỉ mục, sau đó chạy OWASP trên snapshot mới.
+Lệnh Maven trên có thể tải dependency/plugin từ repository; chỉ chạy trên source đã
+được kiểm tra và trong môi trường build của bạn. Platform worker **không** thực thi
+Maven, Gradle, wrapper hoặc build script từ snapshot.
+
+Với Gradle, cần export runtime classpath thành các JAR trong một thư mục (ví dụ
+`build/dependency`) bằng task đã được review trong build logic của dự án; đưa thư mục
+JAR đó vào ZIP snapshot. Không chỉ đưa `build.gradle` hoặc `gradle.lockfile`.
+
+Nếu chỉ có JAR nhưng vẫn nhận `NO_COMPONENT_IDENTITIES`, các JAR đó có thể đã bị
+shade/relocate hoặc không chứa Maven metadata. Cung cấp artifact nguyên gốc có
+`META-INF/maven/**/pom.properties` / `pom.xml`, hoặc chạy Dependency-Check Maven/
+Gradle plugin trong pipeline build đáng tin cậy rồi nhập báo cáo JSON.
+
 ## 4. Quét trực tiếp
 
 1. Vào Java Analysis → Công cụ phân tích → OWASP Dependency-Check.
