@@ -27,6 +27,50 @@ class SourceEngineReportParserTest {
           <checkstyle version="14"><file name="/scan/src/A.java">&xxe;</file></checkstyle>
           """,FILES)).isInstanceOf(IllegalArgumentException.class);
     }
+    @Test void checkstyleCliSupportsFooterAndMultipleAuditErrors(){
+        var report=SourceEngineReportParser.checkstyle("""
+          <?xml version="1.0" encoding="UTF-8"?>
+          <checkstyle version="14.5.0">
+            <file name="/scan/src/A.java">
+              <error line="2" severity="error" message="first" source="com.example.FirstCheck"/>
+              <error line="3" severity="error" message="second" source="com.example.SecondCheck"/>
+              <error line="4" severity="error" message="third" source="com.example.ThirdCheck"/>
+            </file>
+          </checkstyle>
+          Checkstyle ends with 3 errors.
+          """,FILES);
+        assertThat(report.auditErrors()).isEqualTo(3);
+        assertThat(report.findings()).hasSize(3);
+        assertThat(report.evidenceFiles()).isEqualTo(1);
+    }
+    @Test void checkstyleRejectsUnrecognizedCliOutputAndErrorCountMismatch(){
+        assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
+          <checkstyle version="14.5.0">
+            <file name="/scan/src/A.java"><error line="3" severity="error" source="p.TestCheck"/></file>
+          </checkstyle>
+          Fatal: not a valid audit footer
+          """,FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("CHECKSTYLE_UNEXPECTED_STDOUT");
+        assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
+          <checkstyle version="14.5.0">
+            <file name="/scan/src/A.java"><error line="3" severity="error" source="p.TestCheck"/></file>
+          </checkstyle>
+          Checkstyle ends with 2 errors.
+          """,FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("CHECKSTYLE_ERROR_COUNT_MISMATCH");
+    }
+    @Test void checkstyleSupportsMoreThanFiveHundredViolationsWithoutDroppingFindings(){
+        var xml=new StringBuilder("<checkstyle version=\"14.5.0\"><file name=\"/scan/src/A.java\">");
+        for(int i=1;i<=620;i++)
+            xml.append("<error line=\"").append(i)
+                .append("\" severity=\"warning\" source=\"p.TestCheck\"/>");
+        xml.append("</file></checkstyle>");
+        var parsed=SourceEngineReportParser.checkstyle(xml.toString(),FILES);
+        assertThat(parsed.findings()).hasSize(620);
+        assertThat(parsed.auditErrors()).isZero();
+    }
     @Test void semgrepNormalizesAndRedacts(){
         var report=SourceEngineReportParser.semgrep("""
           {"errors":[],"results":[{"check_id":"p10.java.sqli",
