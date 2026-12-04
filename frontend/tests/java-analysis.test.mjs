@@ -165,7 +165,7 @@ const externalPanel=readFileSync(new URL('../src/pages/javaanalysis/ExternalEngi
 test('P10 external adapters are selectable but never masquerade as Java scan',()=>{
   assert.match(page,/ExternalEnginePanel/)
   assert.match(engines,/externalEngineConfig/)
-  assert.match(externalPanel,/EXTERNAL_UNVERIFIED|Chưa xác minh|Chưa xác minh độ bao phủ/)
+  assert.match(externalPanel,/Giới hạn xác minh|Chưa xác minh độ bao phủ|Chưa chứng nhận đầy đủ/)
   assert.match(externalPanel,/importDependencyCheck/)
   assert.match(externalPanel,/syncSonarQube/)
   assert.match(externalPanel,/<details className="p10-source-details">/)
