@@ -38,7 +38,7 @@ Backend scan vẫn chạy offline và không cập nhật NVD trong yêu cầu q
 Trên Windows, từ PowerShell tại root repository, sau khi khởi động Docker Desktop:
 
 ```powershell
-.\\scripts\\dev\\setup-p15-dependency-cache.ps1 `
+.\scripts\dev\setup-p15-dependency-cache.ps1 `
   -UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull
 ```
 
@@ -49,13 +49,13 @@ Không đóng Docker trong lúc updater đang chạy. Dùng phiên bản OWASP i
 cho cập nhật dữ liệu và quét (H2 schema có thể khác giữa các phiên bản).
 
 Theo mặc định script đặt cache vào:
-`C:\\SecurityData\\owasp-dependency-check\\odc.mv.db`.
+`C:\SecurityData\owasp-dependency-check-v13\odc.mv.db`.
 Có thể thay đổi `-DataDir` bằng đường dẫn tuyệt đối của riêng bạn.
 
 Nếu máy **đã có** cache hợp lệ và Docker image đã cài đặt, chỉ cần:
 
 ```powershell
-.\\scripts\\dev\\setup-p15-dependency-cache.ps1
+.\scripts\dev\setup-p15-dependency-cache.ps1
 ```
 
 Sau khi báo `[READY]`, script cấu hình ba biến môi trường
@@ -65,7 +65,7 @@ Sau khi báo `[READY]`, script cấu hình ba biến môi trường
 ## 2. Khởi động backend trong đúng PowerShell
 
 ```powershell
-.\\scripts\\dev\\start-backend.ps1
+.\scripts\dev\start-backend.ps1
 ```
 
 Hãy dừng backend cũ trước để tránh instance chưa nhận cấu hình.
