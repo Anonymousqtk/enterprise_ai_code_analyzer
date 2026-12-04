@@ -127,6 +127,25 @@ class SourceEngineReportParserTest {
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
             .hasMessage("SEMGREP_LINE_INVALID");
     }
+    @Test void checkstyleRetainsPrintablePluginRuleName(){
+        var report=SourceEngineReportParser.checkstyle("""
+          <checkstyle version="14.5.0"><file name="/scan/src/A.java">
+            <error line="7" severity="warning" source="plugin.Custom#Rule"/>
+          </file></checkstyle>
+          """,FILES);
+        assertThat(report.findings()).hasSize(1);
+        assertThat(report.findings().getFirst().rule()).isEqualTo("Custom#Rule");
+        assertThat(report.findings().getFirst().line()).isEqualTo(7);
+    }
+    @Test void checkstyleRejectsControlCharactersInRuleName(){
+        assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
+          <checkstyle version="14.5.0"><file name="/scan/src/A.java">
+            <error line="3" severity="error" source="p.Bad&#10;Rule"/>
+          </file></checkstyle>
+          """,FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("CHECKSTYLE_RULE_INVALID");
+    }
     @Test void checkstyleRejectsInvalidRuleSeparatelyFromFileLocation(){
         assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
             <checkstyle version="14"><file name="/scan/src/A.java">
