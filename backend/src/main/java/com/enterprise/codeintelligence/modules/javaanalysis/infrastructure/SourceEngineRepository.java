@@ -50,7 +50,7 @@ public class SourceEngineRepository {
           select f.id,f.native_rule,f.path,f.line_number,f.priority,f.description,f.evidence_kind
           from java_source_engine_finding f join java_source_engine_run r on r.id=f.run_id
           where r.organization_id=? and r.project_id=? and r.engine_id=? and r.id=?
-          order by f.priority,f.path,f.line_number limit 500
+          order by f.priority,f.path,f.line_number limit 5000
           """,(rs,i)->new Finding(rs.getObject(1,UUID.class),rs.getString(2),
           rs.getString(3),rs.getInt(4),rs.getInt(5),rs.getString(6),rs.getString(7)),
           org,project,engine,id);
