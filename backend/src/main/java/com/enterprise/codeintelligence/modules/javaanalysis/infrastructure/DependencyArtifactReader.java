@@ -21,7 +21,7 @@ public class DependencyArtifactReader {
     public DependencyArtifactReader(SourceIndexRepository indexes,LocalQuarantineStore quarantine){
         this.indexes=indexes;this.quarantine=quarantine;
     }
-    public record Staged(int artifacts,long bytes){}
+    public record Staged(int artifacts,long bytes,int manifests){}
     public Staged stage(UUID org,UUID project,UUID snapshot,Path destination)throws IOException{
         var payload=indexes.payload(org,project,snapshot);
         var index=indexes.view(org,project,snapshot);
@@ -37,13 +37,14 @@ public class DependencyArtifactReader {
         Files.createDirectories(destination);
         if("ZIP".equals(payload.kind())||"GITHUB".equals(payload.kind()))
             return fromZip(bytes,destination);
-        if(!eligible(payload.name()))return new Staged(0,0);
+        if(isManifest(payload.name()))return new Staged(0,0,1);
+        if(!isBinary(payload.name()))return new Staged(0,0,0);
         String filename=Path.of(payload.name()).getFileName().toString();
         Files.write(destination.resolve(filename),bytes,StandardOpenOption.CREATE_NEW);
-        return new Staged(1,bytes.length);
+        return new Staged(1,bytes.length,0);
     }
     static Staged fromZip(byte[] data,Path dest)throws IOException{
-        int entries=0,count=0;long sum=0;
+        int entries=0,count=0,manifests=0;long sum=0;
         Set<String> accepted=new HashSet<>();
         byte[] buffer=new byte[8192];
         try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(data))){
@@ -57,7 +58,8 @@ public class DependencyArtifactReader {
                         ||part.equals(".")||part.equalsIgnoreCase(".git")))
                     throw new IOException("UNSAFE_ARCHIVE_PATH");
                 if(entry.isDirectory()){zip.closeEntry();continue;}
-                boolean selected=eligible(name);
+                boolean selected=isBinary(name);
+                if(isManifest(name))manifests++;
                 Path file=dest.resolve(name).normalize();
                 if(selected&&(!file.startsWith(dest)||!accepted.add(name)))
                     throw new IOException("DUPLICATE_OR_UNSAFE_ARTIFACT");
@@ -74,15 +76,20 @@ public class DependencyArtifactReader {
                 zip.closeEntry();
             }
         }
-        return new Staged(count,sum);
+        return new Staged(count,sum,manifests);
     }
-    static boolean eligible(String name){
+    static boolean isManifest(String name){
         if(name==null||name.isBlank())return false;
         String base=name.substring(name.lastIndexOf('/')+1).toLowerCase(Locale.ROOT);
         return base.equals("pom.xml")||base.equals("gradle.lockfile")
-            ||base.equals("build.gradle")||base.equals("build.gradle.kts")
-            ||base.endsWith(".jar")||base.endsWith(".war")||base.endsWith(".ear");
+            ||base.equals("build.gradle")||base.equals("build.gradle.kts");
     }
+    static boolean isBinary(String name){
+        if(name==null||name.isBlank())return false;
+        String base=name.substring(name.lastIndexOf('/')+1).toLowerCase(Locale.ROOT);
+        return base.endsWith(".jar")||base.endsWith(".war")||base.endsWith(".ear");
+    }
+    static boolean eligible(String name){return isManifest(name)||isBinary(name);}
     private static String sha(byte[] bytes)throws IOException{
         try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));}
         catch(NoSuchAlgorithmException e){throw new IOException(e);}
