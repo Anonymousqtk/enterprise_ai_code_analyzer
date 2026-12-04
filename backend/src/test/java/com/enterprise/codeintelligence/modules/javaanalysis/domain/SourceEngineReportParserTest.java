@@ -81,6 +81,30 @@ class SourceEngineReportParserTest {
         assertThat(report.findings().getFirst().priority()).isEqualTo(2);
         assertThat(report.findings().toString()).doesNotContain("sensitive-value");
     }
+    @Test void semgrepHasStableFailureReasons(){
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep(
+            "not-json",new ObjectMapper(),FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("SEMGREP_JSON_MALFORMED");
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep(
+            "{\"results\":[]}",new ObjectMapper(),FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("SEMGREP_SCHEMA_INVALID");
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep(
+            "{\"results\":[],\"errors\":[{\"message\":\"secret must not leak\"}]}",
+            new ObjectMapper(),FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("SEMGREP_SCAN_ERRORS");
+    }
+    @Test void checkstyleInvalidFindingGetsSpecificReason(){
+        assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
+            <checkstyle version="14"><file name="/scan/src/A.java">
+              <error line="0" severity="error" source="p.InvalidCheck"/>
+            </file></checkstyle>
+            """,FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("REPORT_FINDING_INVALID");
+    }
     @Test void semgrepRejectsErrorOrUnrecognizedFile(){
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
           {"errors":[{"message":"parse error"}],"results":[]}
