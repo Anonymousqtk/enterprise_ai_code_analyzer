@@ -1,4 +1,4 @@
-import { useEffect,useState } from 'react'
+import { useEffect,useState,type KeyboardEvent } from 'react'
 import { Icon } from '../../shared/components/Icon'
 import { isUuid } from '../../features/iam/api/iam'
 import type { EngineCapability } from '../../features/javaanalysis/api/javaAnalysis'
@@ -53,6 +53,18 @@ export function JavaAnalysisPage(){
       setSelectedTool('java-ast')
     }
   }
+  function handleTabKeys(event:KeyboardEvent<HTMLElement>){
+    const current=tabs.findIndex(tab=>tab.id===activeTab)
+    let next=current
+    if(event.key==='ArrowRight')next=(current+1)%tabs.length
+    else if(event.key==='ArrowLeft')next=(current+tabs.length-1)%tabs.length
+    else if(event.key==='Home')next=0
+    else if(event.key==='End')next=tabs.length-1
+    else return
+    event.preventDefault()
+    setActiveTab(tabs[next].id)
+    document.getElementById('p10-tab-'+tabs[next].id)?.focus()
+  }
   const tabId='p10-tab-'+activeTab
 
   return <main className="dashboard p10-page p10-page--remediation p10-page--focused" id="main"
@@ -99,10 +111,11 @@ export function JavaAnalysisPage(){
         onNavigate={navigateAction}/>
     </section>
 
-    <nav className="p10-workspace-tabs" role="tablist" aria-label="Không gian làm việc Java Analysis">
+    <nav className="p10-workspace-tabs" role="tablist" onKeyDown={handleTabKeys}
+      aria-label="Không gian làm việc Java Analysis">
       {tabs.map(tab=><button key={tab.id} type="button" role="tab"
         id={'p10-tab-'+tab.id} aria-controls="p10-workspace-panel"
-        aria-selected={activeTab===tab.id}
+        aria-selected={activeTab===tab.id} tabIndex={activeTab===tab.id?0:-1}
         className={'p10-workspace-tab'+(activeTab===tab.id?' is-active':'')}
         onClick={()=>setActiveTab(tab.id)}>
         <span>{tab.label}</span><small>{tab.id==='issues'
@@ -128,6 +141,13 @@ export function JavaAnalysisPage(){
           selectedId={selectedTool} onSelect={openTool}/>
         <section key={selectedTool} id="p10-tool-detail" className="p10-tool-detail"
           aria-label="Khu vực sử dụng công cụ được chọn">
+          <div className="p10-tool-workbench-toolbar">
+            <span role="status">Đang sử dụng: <strong>{selectedEngine?.id===selectedTool?
+              selectedEngine.name:selectedTool==='java-ast'?'JavaParser AST':selectedTool}</strong></span>
+            {runAvailable&&<button type="button" onClick={()=>setActiveTab('issues')}>
+              Xem các vấn đề đã phát hiện
+            </button>}
+          </div>
           {selectedTool==='java-ast'&&<div id="p10-config" className="p10-tool-ast">
             <div className="p10-tool-detail-head">
               <div><span className="micro-label">JAVA PARSER · AST</span>
