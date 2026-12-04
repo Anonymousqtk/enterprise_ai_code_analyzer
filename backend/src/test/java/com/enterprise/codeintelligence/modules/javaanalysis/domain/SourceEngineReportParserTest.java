@@ -103,7 +103,7 @@ class SourceEngineReportParserTest {
             </file></checkstyle>
             """,FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
-            .hasMessage("REPORT_FINDING_INVALID");
+            .hasMessage("CHECKSTYLE_LINE_INVALID");
     }
     @Test void checkstyleRetainsFileLevelFindingWithoutInventingLine(){
         var report=SourceEngineReportParser.checkstyle("""
