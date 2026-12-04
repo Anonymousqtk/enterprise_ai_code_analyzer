@@ -37,6 +37,14 @@ public class DependencyCheckDockerWorker {
             return new Status(false,"DEPENDENCY_IMAGE_DIGEST_REQUIRED");
         if(database==null||!Files.isDirectory(database)||Files.isSymbolicLink(database))
             return new Status(false,"DEPENDENCY_DATABASE_REQUIRED");
+        Path databaseFile=database.resolve("odc.mv.db");
+        try{
+            if(!Files.isRegularFile(databaseFile)||Files.isSymbolicLink(databaseFile)
+                ||Files.size(databaseFile)==0)
+                return new Status(false,"DEPENDENCY_DATABASE_NOT_POPULATED");
+        }catch(IOException e){
+            return new Status(false,"DEPENDENCY_DATABASE_UNAVAILABLE");
+        }
         try{
             var p=new ProcessBuilder("docker","image","inspect",image)
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
