@@ -107,13 +107,14 @@ jobs:
           scanned=data.get('paths',{}).get('scanned',[])
           assert scanned, 'Semgrep did not attest any scanned paths'
           from pathlib import Path
-          expected={p.name for p in Path('docs/fixtures/p10').glob('*.java')}
-          observed={Path(p).name for p in scanned if str(p).endswith('.java')}
+          expected={str(p.relative_to('docs/fixtures/p10')) for p in Path('docs/fixtures/p10').rglob('*.java')}
+          observed={str(p).removeprefix('/scan/').removeprefix('scan/') for p in scanned if str(p).endswith('.java')}
           assert expected<=observed, f'Semgrep coverage incomplete: {expected-observed}'
-          scanned_names={Path(p).name for p in scanned}
-          assert all(Path(r['path']).name in scanned_names for r in data['results']), 'Finding not in scanned manifest'
+          scanned_names={str(p).removeprefix('/scan/').removeprefix('scan/') for p in scanned}
+          assert all(str(r['path']).removeprefix('/scan/').removeprefix('scan/') in scanned_names for r in data['results']), 'Finding not in scanned manifest'
           found={r['check_id'].split('.')[-1] for r in data['results']}
           assert {'dynamic-jdbc-query','runtime-command-exec'} <= found, f'Missing expected rule hits: {found}'
+          assert any(str(r['path']).endswith('test/P10NestedTestFixture.java') for r in data['results']), 'Ignored nested test Java fixture'
           assert not any(Path(r['path']).name=='P10CleanFixture.java' for r in data['results']), 'Clean fixture false positive'
           print('PASS Semgrep CE; scanned Java:',len(observed),'findings:',len(data['results']))
           PY
