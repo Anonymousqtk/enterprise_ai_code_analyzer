@@ -115,3 +115,60 @@ https://spotbugs.github.io/ ;
 https://codeql.github.com/docs/ ;
 https://docs.sonarsource.com/sonarqube-server/ ;
 https://docs.openrewrite.org/
+
+
+## Khắc phục lỗi Checkstyle INVALID_ENGINE_REPORT và hiểu đúng giới hạn Semgrep
+
+Các bản P10 cũ có thể ghi lại lượt Checkstyle thất bại
+`INVALID_ENGINE_REPORT`. Có hai vấn đề trong bộ chuyển đổi cũ:
+(1) chỉ chấp nhận exit code 0/1, dù Checkstyle có thể trả về số lỗi
+(giới hạn 255); (2) cố parse toàn bộ stdout như XML dù Checkstyle có
+thể thêm footer `Checkstyle ends with N errors.` sau báo cáo.
+Bên cạnh đó, giới hạn chỉ 500 findings có thể làm một project nhiều
+lỗi coding convention bị coi nhầm là báo cáo không hợp lệ.
+
+Đã sửa:
+- Tách XML và chỉ chấp nhận footer chính thức, xác minh tổng số lỗi
+  và exit code. Không bỏ qua stdout lạ hoặc chứng nhận báo cáo giả.
+- Hỗ trợ tới 5.000 findings trong giới hạn báo cáo 8 MB; nếu vượt,
+  trả lỗi riêng `REPORT_TOO_MANY_FINDINGS`/`REPORT_TOO_LARGE`,
+  **không báo quét thành công giả**.
+- Lỗi báo cáo phân biệt theo mã `CHECKSTYLE_XML_MISSING`,
+  `CHECKSTYLE_UNEXPECTED_STDOUT`, `CHECKSTYLE_XML_MALFORMED`,
+  `CHECKSTYLE_ERROR_COUNT_MISMATCH`, `CHECKSTYLE_EXIT_COUNT_MISMATCH`,
+  `REPORT_UNKNOWN_FILE`, v.v.
+- UI hiển thị nguyên nhân và hướng xử lý bằng tiếng Việt; chỉ hiển thị
+  25 cảnh báo một lần, có nút **Xem thêm**.
+- Tests parser đã được thêm cho trường hợp 3 lỗi Checkstyle và 620 cảnh báo;
+  CI Docker chạy Checkstyle thật với 77 lỗi mức error và native exit khác 0.
+
+### Chạy lại trên Windows
+
+```powershell
+git switch feat/p10-java-analysis
+git pull --ff-only origin feat/p10-java-analysis
+# Dừng backend cũ bằng Ctrl+C; đảm bảo Docker Desktop Linux containers đang chạy.
+# Chạy script cấu hình engine nếu biến môi trường đã mất:
+.\scripts\dev\setup-p10-source-engines.ps1 -EnableSemgrep -EnableCheckstyle `
+  -CheckstyleJar "C:\CodeTools\checkstyle-14.5.0-all.jar"
+.\scripts\dev\start-backend.ps1
+```
+
+Khởi động frontend nếu cần, nhấn Ctrl+F5 tại
+`http://127.0.0.1:5173/#java-analysis`, chọn một snapshot Java,
+vào **Công cụ phân tích → Checkstyle → Chạy Checkstyle**.
+Lịch sử cũ vẫn lưu lỗi cũ để kiểm toán; hãy chọn lượt mới nhất sau khi
+chạy lại.
+
+### Semgrep
+
+Thông báo *Local Semgrep rules only; no commercial cross-file analysis
+or unverified external registry* là **mô tả khả năng của Semgrep CE**,
+không phải lỗi. API mới trả lời tiếng Việt trong mục
+**Phạm vi phân tích (không phải lỗi)**. Quy tắc nội bộ vẫn chỉ có
+3 rule Java ở giai đoạn hiện tại; các tính năng thương mại/cross-file
+không được khai báo là đã tích hợp.
+
+Nếu lần quét mới vẫn thất bại, gửi mã nguyên nhân hiện trên card
+(VD `REPORT_UNKNOWN_FILE` hoặc `CHECKSTYLE_XML_MALFORMED`);
+không gửi source code hoặc secret lên ảnh chụp log.
