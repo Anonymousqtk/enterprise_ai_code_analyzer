@@ -138,6 +138,43 @@ jobs:
           found=sum(len(f.findall('error')) for f in root.findall('file'))
           print('PASS Checkstyle CLI: violations',found)
           PY
+      - name: Verify Checkstyle real nonzero audit exit and XML plus footer
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' eclipse-temurin:21-jre)
+          set +e
+          docker run --rm --pull=never --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=128 --memory=1024m --cpus=1 \
+            --user=65534:65534 --tmpfs=/tmp:rw,nosuid,size=64m \
+            --env HOME=/tmp \
+            --mount "type=bind,source=$PWD/docs/fixtures/p10,target=/scan,readonly" \
+            --mount "type=bind,source=/tmp/checkstyle.jar,target=/tool/checkstyle.jar,readonly" \
+            "$image" java -Dorg.checkstyle.google.severity=error \
+            -jar /tool/checkstyle.jar -c /google_checks.xml \
+            -f xml /scan > /tmp/p10-checkstyle-errors.out
+          status=$?
+          set -e
+          CHECKSTYLE_EXIT="$status" python3 - <<'PY'
+          import os
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          data=Path('/tmp/p10-checkstyle-errors.out').read_text()
+          end=data.rfind('</checkstyle>')+len('</checkstyle>')
+          assert end>=len('</checkstyle>'),'Checkstyle XML missing'
+          trailer=data[end:]
+          footer=re.fullmatch(r'\s*Checkstyle ends with (\d+) errors?\.\s*',trailer)
+          assert not trailer.strip() or footer, 'Unexpected stdout after Checkstyle XML'
+          root=ET.fromstring(data[:end])
+          errors=sum(1 for node in root.iter('error') if node.attrib.get('severity')=='error')
+          assert errors>=2,'Fixture did not trigger multiple native Checkstyle errors'
+          assert int(os.environ['CHECKSTYLE_EXIT'])==min(255,errors),'Wrong native exit code'
+          if footer:
+              assert int(footer.group(1))==errors,'Wrong Checkstyle footer count'
+          print('PASS real Checkstyle multi-error CLI, XML and audit exit:',errors)
+          PY
   frontend-java:
     runs-on: ubuntu-latest
     steps:
