@@ -42,9 +42,9 @@ const instructions:Record<string,{purpose:string;requirement:string;step:string}
     requirement:'Recipe, build/context đáng tin cậy, test và người duyệt patch.',
     step:'P10.2-F chưa triển khai; không tự sửa source chưa được phê duyệt.'},
   'dependency-check':{
-    purpose:'Kiểm tra thư viện có CVE.',
-    requirement:'Dependency graph, advisory database và cập nhật dữ liệu.',
-    step:'Có adapter nhập JSON báo cáo đã chạy từ công cụ bên ngoài. Chưa có worker hoặc NVD update tự động; nghiệm thu P15 riêng.'},
+    purpose:'Quét CVE trên dependency artifacts của snapshot bằng Docker offline hoặc nhập báo cáo JSON.',
+    requirement:'Docker image được ghim digest, NVD cache đã chuẩn bị, snapshot có pom.xml hoặc JAR/WAR/Gradle.',
+    step:'Bật P10_DEPENDENCY_CHECK_ENABLED, IMAGE và DATA_DIR ở backend. Engine quét offline; P15 chưa nghiệm thu.'},
   cyclonedx:{
     purpose:'Xuất SBOM và chuỗi cung ứng phần mềm.',
     requirement:'Dependency graph/build manifests và phiên bản CycloneDX.',
