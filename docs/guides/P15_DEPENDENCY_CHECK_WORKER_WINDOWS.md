@@ -9,11 +9,11 @@ Không phải scan code Java/SQL. Công cụ chỉ quét thành phần phụ thu
 Phiên bản OWASP 12.1.6 (mặc định của script cũ) có giới hạn `reference.url`
 1000 ký tự. Đây là bug [#8466](https://github.com/dependency-check/DependencyCheck/issues/8466),
 được khắc phục ở bản **12.2.2** bằng migration H2 (#8467).
-Script mặc định hiện tại đã chuyển sang **13.0.0** và từ chối image dưới 12.2.2.
+Script hiện ghim mặc định **12.2.2**. Không dùng 13.0.0 nếu chưa truyền NVD API key hợp lệ: 13.0.0 có regression [#8715](https://github.com/dependency-check/DependencyCheck/issues/8715), khiến CLI coi API key không được cấu hình là chuỗi rỗng và thất bại. Bản sửa đã được merge trong PR #8716 nhưng không có nghĩa image 13.0.0 đang dùng đã chứa bản sửa.
 
 **Không** xóa/sửa file H2 cũ theo cách thủ công, không cắt ngắn URL của CVE,
 không bỏ qua CVE lỗi. Để tránh sử dụng cache đang cập nhật dở của 12.1.6,
-đường dẫn mặc định mới là `C:\SecurityData\owasp-dependency-check-v13`.
+đường dẫn mặc định mới là `C:\SecurityData\owasp-dependency-check-v12.2.2`.
 Cache cũ được giữ nguyên để có thể xử lý/đối chiếu riêng nếu cần.
 
 Trong PowerShell ở root repository, đóng các lượt cập nhật cũ, chạy:
