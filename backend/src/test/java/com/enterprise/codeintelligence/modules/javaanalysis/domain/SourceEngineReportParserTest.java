@@ -73,7 +73,7 @@ class SourceEngineReportParserTest {
     }
     @Test void semgrepNormalizesAndRedacts(){
         var report=SourceEngineReportParser.semgrep("""
-          {"errors":[],"results":[{"check_id":"p10.java.sqli",
+          {"paths":{"scanned":["/scan/src/A.java"]},"version":"1.185.0","errors":[],"results":[{"check_id":"p10.java.sqli",
           "path":"/scan/src/A.java","start":{"line":11},
           "extra":{"severity":"ERROR","message":"sensitive-value"}}]}
           """,new ObjectMapper(),FILES);
@@ -95,6 +95,32 @@ class SourceEngineReportParserTest {
             new ObjectMapper(),FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
             .hasMessage("SEMGREP_SCAN_ERRORS");
+    }
+    @Test void semgrepAttestsScannedFilesEvenWithZeroFindings(){
+        var report=SourceEngineReportParser.semgrep("""
+          {"version":"1.185.0","results":[],"errors":[],
+          "paths":{"scanned":["/scan/src/A.java"],"skipped":[]}}
+          """,new ObjectMapper(),FILES);
+        assertThat(report.evidenceFiles()).isEqualTo(1);
+        assertThat(report.findings()).isEmpty();
+        assertThat(report.version()).isEqualTo("1.185.0");
+    }
+    @Test void semgrepFailsClosedOnMissingOrPartialCoverage(){
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
+          {"results":[],"errors":[]}
+          """,new ObjectMapper(),FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("SEMGREP_COVERAGE_MISSING");
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
+          {"results":[],"errors":[],"paths":{"scanned":[]}}
+          """,new ObjectMapper(),FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("SEMGREP_COVERAGE_INCOMPLETE");
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
+          {"results":[],"errors":[],"paths":{"scanned":["/scan/unknown.java"]}}
+          """,new ObjectMapper(),FILES))
+          .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+          .hasMessage("REPORT_UNKNOWN_FILE");
     }
     @Test void checkstyleInvalidFindingGetsSpecificReason(){
         assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
@@ -121,7 +147,7 @@ class SourceEngineReportParserTest {
     }
     @Test void semgrepStillRejectsMissingLine(){
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
-            {"results":[{"check_id":"p10.java.rule","path":"/scan/src/A.java",
+            {"paths":{"scanned":["/scan/src/A.java"]},"results":[{"check_id":"p10.java.rule","path":"/scan/src/A.java",
              "start":{},"extra":{}}],"errors":[]}
             """,new ObjectMapper(),FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
@@ -157,7 +183,7 @@ class SourceEngineReportParserTest {
     }
     @Test void semgrepRejectsInvalidRuleWithoutExposingRawFinding(){
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
-            {"errors":[],"results":[{"check_id":"bad rule!","path":"/scan/src/A.java",
+            {"paths":{"scanned":["/scan/src/A.java"]},"errors":[],"results":[{"check_id":"bad rule!","path":"/scan/src/A.java",
             "start":{"line":3},"extra":{"severity":"ERROR","message":"secret"}}]}
             """,new ObjectMapper(),FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
@@ -168,7 +194,7 @@ class SourceEngineReportParserTest {
           {"errors":[{"message":"parse error"}],"results":[]}
           """,new ObjectMapper(),FILES)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
-          {"errors":[],"results":[{"check_id":"p10.java.sqli",
+          {"paths":{"scanned":["/scan/src/A.java"]},"errors":[],"results":[{"check_id":"p10.java.sqli",
           "path":"/scan/secret.java","start":{"line":1}}]}
           """,new ObjectMapper(),FILES)).isInstanceOf(IllegalArgumentException.class);
     }
