@@ -9,7 +9,7 @@ Không phải scan code Java/SQL. Công cụ chỉ quét thành phần phụ thu
 Phiên bản OWASP 12.1.6 (mặc định của script cũ) có giới hạn `reference.url`
 1000 ký tự. Đây là bug [#8466](https://github.com/dependency-check/DependencyCheck/issues/8466),
 được khắc phục ở bản **12.2.2** bằng migration H2 (#8467).
-Script hiện ghim mặc định **12.2.2**. Không dùng 13.0.0 nếu chưa truyền NVD API key hợp lệ: 13.0.0 có regression [#8715](https://github.com/dependency-check/DependencyCheck/issues/8715), khiến CLI coi API key không được cấu hình là chuỗi rỗng và thất bại. Bản sửa đã được merge trong PR #8716 nhưng không có nghĩa image 13.0.0 đang dùng đã chứa bản sửa.
+Script hiện ghim mặc định **12.2.2**. Không dùng 13.0.0 nếu chưa truyền NVD API key hợp lệ: 13.0.0 có regression [#8715](https://github.com/dependency-check/DependencyCheck/issues/8715), khiến CLI coi API key không được cấu hình là chuỗi rỗng và thất bại. PR #8716 là bản sửa upstream; image 13.0.0 hiện phát hành vẫn có regression. Script chặn 13.0.0 để tránh lặp lại lỗi.
 
 **Không** xóa/sửa file H2 cũ theo cách thủ công, không cắt ngắn URL của CVE,
 không bỏ qua CVE lỗi. Để tránh sử dụng cache đang cập nhật dở của 12.1.6,
@@ -44,7 +44,7 @@ Trên Windows, từ PowerShell tại root repository, sau khi khởi động Doc
 
 Script chỉ cập nhật khi operator cấp quyền truy cập mạng qua
 `-ApproveNetworkUpdate`; không tự cập nhật ở backend hoặc âm thầm khi bấm Quét.
-Bản cập nhật đầu tiên có thể mất thời gian và gặp giới hạn NVD nếu không có API key.
+Bản cập nhật đầu tiên có thể mất thời gian và gặp giới hạn NVD nếu không có API key. Ở 12.2.2, API key được khuyến nghị nhưng không bắt buộc.
 Không đóng Docker trong lúc updater đang chạy. Dùng phiên bản OWASP image thống nhất
 cho cập nhật dữ liệu và quét (H2 schema có thể khác giữa các phiên bản).
 
