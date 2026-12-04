@@ -25,10 +25,10 @@ const engineBrief:Record<string,string>={
   cyclonedx:'Thành phần phần mềm (P15)'
 }
 type Props={
-  org:string;project:string;selectedId:string;
+  org:string;project:string;refreshToken?:number;selectedId:string;
   onSelect:(engine:EngineCapability)=>void
 }
-export function JavaEngineReadiness({org,project,selectedId,onSelect}:Props){
+export function JavaEngineReadiness({org,project,refreshToken,selectedId,onSelect}:Props){
   const [data,setData]=useState<JavaEngineCapabilities|null>(null)
   const [error,setError]=useState('')
   const [workerReady,setWorkerReady]=useState<Record<string,boolean>>({})
@@ -39,7 +39,9 @@ export function JavaEngineReadiness({org,project,selectedId,onSelect}:Props){
     if(!isUuid(org)||!isUuid(project)){setLoading(false);return}
     setLoading(true)
     // An unavailable optional worker must not hide the capabilities inventory.
-    capabilities(org,project,controller.signal).then(setData)
+    capabilities(org,project,controller.signal).then(result=>{
+      if(!controller.signal.aborted)setData(result)
+    })
       .catch(reason=>{
         if(!controller.signal.aborted)setError(reason instanceof Error
           ?reason.message:'Không tải được danh sách engine.')
@@ -57,7 +59,7 @@ export function JavaEngineReadiness({org,project,selectedId,onSelect}:Props){
       })
     })
     return ()=>controller.abort()
-  },[org,project])
+  },[org,project,refreshToken])
 
   const selectable=(data?.engines??[]).filter(engine=>
     engine.status==='IMPLEMENTED_LIMITED'||engine.status==='EXPERIMENTAL_OPT_IN')
