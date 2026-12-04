@@ -65,7 +65,6 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     finally{setBusy(false)}
   }
   const sonar=engine==='sonarqube'
-  const enabled=Boolean(config?.ready&&isUuid(snapshot)&&active)
   return <section className="panel p10-source-card" aria-label={sonar?'SonarQube Java':'OWASP Dependency-Check'}>
     <div className="p10-source-top">
       <h3>{sonar?'SonarQube Java':'OWASP Dependency-Check'}</h3>
