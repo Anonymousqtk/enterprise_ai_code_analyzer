@@ -4,6 +4,24 @@ import * as api from '../../features/javaanalysis/api/javaAnalysis'
 import type {ExternalEngineId,ExternalEngineConfig,ExternalEngineRun,
   ExternalEngineFinding} from '../../features/javaanalysis/api/javaAnalysis'
 
+const dependencyReasons:Record<string,string>={
+  DEPENDENCY_WORKER_DISABLED:'Worker chưa bật. Thiết lập P10_DEPENDENCY_CHECK_ENABLED=true.',
+  DEPENDENCY_IMAGE_DIGEST_REQUIRED:'Chưa cấu hình Docker image OWASP được ghim SHA-256.',
+  DEPENDENCY_DATABASE_REQUIRED:'Chưa cấu hình thư mục dữ liệu NVD.',
+  DEPENDENCY_DATABASE_NOT_POPULATED:'Chưa có cơ sở dữ liệu CVE odc.mv.db. Cần chuẩn bị cache NVD.',
+  DEPENDENCY_DATABASE_UNAVAILABLE:'Không đọc được cơ sở dữ liệu CVE.',
+  DEPENDENCY_IMAGE_NOT_LOCAL:'Docker chưa có image OWASP được phê duyệt.',
+  DOCKER_UNAVAILABLE:'Không kết nối được Docker Desktop.',
+  NO_DEPENDENCY_ARTIFACTS:'Snapshot không chứa POM/JAR/WAR/Gradle để quét.',
+  NO_DEPENDENCIES_DETECTED:'Engine không nhận diện được thư viện từ dữ liệu đã cung cấp.',
+  WORKER_TIMEOUT:'OWASP vượt thời gian xử lý cho phép.',
+  DEPENDENCY_WORKER_UNAVAILABLE:'Worker không thể chuẩn bị dữ liệu hoặc thực thi.',
+  DEPENDENCY_REPORT_MISSING:'Engine không tạo báo cáo JSON.',
+  DEPENDENCY_REPORT_INVALID:'Báo cáo Dependency-Check trả về không hợp lệ.'
+}
+const explain=(code:string|null|undefined)=>code
+  ?dependencyReasons[code]||code:'Không rõ nguyên nhân'
+
 export function ExternalEnginePanel({engine,org,project,snapshot}:{
   engine:ExternalEngineId;org:string;project:string;snapshot:string
 }){
@@ -59,7 +77,7 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
       setMessage(run.status==='SUCCEEDED_LIMITED'
         ?'Đã chạy engine thực tế trên dependency artifacts. Chưa chứng nhận đầy đủ thư viện.'
         :run.status==='BLOCKED'||run.status==='FAILED'||run.status==='TIMED_OUT'
-          ?'Không thể hoàn tất: '+(run.failureReason||run.status)
+          ?'Không thể hoàn tất: '+explain(run.failureReason||run.status)
           :'Đã tiếp nhận bằng chứng ngoài; chưa xác minh độ bao phủ snapshot.')
     }catch(err){setError(err instanceof Error?err.message:String(err))}
     finally{setBusy(false)}
@@ -74,7 +92,7 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     </div>
     <p className="p10-source-explanation">{config?.limitation||
       'Đang tải khả năng tích hợp.'}</p>
-    {!config?.ready&&<p role="status">{config?.reason||'Chưa cấu hình'}.
+    {!config?.ready&&<p role="status">{explain(config?.reason||'Chưa cấu hình')}.
       {!sonar&&' Có thể chuyển sang Nhập báo cáo JSON có sẵn.'}</p>}
     {!sonar&&<div className="p10-source-history-label">
       <label><input type="radio" name="dependency-mode" checked={scanMode==='scan'}
@@ -111,8 +129,11 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
             </option>)}
         </select>
         <p>Chỉ ghi nhận CVE và dependency artifacts đã cung cấp; không cộng vào số file Java đã quét.</p>
+        {runs.find(run=>run.id===selected)?.artifactCount? <p>
+          Dependency artifacts đã đưa vào engine: {runs.find(run=>run.id===selected)?.artifactCount}
+        </p>:null}
         {runs.find(run=>run.id===selected)?.failureReason&&
-          <p role="status">{runs.find(run=>run.id===selected)?.failureReason}</p>}
+          <p role="status">{explain(runs.find(run=>run.id===selected)?.failureReason)}</p>}
         <div className="p10-table-scroll"><table className="p10-table">
           <thead><tr><th>Rule / CVE</th><th>Mức độ</th><th>Thành phần</th></tr></thead>
           <tbody>{findings.slice(0,100).map((item,i)=><tr key={i}>
