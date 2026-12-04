@@ -13,6 +13,7 @@ import { JavaEngineReadiness } from './JavaEngineReadiness'
 import { EngineActivationGuide } from './EngineActivationGuide'
 import { PmdEnginePanel } from './PmdEnginePanel'
 import { SourceEnginePanel } from './SourceEnginePanel'
+import { ExternalEnginePanel } from './ExternalEnginePanel'
 import { FindingsReview } from './FindingsReview'
 import { ScanProgress,useScanRunProgress,type RunEngine } from './ScanRunProgress'
 import './java-analysis.css'
@@ -211,8 +212,12 @@ export function JavaAnalysisPage(){
               scanRunning={scanProgress.running(selectedTool,scanScope)}
               onScanStart={()=>scanProgress.start(selectedTool,scanScope)}
               onScanFinish={(outcome,detail)=>scanProgress.finish(selectedTool,scanScope,outcome,detail)}/>}
+          {(selectedTool==='sonarqube'||selectedTool==='dependency-check')&&
+            <ExternalEnginePanel engine={selectedTool} org={w.org}
+              project={w.project} snapshot={w.snapshot}/>}
           {selectedTool!=='java-ast'&&selectedTool!=='pmd-java'&&
             selectedTool!=='checkstyle'&&selectedTool!=='semgrep'&&
+            selectedTool!=='sonarqube'&&selectedTool!=='dependency-check'&&
             <div className="p10-tool-coming-soon">
               <span className="micro-label">CHƯA THỂ CHẠY TẠI P10</span>
               <h2>{selectedEngine?.name||'Engine chưa tích hợp'}</h2>
