@@ -132,18 +132,25 @@ public class SourceEngineDockerWorker {
                 return fail("TIMED_OUT","WORKER_TIMEOUT");
             }
             int exit=process.exitValue();
-            if(exit!=0&&!("checkstyle".equals(engine)&&exit==1))
-                return fail("FAILED","ENGINE_EXIT_"+exit);
-            if(Files.size(report)>2_000_000)return fail("FAILED","REPORT_TOO_LARGE");
+            boolean checkstyle="checkstyle".equals(engine);
+            // Unlike Semgrep, Checkstyle returns the number of audit errors (capped at 255).
+            // It can append a short audit footer after XML; parse the XML *before* classifying
+            // a nonzero Checkstyle exit as an execution failure.
+            if(!checkstyle&&exit!=0)return fail("FAILED","ENGINE_EXIT_"+exit);
+            if(Files.size(report)>8_000_000)return fail("FAILED","REPORT_TOO_LARGE");
             Set<String> paths=new HashSet<>();
             source.forEach(f->paths.add(f.path()));
             try{
                 String body=Files.readString(report,StandardCharsets.UTF_8);
-                var parsed="checkstyle".equals(engine)?
+                var parsed=checkstyle?
                     SourceEngineReportParser.checkstyle(body,paths):
                     SourceEngineReportParser.semgrep(body,json,paths);
+                if(checkstyle&&!checkstyleExitMatches(exit,parsed.auditErrors()))
+                    return fail("FAILED","CHECKSTYLE_EXIT_COUNT_MISMATCH");
                 return new Result("SUCCEEDED",null,parsed.version(),
                     parsed.evidenceFiles(),parsed.findings());
+            }catch(SourceEngineReportParser.InvalidReport invalid){
+                return fail("FAILED",invalid.code());
             }catch(IllegalArgumentException invalid){
                 return fail("FAILED","INVALID_ENGINE_REPORT");
             }
@@ -153,6 +160,9 @@ public class SourceEngineDockerWorker {
         }finally{
             Files.deleteIfExists(report);Files.deleteIfExists(errors);
         }
+    }
+    static boolean checkstyleExitMatches(int code,int errors){
+        return errors>=0&&code==Math.min(255,errors);
     }
     private static void removeContainer(String name){
         try{
