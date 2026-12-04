@@ -1,5 +1,7 @@
+import { useEffect,useState } from 'react'
 import { Icon } from '../../shared/components/Icon'
 import { isUuid } from '../../features/iam/api/iam'
+import type { EngineCapability } from '../../features/javaanalysis/api/javaAnalysis'
 import { useJavaAnalysisWorkspace } from './useJavaAnalysisWorkspace'
 import { useUnifiedJavaIssues } from './useUnifiedJavaIssues'
 import { ProjectSetup } from './ProjectSetup'
@@ -8,43 +10,76 @@ import { HistoryPanel } from './HistoryPanel'
 import { CoverageEvidence } from './CoverageEvidence'
 import { LanguageScope } from './LanguageScope'
 import { JavaEngineReadiness } from './JavaEngineReadiness'
+import { EngineActivationGuide } from './EngineActivationGuide'
 import { PmdEnginePanel } from './PmdEnginePanel'
 import { SourceEnginePanel } from './SourceEnginePanel'
 import { FindingsReview } from './FindingsReview'
 import './java-analysis.css'
 
+type WorkspaceTab='issues'|'tools'|'coverage'|'history'
+const tabs:{id:WorkspaceTab;label:string;note:string}[]=[
+  {id:'issues',label:'Vấn đề cần xử lý',note:'Ưu tiên'},
+  {id:'tools',label:'Công cụ phân tích',note:'Chọn một'},
+  {id:'coverage',label:'Độ bao phủ',note:'Số liệu'},
+  {id:'history',label:'Lịch sử',note:'Kiểm toán'}
+]
+
 export function JavaAnalysisPage(){
   const w=useJavaAnalysisWorkspace()
+  const [activeTab,setActiveTab]=useState<WorkspaceTab>('issues')
+  const [selectedTool,setSelectedTool]=useState('java-ast')
+  const [selectedEngine,setSelectedEngine]=useState<EngineCapability|null>(null)
   const javaCount=(w.index?.snapshotId===w.snapshot?w.index:undefined)?.languages
     .filter(lang=>lang.language==='Java').reduce((sum,lang)=>sum+lang.files,0)??0
   const combined=useUnifiedJavaIssues(w.org,w.project,w.snapshot,
     w.currentRun,w.findings,w.reloadCount)
   const runAvailable=Boolean(w.currentRun||combined.status.some(item=>
     item.status==='SUCCEEDED'))
-  return <main className="dashboard p10-page p10-page--remediation" id="main"
+
+  useEffect(()=>{
+    setSelectedTool('java-ast')
+    setSelectedEngine(null)
+  },[w.org,w.project])
+
+  function openTool(engine:EngineCapability){
+    setSelectedTool(engine.id)
+    setSelectedEngine(engine)
+  }
+  function navigateAction(target:string){
+    if(target==='#p10-evidence')setActiveTab('coverage')
+    else if(target==='#p10-findings')setActiveTab('issues')
+    else if(target==='#p10-setup'||target==='#p10-config'||target==='#p10-tools'){
+      setActiveTab('tools')
+      setSelectedTool('java-ast')
+    }
+  }
+  const tabId='p10-tab-'+activeTab
+
+  return <main className="dashboard p10-page p10-page--remediation p10-page--focused" id="main"
     aria-labelledby="p10-title">
     <header className="p10-review-header">
-      <div><span className="micro-label">ATLAS / P10 · JAVA CODE REVIEW</span>
-        <h1 id="p10-title">Vấn đề mã nguồn và hướng khắc phục</h1>
-        <p>Ưu tiên lỗi cần xử lý, không liệt kê file đã quét thành công.</p>
+      <div className="p10-review-heading">
+        <span className="micro-label">ATLAS / P10 · JAVA CODE REVIEW</span>
+        <h1 id="p10-title">Java Analysis</h1>
+        <p>Chỉ tập trung vấn đề cần sửa và công cụ đang sử dụng.</p>
         <div className="p10-review-project">
           <strong>{w.selectedOrg?.name||'Chưa chọn tổ chức'}</strong>
           <span>/</span>
           <strong>{w.selectedProject?.name||'Chưa chọn dự án'}</strong>
+          {w.selectedSource&&<span className="p10-current-snapshot">
+            {w.selectedSource.displayName}</span>}
         </div>
       </div>
-      <button type="button" className="p10-quiet" onClick={w.reload}>
-        <Icon name="refresh" size={16}/> Làm mới kết quả
-      </button>
+      <div className="p10-review-actions">
+        <button type="button" className="p10-quiet" onClick={w.reload}>
+          <Icon name="refresh" size={15}/> Làm mới
+        </button>
+        <button type="button" className="p10-primary p10-start-action"
+          onClick={()=>{setSelectedTool('java-ast');setActiveTab('tools')}}>
+          <Icon name="scan" size={16}/> Chạy phân tích
+        </button>
+      </div>
     </header>
-
-    <nav className="p10-quicknav" aria-label="Đi đến nội dung Java Code Review">
-      <a href="#p10-findings">Vấn đề cần xử lý</a>
-      <a href="#p10-evidence">Tổng file đã quét</a>
-      <a href="#p10-config">Chạy phân tích</a>
-      <a href="#p10-tools">Công cụ</a>
-      <a href="#p10-history">Lịch sử</a>
-    </nav>
 
     {w.error&&<div className="p10-alert" role="alert">
       <Icon name="shield" size={18}/><div><strong>Không thể hoàn thành thao tác</strong>
@@ -60,57 +95,87 @@ export function JavaAnalysisPage(){
         enabledRulesConfigured={w.selectedProfile?.rules.filter(rule=>rule.enabled).length}
         hasPolicy={!!w.selectedProfile} indexLoading={w.indexLoading}
         evidenceLoading={w.evidenceLoading} run={w.currentRun}
-        coverage={w.coverage} findings={w.findings} issues={combined.issues}/>
+        coverage={w.coverage} findings={w.findings} issues={combined.issues}
+        onNavigate={navigateAction}/>
     </section>
 
-    <FindingsReview org={w.org} project={w.project}
-      issues={combined.issues} engineStatuses={combined.status}
-      warning={combined.warning} loading={combined.loading||w.evidenceLoading}
-      hasRun={runAvailable}/>
-    <CoverageEvidence run={w.currentRun} coverage={w.coverage}
-      loading={w.evidenceLoading}/>
+    <nav className="p10-workspace-tabs" role="tablist" aria-label="Không gian làm việc Java Analysis">
+      {tabs.map(tab=><button key={tab.id} type="button" role="tab"
+        id={'p10-tab-'+tab.id} aria-controls="p10-workspace-panel"
+        aria-selected={activeTab===tab.id}
+        className={'p10-workspace-tab'+(activeTab===tab.id?' is-active':'')}
+        onClick={()=>setActiveTab(tab.id)}>
+        <span>{tab.label}</span><small>{tab.id==='issues'
+          ?combined.issues.length+' cảnh báo':tab.note}</small>
+      </button>)}
+    </nav>
 
-    <details id="p10-config" className="p10-section-fold" open={!w.currentRun}>
-      <summary><span><Icon name="settings" size={17}/>
-        Chọn dự án và chạy lượt phân tích mới</span>
-        <small>{w.currentRun?'Đang xem kết quả đã lưu · Bấm để thay đổi':'Cần chọn nguồn Java và Policy'}</small>
-      </summary>
-      <ProjectSetup orgs={w.orgs} projects={w.projectList} sources={w.sources}
-        policies={w.profileList} org={w.org} project={w.project} snapshot={w.snapshot}
-        profile={w.profile} index={w.index} indexLoading={w.indexLoading}
-        loading={w.loading} running={w.running} onOrg={w.setOrg}
-        onProject={w.setProject} onSnapshot={w.setSnapshot}
-        onProfile={w.setProfile} onRun={()=>void w.execute()}
-        onReload={w.reload} onRetryOrgs={w.reloadOrganizations}/>
-    </details>
+    <div key={activeTab} id="p10-workspace-panel" role="tabpanel"
+      aria-labelledby={tabId} tabIndex={0} className="p10-workspace-panel">
+      {activeTab==='issues'&&<>
+        {!runAvailable&&<div className="p10-start-hint">
+          <span>Chưa có kết quả cho snapshot này.</span>
+          <button type="button" onClick={()=>setActiveTab('tools')}>Chọn công cụ để quét</button>
+        </div>}
+        <FindingsReview org={w.org} project={w.project}
+          issues={combined.issues} engineStatuses={combined.status}
+          warning={combined.warning} loading={combined.loading||w.evidenceLoading}
+          hasRun={runAvailable}/>
+      </>}
 
-    <details id="p10-tools" className="p10-section-fold">
-      <summary><span><Icon name="layers" size={17}/>
-        Công cụ và cấu hình phân tích Java</span>
-        <small>AST · PMD · Checkstyle · Semgrep · Engine chưa tích hợp</small>
-      </summary>
-      <JavaEngineReadiness org={w.org} project={w.project}/>
-      <PmdEnginePanel org={w.org} project={w.project} snapshot={w.snapshot}
-        javaCount={javaCount} onRunComplete={w.reload}/>
-      <div className="p10-source-grid">
-        <SourceEnginePanel engine="checkstyle" org={w.org} project={w.project}
-          snapshot={w.snapshot} javaCount={javaCount} onRunComplete={w.reload}/>
-        <SourceEnginePanel engine="semgrep" org={w.org} project={w.project}
-          snapshot={w.snapshot} javaCount={javaCount} onRunComplete={w.reload}/>
-      </div>
-    </details>
+      {activeTab==='tools'&&<div id="p10-tools" className="p10-tool-workbench">
+        <JavaEngineReadiness org={w.org} project={w.project}
+          selectedId={selectedTool} onSelect={openTool}/>
+        <section key={selectedTool} id="p10-tool-detail" className="p10-tool-detail"
+          aria-label="Khu vực sử dụng công cụ được chọn">
+          {selectedTool==='java-ast'&&<div id="p10-config" className="p10-tool-ast">
+            <div className="p10-tool-detail-head">
+              <div><span className="micro-label">JAVA PARSER · AST</span>
+                <h2>Phân tích cấu trúc Java</h2>
+                <p>Chọn snapshot và policy, sau đó chạy bộ kiểm tra AST hiện có.</p>
+              </div>
+              <span className="p10-tag p10-tag--warn">Phạm vi giới hạn</span>
+            </div>
+            <ProjectSetup orgs={w.orgs} projects={w.projectList} sources={w.sources}
+              policies={w.profileList} org={w.org} project={w.project} snapshot={w.snapshot}
+              profile={w.profile} index={w.index} indexLoading={w.indexLoading}
+              loading={w.loading} running={w.running} onOrg={w.setOrg}
+              onProject={w.setProject} onSnapshot={w.setSnapshot}
+              onProfile={w.setProfile} onRun={()=>void w.execute()}
+              onReload={w.reload} onRetryOrgs={w.reloadOrganizations}/>
+          </div>}
+          {selectedTool==='pmd-java'&&
+            <PmdEnginePanel org={w.org} project={w.project} snapshot={w.snapshot}
+              javaCount={javaCount} onRunComplete={w.reload}/>}
+          {(selectedTool==='checkstyle'||selectedTool==='semgrep')&&
+            <SourceEnginePanel engine={selectedTool} org={w.org} project={w.project}
+              snapshot={w.snapshot} javaCount={javaCount} onRunComplete={w.reload}/>}
+          {selectedTool!=='java-ast'&&selectedTool!=='pmd-java'&&
+            selectedTool!=='checkstyle'&&selectedTool!=='semgrep'&&
+            <div className="p10-tool-coming-soon">
+              <span className="micro-label">CHƯA THỂ CHẠY TẠI P10</span>
+              <h2>{selectedEngine?.name||'Engine chưa tích hợp'}</h2>
+              <p>{selectedEngine?.limitation||'Công cụ chưa có worker được nghiệm thu.'}</p>
+              {selectedEngine&&<EngineActivationGuide engine={selectedEngine}/>}
+              <p className="p10-tool-notice">Chưa có nút quét cho công cụ này.
+                P10 không tính kết quả của engine chưa tích hợp vào độ bao phủ.</p>
+            </div>}
+        </section>
+      </div>}
 
-    <details id="p10-history" className="p10-section-fold">
-      <summary><span><Icon name="clock" size={17}/>
-        Lịch sử, ngôn ngữ và kiểm toán</span>
-        <small>{w.history.length} lượt AST · Nhật ký kỹ thuật</small>
-      </summary>
-      <HistoryPanel runs={w.history} sources={w.sources} selected={w.selectedRun}
-        onSelect={w.chooseRun}/>
-      <LanguageScope index={w.index?.snapshotId===w.snapshot?w.index:null}
-        loading={w.indexLoading}/>
-    </details>
+      {activeTab==='coverage'&&<CoverageEvidence run={w.currentRun}
+        coverage={w.coverage} loading={w.evidenceLoading}/>}
 
+      {activeTab==='history'&&<div id="p10-history" className="p10-history-focus">
+        <HistoryPanel runs={w.history} sources={w.sources} selected={w.selectedRun}
+          onSelect={id=>{w.chooseRun(id);setActiveTab('issues')}}/>
+        <details className="p10-history-secondary">
+          <summary>Thành phần ngôn ngữ và chỉ mục mã nguồn</summary>
+          <LanguageScope index={w.index?.snapshotId===w.snapshot?w.index:null}
+            loading={w.indexLoading}/>
+        </details>
+      </div>}
+    </div>
     <footer className="p10-footer">
       <p>Kết quả là tín hiệu từ các engine đã chạy trên snapshot được chọn.
         Mã sửa minh họa chưa phải bản vá được xác minh; hãy kiểm thử trước khi áp dụng.
