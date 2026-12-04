@@ -111,8 +111,13 @@ public class DependencyCheckDockerWorker {
             if(Files.size(report)>2_000_000)
                 return new Outcome("FAILED","REPORT_TOO_LARGE",artifacts,List.of());
             try{
-                var issues=ExternalReportParser.dependencyCheck(
-                    Files.readString(report,StandardCharsets.UTF_8),json);
+                String body=Files.readString(report,StandardCharsets.UTF_8);
+                var root=json.readTree(body);
+                if(root==null||!root.path("dependencies").isArray())
+                    return new Outcome("FAILED","DEPENDENCY_REPORT_INVALID",artifacts,List.of());
+                if(root.path("dependencies").isEmpty())
+                    return new Outcome("BLOCKED","NO_DEPENDENCIES_DETECTED",artifacts,List.of());
+                var issues=ExternalReportParser.dependencyCheck(body,json);
                 return new Outcome("SUCCEEDED",null,artifacts,issues);
             }catch(RuntimeException bad){
                 return new Outcome("FAILED","DEPENDENCY_REPORT_INVALID",artifacts,List.of());
