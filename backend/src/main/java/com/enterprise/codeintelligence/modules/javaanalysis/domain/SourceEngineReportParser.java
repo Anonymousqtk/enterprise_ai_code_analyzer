@@ -104,7 +104,16 @@ public final class SourceEngineReportParser {
         if(root==null||!root.path("results").isArray()||!root.path("errors").isArray())
             throw new InvalidReport("SEMGREP_SCHEMA_INVALID");
         if(root.path("errors").size()>0)throw new InvalidReport("SEMGREP_SCAN_ERRORS");
-        var items=new ArrayList<Signal>();var seen=new HashSet<String>();
+        var scanned=root.path("paths").path("scanned");
+        if(!scanned.isArray())throw new InvalidReport("SEMGREP_COVERAGE_MISSING");
+        var verified=new HashSet<String>();
+        for(var target:scanned){
+            if(!target.isTextual())throw new InvalidReport("SEMGREP_COVERAGE_INVALID");
+            verified.add(path(target.asText(),allowed));
+        }
+        if(verified.isEmpty()||!verified.containsAll(allowed))
+            throw new InvalidReport("SEMGREP_COVERAGE_INCOMPLETE");
+        var items=new ArrayList<Signal>();
         for(var finding:root.path("results")){
             String rule=finding.path("check_id").asText("");
             String file=path(finding.path("path").asText(""),allowed);
@@ -113,9 +122,9 @@ public final class SourceEngineReportParser {
             int priority="ERROR".equalsIgnoreCase(severity)?2:
                 "WARNING".equalsIgnoreCase(severity)?3:5;
             add(items,rule,file,line,priority,"SEMGREP_JSON");
-            seen.add(file);
         }
-        return new Report("configured",seen.size(),List.copyOf(items),0);
+        return new Report(root.path("version").asText("unknown"),
+            verified.size(),List.copyOf(items),0);
     }
     private static boolean validRule(String rule,boolean semgrep){
         if(rule==null||rule.isBlank()||rule.length()>160)return false;
