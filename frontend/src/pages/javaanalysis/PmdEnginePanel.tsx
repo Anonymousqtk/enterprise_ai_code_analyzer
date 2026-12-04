@@ -3,8 +3,11 @@ import * as api from '../../features/javaanalysis/api/javaAnalysis'
 import { isUuid } from '../../features/iam/api/iam'
 import type { PmdConfig,PmdRun,PmdFinding } from '../../features/javaanalysis/api/javaAnalysis'
 
-export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
-  org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void
+export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete,
+  scanRunning=false,onScanStart,onScanFinish}:{
+  org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void;
+  scanRunning?:boolean;onScanStart?:()=>void;
+  onScanFinish?:(outcome:'success'|'error',detail:string)=>void
 }){
   const [config,setConfig]=useState<PmdConfig|null>(null)
   const [runs,setRuns]=useState<PmdRun[]>([])
@@ -42,17 +45,23 @@ export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
     return ()=>controller.abort()
   },[org,project,selected,ready])
   async function start(){
-    if(!ready||!isUuid(snapshot)||!config?.ready||busy)return
-    setBusy(true);setError('');setNotice('')
+    if(!ready||!isUuid(snapshot)||!config?.ready||busy||scanRunning||javaCount===0)return
+    setBusy(true);setError('');setNotice('');onScanStart?.()
     try{
       const run=await api.startPmd(org,project,snapshot)
       setRuns(prev=>[run,...prev])
       setSelected(run.id)
+      onScanFinish?.(run.status==='SUCCEEDED'?'success':'error',
+        run.status==='SUCCEEDED'?'PMD đã trả báo cáo: '+run.findingCount+' tín hiệu.':
+          run.errorReason||'Engine kết thúc với trạng thái '+run.status)
       onRunComplete?.()
       setNotice(run.status==='SUCCEEDED'
         ?'PMD đã trả báo cáo. Kiểm tra số file được ghi nhận và findings phía dưới.'
         :'PMD không hoàn tất: '+(run.errorReason||run.status))
-    }catch(e){setError(e instanceof Error?e.message:String(e))}
+    }catch(e){
+      const message=e instanceof Error?e.message:String(e)
+      setError(message);onScanFinish?.('error',message)
+    }
     finally{setBusy(false)}
   }
   const run=runs.find(item=>item.id===selected)
@@ -72,7 +81,7 @@ export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
             :config?.nextStep||'Chưa kiểm tra được trạng thái PMD. Xem cấu hình backend.'}</small>
         </div>
         <button type="button" className="p10-primary" disabled={!config?.enabled||
-          !config?.ready||!isUuid(snapshot)||javaCount===0||busy} onClick={()=>void start()}>
+          !config?.ready||!isUuid(snapshot)||javaCount===0||busy||scanRunning} onClick={()=>void start()}>
           {busy?'Đang chạy PMD…':'Phân tích bằng PMD'}
         </button>
       </div>}
