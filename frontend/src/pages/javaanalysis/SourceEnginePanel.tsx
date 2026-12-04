@@ -60,10 +60,12 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
       setHistory(prev=>[result,...prev]);setRunId(result.id)
       onScanFinish?.(result.status==='SUCCEEDED'?'success':'error',
         result.status==='SUCCEEDED'?'Báo cáo có '+result.findingCount+' tín hiệu.':
-          result.failureReason||'Engine kết thúc với trạng thái '+result.status)
+          (result.failureReason&&errors[result.failureReason])||
+            'Engine kết thúc với trạng thái '+result.status)
       onRunComplete?.()
       setNotice(result.status==='SUCCEEDED'?'Đã nhận báo cáo thực tế của engine.':
-        'Engine chưa quét thành công: '+(result.failureReason||result.status))
+        'Chưa thể hoàn tất: '+((result.failureReason&&errors[result.failureReason])||
+          result.failureReason||result.status))
     }catch(e){
       const message=e instanceof Error?e.message:String(e)
       setError(message);onScanFinish?.('error',message)
@@ -78,6 +80,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     :config?.reasonCode==='IMAGE_NOT_LOCAL'?'Thiếu Docker image':'Cần cấu hình'
   const latest=history.find(item=>item.snapshotId===snapshot)
   const errors:Record<string,string>={
+    INVALID_ENGINE_REPORT:'Báo cáo từ lượt chạy cũ không hợp lệ; hãy cập nhật backend và chạy lại.',
     CHECKSTYLE_XML_MISSING:'Checkstyle không trả báo cáo XML hợp lệ. Kiểm tra JAR và Docker.',
     CHECKSTYLE_UNEXPECTED_STDOUT:'Kết quả Checkstyle có dữ liệu ngoài báo cáo XML chuẩn.',
     CHECKSTYLE_XML_MALFORMED:'Báo cáo Checkstyle không đọc được. Cần kiểm tra cấu hình JAR.',
