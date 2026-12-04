@@ -36,8 +36,9 @@ public class SourceEngineAnalysisService {
         requireEngine(engine);gate.require(actor,org,project,"project:read");
         var status=worker.readiness(engine);
         String limitation="checkstyle".equals(engine)?
-            "Coding convention only; not a semantic or security verdict.":
-            "Local Semgrep rules only; no commercial cross-file analysis or unverified external registry.";
+            "Checkstyle chỉ đối chiếu quy ước Java, không kết luận bảo mật hay logic.":
+            "Semgrep Community Edition dùng 3 quy tắc Java nội bộ, chạy không cần registry; "
+            +"chưa bật phân tích liên file của bản thương mại. Đây là mô tả phạm vi, không phải lỗi.";
         return new Config(status.ready(),status.ready(),status.code(),
             status.explanation(),limitation);
     }
