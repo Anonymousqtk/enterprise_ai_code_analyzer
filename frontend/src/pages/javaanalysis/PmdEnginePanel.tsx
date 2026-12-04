@@ -59,9 +59,8 @@ export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
   return <section id="p10-pmd" className="panel p10-pmd" aria-labelledby="p10-pmd-title">
     <div className="p10-section-head"><div>
       <span className="micro-label">P10.2 / DEEPER SOURCE RULES</span>
-      <h2 id="p10-pmd-title">PMD – Kiểm tra Java chuyên sâu hơn</h2>
-      <p>Phân tích các nhóm error-prone, thiết kế, hiệu năng, concurrency và bảo mật.
-        Kết quả được lưu riêng, chưa liên kết Policy P09 hoặc phân tích taint liên phương thức.</p>
+      <h2 id="p10-pmd-title">PMD · Phân tích mã nguồn</h2>
+      <p>Phát hiện lỗi lập trình, thiết kế, hiệu năng và các tín hiệu bảo mật.</p>
     </div><span className={'p10-tag '+(config?.enabled?'p10-tag--ok':'p10-tag--warn')}>
       {config?.ready?'Sẵn sàng chạy':config?.enabled?'Docker chưa sẵn sàng':'Chưa cấu hình worker'}</span></div>
     {loading?<p className="p10-muted">Đang kiểm tra worker…</p>:
@@ -88,10 +87,10 @@ export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
         run.status==='TIMED_OUT'?'PMD quá thời gian':'PMD không thành công'}</strong>
       <span>{run.findingCount} tín hiệu · {run.examinedFiles}/{run.javaFiles} file được báo cáo</span>
       <small>Engine: PMD {run.engineVersion} · {new Date(run.createdAt).toLocaleString('vi-VN')}</small>
-      <p>File không có cảnh báo có thể không xuất hiện trong JSON của PMD.
-        Số file báo cáo không chứng minh toàn bộ file đã được kiểm tra.
-        Chưa được công nhận hoàn tất Deep Scan của P10.</p>
+      <p>Chưa được công nhận hoàn tất Deep Scan của P10.</p>
     </div>}
+    <details className="p10-pmd-report">
+      <summary>Lịch sử và các cảnh báo PMD {run?'· '+run.findingCount+' tín hiệu':''}</summary>
     <div className="p10-pmd-history">
       <label htmlFor="p10-pmd-run">Lịch sử PMD của snapshot đang chọn</label>
       <select id="p10-pmd-run" value={selected} onChange={e=>setSelected(e.target.value)}>
@@ -111,5 +110,6 @@ export function PmdEnginePanel({org,project,snapshot,javaCount,onRunComplete}:{
         Không có finding trong báo cáo đã chọn; điều này không chứng minh mã nguồn an toàn.
       </td></tr>}</tbody>
     </table></div>}
+    </details>
   </section>
 }
