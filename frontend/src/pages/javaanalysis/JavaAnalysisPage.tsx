@@ -16,6 +16,8 @@ import { SourceEnginePanel } from './SourceEnginePanel'
 import { FindingsReview } from './FindingsReview'
 import { ScanProgress,useScanRunProgress,type RunEngine } from './ScanRunProgress'
 import './java-analysis.css'
+import './java-analysis-workspace.css'
+import './java-analysis-progress.css'
 
 type WorkspaceTab='issues'|'tools'|'coverage'|'history'
 const tabs:{id:WorkspaceTab;label:string;note:string}[]=[
