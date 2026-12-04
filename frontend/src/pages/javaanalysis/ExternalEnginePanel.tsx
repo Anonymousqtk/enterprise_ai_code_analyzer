@@ -43,7 +43,8 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     return ()=>abort.abort()
   },[active,org,project,engine,selected])
   async function execute(){
-    if(!active||!isUuid(snapshot)||!config?.ready||busy)return
+    if(!active||!isUuid(snapshot)||busy||
+      ((engine==='sonarqube'||scanMode==='scan')&&!config?.ready))return
     setError('');setMessage('');setBusy(true)
     try{
       let run:ExternalEngineRun
@@ -74,7 +75,8 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     </div>
     <p className="p10-source-explanation">{config?.limitation||
       'Đang tải khả năng tích hợp.'}</p>
-    {!config?.ready&&<p role="status">{config?.reason||'Chưa cấu hình'}</p>}
+    {!config?.ready&&<p role="status">{config?.reason||'Chưa cấu hình'}.
+      {!sonar&&' Có thể chuyển sang Nhập báo cáo JSON có sẵn.'}</p>}
     {!sonar&&<div className="p10-source-history-label">
       <label><input type="radio" name="dependency-mode" checked={scanMode==='scan'}
         onChange={()=>setScanMode('scan')}/> Quét dependency artifacts từ snapshot</label>
