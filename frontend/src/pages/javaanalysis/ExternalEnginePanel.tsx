@@ -92,8 +92,15 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     </div>
     <p className="p10-source-explanation">{config?.limitation||
       'Đang tải khả năng tích hợp.'}</p>
-    {!config?.ready&&<p role="status">{explain(config?.reason||'Chưa cấu hình')}.
-      {!sonar&&' Có thể chuyển sang Nhập báo cáo JSON có sẵn.'}</p>}
+    {!config?.ready&&<div role="status" className="p10-source-feedback">
+      <p>{explain(config?.reason||'Chưa cấu hình')}</p>
+      {!sonar&&<p>Để tạo dữ liệu CVE trên Windows, chạy lệnh PowerShell
+        bên dưới từ thư mục dự án, sau đó khởi động lại backend:
+        <code> .\\scripts\\dev\\setup-p15-dependency-cache.ps1 -UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull</code>
+        . Hoặc chuyển sang Nhập báo cáo JSON có sẵn.</p>}
+      {!sonar&&<a href="https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P15_DEPENDENCY_CHECK_WORKER_WINDOWS.md"
+        target="_blank" rel="noopener noreferrer">Hướng dẫn chuẩn bị NVD cache</a>}
+    </div>}
     {!sonar&&<div className="p10-source-history-label">
       <label><input type="radio" name="dependency-mode" checked={scanMode==='scan'}
         onChange={()=>setScanMode('scan')}/> Quét dependency artifacts từ snapshot</label>
