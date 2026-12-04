@@ -2,6 +2,7 @@ package com.enterprise.codeintelligence.modules.javaanalysis.domain;
 
 import com.enterprise.codeintelligence.modules.javaanalysis.api.SourceEngineDtos.Signal;
 import java.io.StringReader;
+import java.util.regex.Pattern;
 import java.util.*;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -11,17 +12,42 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Safe schema-limited XML/JSON normalization. Native source/snippet is never persisted. */
 public final class SourceEngineReportParser {
-    public record Report(String version,int evidenceFiles,List<Signal> findings){}
+    /** Native Checkstyle stdout may contain a documented non-XML footer. */
+    public record Report(String version,int evidenceFiles,List<Signal> findings,int auditErrors){}
+    public static final class InvalidReport extends IllegalArgumentException {
+        private final String code;
+        public InvalidReport(String code){super(code);this.code=code;}
+        public String code(){return code;}
+    }
+    private static final int MAX_FINDINGS=5000;
+    private static final int MAX_REPORT_CHARS=8_000_000;
+    private static final Pattern CHECKSTYLE_FOOTER=Pattern.compile(
+        "\\s*Checkstyle ends with ([0-9]{1,8}) errors?\\.\\s*");
+
     private SourceEngineReportParser(){}
     private static String path(String raw,Set<String> allowed){
         String normalized=raw.replace('\\','/');
         if(normalized.startsWith("/scan/"))normalized=normalized.substring(6);
         if(normalized.startsWith("scan/"))normalized=normalized.substring(5);
-        if(!allowed.contains(normalized))throw new IllegalArgumentException("Unknown reported path");
+        if(!allowed.contains(normalized))throw new InvalidReport("REPORT_UNKNOWN_FILE");
         return normalized;
     }
-    public static Report checkstyle(String xml,Set<String> allowed){
-        if(xml.length()>2_000_000)throw new IllegalArgumentException("Oversized report");
+    public static Report checkstyle(String output,Set<String> allowed){
+        if(output.length()>MAX_REPORT_CHARS)
+            throw new InvalidReport("REPORT_TOO_LARGE");
+        // Checkstyle may append "Checkstyle ends with N errors." to XML stdout.
+        // Never silently discard arbitrary output after the closing tag.
+        int end=output.lastIndexOf("</checkstyle>");
+        if(end<0)throw new InvalidReport("CHECKSTYLE_XML_MISSING");
+        end+="</checkstyle>".length();
+        String trailing=output.substring(end);
+        int footerErrors=-1;
+        if(!trailing.isBlank()){
+            var match=CHECKSTYLE_FOOTER.matcher(trailing);
+            if(!match.matches())throw new InvalidReport("CHECKSTYLE_UNEXPECTED_STDOUT");
+            try{footerErrors=Integer.parseInt(match.group(1));}
+            catch(NumberFormatException e){throw new InvalidReport("CHECKSTYLE_INVALID_FOOTER");}
+        }
         try{
             var factory=DocumentBuilderFactory.newInstance();
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
@@ -31,36 +57,44 @@ public final class SourceEngineReportParser {
             factory.setExpandEntityReferences(false);
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD,"");
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA,"");
-            var document=factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+            var document=factory.newDocumentBuilder().parse(
+                new InputSource(new StringReader(output.substring(0,end))));
             var root=document.getDocumentElement();
             if(!"checkstyle".equals(root.getTagName()))
-                throw new IllegalArgumentException("Unexpected XML root");
+                throw new InvalidReport("CHECKSTYLE_XML_ROOT_INVALID");
             var files=root.getElementsByTagName("file");
             var items=new ArrayList<Signal>();var seen=new HashSet<String>();
-            if(files.getLength()>2000)throw new IllegalArgumentException("File cap exceeded");
+            int errors=0;
+            if(files.getLength()>10_000)throw new InvalidReport("REPORT_TOO_MANY_FILES");
             for(int i=0;i<files.getLength();i++){
                 var file=(Element)files.item(i);
                 String name=path(file.getAttribute("name"),allowed);
                 seen.add(name);
-                var errors=file.getElementsByTagName("error");
-                for(int j=0;j<errors.getLength();j++){
-                    var error=(Element)errors.item(j);
-                    String source=error.getAttribute("source");
+                var violations=file.getElementsByTagName("error");
+                for(int j=0;j<violations.getLength();j++){
+                    var violation=(Element)violations.item(j);
+                    if("error".equalsIgnoreCase(violation.getAttribute("severity")))errors++;
+                    String source=violation.getAttribute("source");
                     String rule=source.substring(source.lastIndexOf('.')+1);
                     if(rule.isBlank())rule="Checkstyle";
-                    int line=Integer.parseInt(error.getAttribute("line"));
-                    int priority="error".equalsIgnoreCase(error.getAttribute("severity"))?2:4;
+                    int line;
+                    try{line=Integer.parseInt(violation.getAttribute("line"));}
+                    catch(NumberFormatException e){throw new InvalidReport("CHECKSTYLE_LINE_MISSING");}
+                    int priority="error".equalsIgnoreCase(violation.getAttribute("severity"))?2:4;
                     add(items,rule,name,line,priority,"CHECKSTYLE_XML");
                 }
             }
+            if(footerErrors>=0&&footerErrors!=errors)
+                throw new InvalidReport("CHECKSTYLE_ERROR_COUNT_MISMATCH");
             String version=root.getAttribute("version");
             if(version.length()>80)version="unknown";
-            return new Report(version,seen.size(),List.copyOf(items));
-        }catch(IllegalArgumentException e){throw e;}
-        catch(Exception e){throw new IllegalArgumentException("Invalid Checkstyle XML",e);}
+            return new Report(version,seen.size(),List.copyOf(items),errors);
+        }catch(InvalidReport e){throw e;}
+        catch(IllegalArgumentException e){throw new InvalidReport("CHECKSTYLE_REPORT_INVALID");}
+        catch(Exception e){throw new InvalidReport("CHECKSTYLE_XML_MALFORMED");}
     }
     public static Report semgrep(String json,ObjectMapper mapper,Set<String> allowed){
-        if(json.length()>2_000_000)throw new IllegalArgumentException("Oversized report");
+        if(json.length()>MAX_REPORT_CHARS)throw new InvalidReport("REPORT_TOO_LARGE");
         var root=mapper.readTree(json);
         if(!root.path("results").isArray()||!root.path("errors").isArray())
             throw new IllegalArgumentException("Invalid Semgrep schema");
@@ -76,11 +110,12 @@ public final class SourceEngineReportParser {
             add(items,rule,file,line,priority,"SEMGREP_JSON");
             seen.add(file);
         }
-        return new Report("configured",seen.size(),List.copyOf(items));
+        return new Report("configured",seen.size(),List.copyOf(items),0);
     }
     private static void add(List<Signal> target,String rule,String file,int line,
             int priority,String kind){
-        if(target.size()>=500||line<=0||rule.length()>160
+        if(target.size()>=MAX_FINDINGS)throw new InvalidReport("REPORT_TOO_MANY_FINDINGS");
+        if(line<=0||rule.length()>160
             ||!rule.matches("[A-Za-z][A-Za-z0-9_.:/-]{1,159}"))
             throw new IllegalArgumentException("Invalid or excessive findings");
         if(target.stream().noneMatch(s->s.rule().equals(rule)
