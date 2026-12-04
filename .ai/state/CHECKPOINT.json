@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-FOCUSED-SINGLE-TOOL-WORKSPACE",
+  "taskId": "P10-ENGINE-RUN-PROGRESS-UX",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "interactive-dashboard-tabs-single-selected-engine-committed-owner-visual-acceptance-open",
+  "step": "cross-tool-progress-bar-real-terminal-states-committed-ci-and-local-acceptance-pending",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -61,7 +61,11 @@
     "Engine catalog selects one tool at a time; selected PMD/Checkstyle/Semgrep/AST receives dedicated work area with live readiness; unavailable engines only show prerequisites",
     "PMD history/findings collapsed by default, with accessible tool selection and keyboard-friendly tabs",
     "Professional CSS: compact summary, responsive sidebar/workbench, low-motion animated transitions, reduced-motion support",
-    "Reviewed 135 static P10 UI test regex assertions against current source without failures; full CI/local build pending"
+    "Reviewed 135 static P10 UI test regex assertions against current source without failures; full CI/local build pending",
+    "P10 progress UI uses one shared page-level tracker for AST, PMD, Checkstyle and Semgrep, with indeterminate animated bar, real elapsed timer and success/partial/error state from actual API responses",
+    "Progress survives tool/tab switching while Java Analysis page remains mounted; running engine has compact return-to-tool strip and is prevented from duplicate submission",
+    "Success/partial/error never inferred from elapsed time; no fabricated per-file percentage; browser refresh and synchronous API caveat documented",
+    "Front-end static UI source assertions reconciled: 160/160 matched before final documentation; full npm check and browser tests still required"
   ],
   "pending": [
     "Exact latest CI backend/browser acceptance to be verified",
@@ -73,12 +77,14 @@
     "P10 exact latest CI run including source context integration test to pass",
     "Automated exact patch generation, build/test verification and safe approval remain future P10 milestones",
     "P10 user visual acceptance of single selected engine and focused tab navigation on Windows",
-    "Current commit frontend TypeScript build and browser smoke require new Actions run; prior CI PASS belongs to previous commit"
+    "Current commit frontend TypeScript build and browser smoke require new Actions run; prior CI PASS belongs to previous commit",
+    "Verify true per-file progress via async job status endpoint before representing numeric percentage in P10",
+    "P10 browser and frontend build test on latest commit, followed by user Windows acceptance"
   ],
   "approvalRequired": [
     "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "Owner pull feat/p10-java-analysis, restart frontend, Ctrl+F5, test one-tool selection and tab navigation. Keep P10 open and P11 blocked.",
+  "nextAction": "Owner git pull feat/p10-java-analysis; restart frontend and check PMD, Checkstyle, Semgrep, AST progress while running and when completed; verify CI. P11 remains blocked.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -106,7 +112,9 @@
     "p10RemediationUiOwnerAccepted": false,
     "p10RemediationUiCodeReady": true,
     "p10FocusedUiCodeReady": true,
-    "p10FocusedUiUserAccepted": false
+    "p10FocusedUiUserAccepted": false,
+    "p10ProgressBarUiCodeReady": true,
+    "p10ProgressBarWindowsAccepted": false
   },
-  "notes": "No automatic source modification or false Deep Scan claims; PMD/Checkstyle/Semgrep remain opt-in experimental. New Github Actions were not yet observed for the latest 2026-12-04 commits."
+  "notes": "Progress bar uses indeterminate mode until synchronous backend API returns; elapsed time is real, progress percentages are intentionally omitted. Updates remain in parent only for current page lifetime; durable job state and percent require new backend API."
 }
