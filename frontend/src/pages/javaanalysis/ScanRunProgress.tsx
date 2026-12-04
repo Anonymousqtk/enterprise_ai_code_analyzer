@@ -66,13 +66,13 @@ export function ScanProgress({state,now,compact=false}:{
   const elapsed=Math.max(0,(state.finishedAt??now)-state.startedAt)
   return <div className={'p10-scan-progress p10-scan-progress--'+state.status+
     (compact?' p10-scan-progress--compact':'')}
-    role={state.status==='error'?'alert':'status'} aria-live="polite" aria-atomic="true">
+    role={state.status==='error'?'alert':'status'} aria-live="polite" aria-atomic={false}>
     <div className="p10-scan-progress-header">
       <div className="p10-scan-progress-label">
         <span className={'p10-scan-indicator'+(pending?' is-running':'')} aria-hidden="true"/>
         <strong>{engineName[state.engine]} · {statusText[state.status]}</strong>
       </div>
-      <span className="p10-scan-elapsed">
+      <span className="p10-scan-elapsed" aria-live="off">
         {pending?'Đã chạy: ':'Thời gian: '}{formatDuration(elapsed)}
       </span>
     </div>
