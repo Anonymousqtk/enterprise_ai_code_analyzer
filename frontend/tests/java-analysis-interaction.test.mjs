@@ -95,3 +95,12 @@ test('P10 only finishes scan when actual API promise resolves or rejects',()=>{
   assert.match(sourcePanel,/disabled=\{!isReady\|\|running\|\|scanRunning\}/)
   assert.match(sourceCss,/@keyframes p10-scan-moving/)
 })
+
+test('P10 labels Semgrep CE as scope, not runtime failure, and diagnoses Checkstyle reports',()=>{
+  assert.match(sourcePanel,/Phạm vi phân tích \(không phải lỗi\)/)
+  assert.match(sourcePanel,/CHECKSTYLE_XML_MISSING/)
+  assert.match(sourcePanel,/CHECKSTYLE_EXIT_COUNT_MISMATCH/)
+  assert.match(sourcePanel,/REPORT_TOO_MANY_FINDINGS/)
+  assert.match(sourcePanel,/Xem thêm 25 cảnh báo/)
+  assert.match(sourcePanel,/failureReason&&errors\[result\.failureReason\]/)
+})
