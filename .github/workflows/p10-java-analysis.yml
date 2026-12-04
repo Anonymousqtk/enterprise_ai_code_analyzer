@@ -110,7 +110,11 @@ jobs:
           expected={p.name for p in Path('docs/fixtures/p10').glob('*.java')}
           observed={Path(p).name for p in scanned if str(p).endswith('.java')}
           assert expected<=observed, f'Semgrep coverage incomplete: {expected-observed}'
-          assert all(r['path'] in scanned for r in data['results']), 'Finding not in scanned manifest'
+          scanned_names={Path(p).name for p in scanned}
+          assert all(Path(r['path']).name in scanned_names for r in data['results']), 'Finding not in scanned manifest'
+          found={r['check_id'].split('.')[-1] for r in data['results']}
+          assert {'dynamic-jdbc-query','runtime-command-exec'} <= found, f'Missing expected rule hits: {found}'
+          assert not any(Path(r['path']).name=='P10CleanFixture.java' for r in data['results']), 'Clean fixture false positive'
           print('PASS Semgrep CE; scanned Java:',len(observed),'findings:',len(data['results']))
           PY
       - name: Verify Checkstyle executable CLI inside pinned Java runtime
