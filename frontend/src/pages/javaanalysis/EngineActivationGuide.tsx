@@ -59,7 +59,9 @@ export function EngineActivationGuide({engine}:{engine:EngineCapability}){
     <p><strong>Điều kiện:</strong> {guide.requirement}</p>
     <p><strong>Thực hiện:</strong> {guide.step}</p>
     {(engine.id==='checkstyle'||engine.id==='semgrep'||engine.id==='sonarqube'||engine.id==='dependency-check')&&
-      <a className="p10-action-link" href={engine.id==='sonarqube'||engine.id==='dependency-check'
+      <a className="p10-action-link" href={engine.id==='dependency-check'
+          ?'https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P15_DEPENDENCY_CHECK_WORKER_WINDOWS.md'
+          :engine.id==='sonarqube'
           ?'https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P10_SONAR_OWASP_INTEGRATION.md'
           :'https://github.com/Anonymousqtk/enterprise_ai_code_analyzer/blob/feat/p10-java-analysis/docs/guides/P10_ALL_ENGINES_WINDOWS.md'}
         target="_blank" rel="noopener noreferrer">Hướng dẫn thiết lập trên Windows</a>}
