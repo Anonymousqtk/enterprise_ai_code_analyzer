@@ -2,7 +2,8 @@ import type { JavaCoverage,JavaRun } from '../../features/javaanalysis/api/javaA
 import { projectActions,type ProjectContext } from './analysisViewModel'
 import type { ScanIssue } from './useUnifiedJavaIssues'
 
-type Props=ProjectContext&{run?:JavaRun;coverage?:JavaCoverage|null;issues?:ScanIssue[]}
+type Props=ProjectContext&{run?:JavaRun;coverage?:JavaCoverage|null;issues?:ScanIssue[];
+  onNavigate?:(href:string)=>void}
 export function AnalysisSummary(p:Props){
   const c=p.coverage
   const actions=projectActions(p)
@@ -27,12 +28,20 @@ export function AnalysisSummary(p:Props){
       <strong>CẦN LÀM TIẾP</strong>
       <div>{actions.length>0?<>
         <span>{actions[0].title}</span>
-        {actions[0].href&&<a href={actions[0].href}>{actions[0].linkText||'Xem chi tiết'}</a>}
+        {actions[0].href&&<a href={actions[0].href} onClick={event=>{
+          if(actions[0].href?.startsWith('#p10-')){
+            event.preventDefault();p.onNavigate?.(actions[0].href)
+          }
+        }}>{actions[0].linkText||'Xem chi tiết'}</a>}
       </>:<span>Xem các vấn đề bên dưới và xác minh bằng kiểm thử.</span>}</div>
       {actions.length>1&&<details>
         <summary>Thêm {actions.length-1} lưu ý</summary>
         <ul>{actions.slice(1).map(action=><li key={action.id}>
-          {action.title}{action.href&&<a href={action.href}> · Xem</a>}</li>)}</ul>
+          {action.title}{action.href&&<a href={action.href} onClick={event=>{
+            if(action.href?.startsWith('#p10-')){
+              event.preventDefault();p.onNavigate?.(action.href)
+            }
+          }}> · Xem</a>}</li>)}</ul>
       </details>}
     </div>
     <p className="p10-summary-scope">Số file quét thành công chỉ xác nhận phạm vi AST;
