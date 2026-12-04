@@ -49,3 +49,9 @@ p10:
     token: ${P10_SONAR_TOKEN:}
     project-key: ${P10_SONAR_PROJECT_KEY:}
     snapshot-sha256: ${P10_SONAR_SNAPSHOT_SHA256:}
+
+  # P15 early worker: no network, no dependency resolution and no NVD updates.
+  dependency-check:
+    enabled: ${P10_DEPENDENCY_CHECK_ENABLED:false}
+    image: ${P10_DEPENDENCY_CHECK_IMAGE:}
+    data-dir: ${P10_DEPENDENCY_CHECK_DATA_DIR:}
