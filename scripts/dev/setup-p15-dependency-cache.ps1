@@ -25,7 +25,9 @@ if ($version -eq [version]"13.0.0") {
 if ($version -ne [version]"12.2.2" -and $DataDir -eq "C:\SecurityData\owasp-dependency-check-v12.2.2") {
   throw "Use a separate -DataDir for versions other than 12.2.2 (incompatible H2 schema)."
 }
-if (-not [System.IO.Path]::IsPathFullyQualified($DataDir)) {
+# .NET Framework in Windows PowerShell 5.1 lacks IsPathFullyQualified.
+# Require a drive-absolute or UNC path, never a drive/root-relative path.
+if ($DataDir -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+(?:[\\/]|$))') {
   throw "-DataDir must be an absolute path."
 }
 
