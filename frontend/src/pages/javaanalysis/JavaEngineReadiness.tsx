@@ -1,7 +1,7 @@
 import { useEffect,useState } from 'react'
 import { isUuid } from '../../features/iam/api/iam'
 import {
-  capabilities,pmdConfig,sourceEngineConfig,
+  capabilities,pmdConfig,sourceEngineConfig,externalEngineConfig,
   type EngineCapability,type JavaEngineCapabilities
 } from '../../features/javaanalysis/api/javaAnalysis'
 
@@ -49,13 +49,17 @@ export function JavaEngineReadiness({org,project,refreshToken,selectedId,onSelec
     Promise.allSettled([
       pmdConfig(org,project,controller.signal),
       sourceEngineConfig(org,project,'checkstyle',controller.signal),
-      sourceEngineConfig(org,project,'semgrep',controller.signal)
+      sourceEngineConfig(org,project,'semgrep',controller.signal),
+      externalEngineConfig(org,project,'sonarqube',controller.signal),
+      externalEngineConfig(org,project,'dependency-check',controller.signal)
     ]).then(results=>{
       if(controller.signal.aborted)return
       setWorkerReady({
         'pmd-java':results[0].status==='fulfilled'&&results[0].value.ready,
         checkstyle:results[1].status==='fulfilled'&&results[1].value.ready,
-        semgrep:results[2].status==='fulfilled'&&results[2].value.ready
+        semgrep:results[2].status==='fulfilled'&&results[2].value.ready,
+        sonarqube:results[3].status==='fulfilled'&&results[3].value.ready,
+        'dependency-check':results[4].status==='fulfilled'&&results[4].value.ready
       })
     })
     return ()=>controller.abort()
