@@ -35,7 +35,9 @@ def validate(data: dict, ast_source: str) -> list[str]:
         if status == "EXPERIMENTAL_OPT_IN":
             supported = {"pmd-java": "PmdAnalysisController.java",
                          "checkstyle": "SourceEngineAnalysisController.java",
-                         "semgrep": "SourceEngineAnalysisController.java"}
+                         "semgrep": "SourceEngineAnalysisController.java",
+                         "sonarqube": "ExternalAnalysisController.java",
+                         "dependency-check": "ExternalAnalysisController.java"}
             file = supported.get(item.get("id"))
             if file is None or not (ROOT / "backend/src/main/java/com/enterprise/codeintelligence/modules/javaanalysis/api" / file).is_file():
                 errors.append(f"{item.get('id')}: experimental status requires a real API controller")
