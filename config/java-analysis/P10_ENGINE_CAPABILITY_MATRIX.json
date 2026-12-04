@@ -226,14 +226,14 @@
       "name": "OWASP Dependency-Check",
       "phase": "P15 (early evidence adapter)",
       "status": "EXPERIMENTAL_OPT_IN",
-      "input": "dependencies",
-      "requiresBuild": null,
+      "input": "Indexed ZIP dependency artifacts or pre-generated OWASP JSON report",
+      "requiresBuild": false,
       "domains": [
         "sca",
         "dependency-cve"
       ],
       "rules": [],
-      "limitation": "P15 external JSON report import only. No OWASP CLI execution, NVD updates, authenticated dependency graph or claim that snapshot dependencies were scanned."
+      "limitation": "P15 early opt-in offline Docker worker for verified snapshot dependency artifacts (JAR/POM/Gradle); requires approved digest-pinned image and preloaded NVD DB. No transitive dependency resolution, live CVE updates, or full SBOM coverage. JSON import remains available."
     },
     {
       "id": "cyclonedx",
