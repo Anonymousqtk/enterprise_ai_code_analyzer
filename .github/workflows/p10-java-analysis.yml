@@ -48,6 +48,15 @@ jobs:
             $errors | Format-List
             exit 1
           }
+          # Regression: old H2 reference.url(1000) must be rejected before Docker/NVD.
+          try {
+            & ./scripts/dev/setup-p15-dependency-cache.ps1 `
+              -ImageTag 'owasp/dependency-check:12.1.6' `
+              -DataDir 'C:\SecurityData\owasp-dependency-check-v12'
+            throw 'Failed to block vulnerable OWASP image'
+          } catch {
+            if ($_.Exception.Message -notmatch 'Use 12.2.2 or later') { throw }
+          }
   pmd-real-engine-smoke:
     runs-on: ubuntu-latest
     steps:
