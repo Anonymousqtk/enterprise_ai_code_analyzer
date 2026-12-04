@@ -96,7 +96,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     REPORT_TOO_MANY_FINDINGS:'Số cảnh báo vượt giới hạn 5.000; chưa thể xác nhận quét hoàn tất.',
     REPORT_TOO_LARGE:'Báo cáo quá lớn (giới hạn 8 MB); cần chia đợt phân tích.',
     REPORT_UNKNOWN_FILE:'Checkstyle báo file không khớp snapshot Java đã chọn.',
-    CHECKSTYLE_LINE_MISSING:'Báo cáo có cảnh báo thiếu số dòng; chưa thể xác minh vị trí.',
+    CHECKSTYLE_LINE_INVALID:'Checkstyle trả về số dòng sai định dạng.',
     ENGINE_EXIT_1:'Engine trả lỗi thực thi; kiểm tra image và cấu hình worker.'
   }
   return <section id={'p10-'+engine} className="panel p10-source-card"
@@ -159,7 +159,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
             <thead><tr><th>Quy tắc</th><th>Ưu tiên</th><th>File / dòng</th><th>Gợi ý</th></tr></thead>
             <tbody>{findings.slice(0,visibleCount).map(item=><tr key={item.id}>
               <td><strong>{item.ruleCode}</strong></td>
-              <td>{item.priority}/5</td><td><code>{item.path}:{item.lineNumber}</code></td>
+              <td>{item.priority}/5</td><td><code>{item.path}{item.lineNumber>0?':'+item.lineNumber:' (cấp file)'}</code></td>
               <td>{item.description}</td>
             </tr>)}
             {findings.length===0&&<tr><td colSpan={4}>
