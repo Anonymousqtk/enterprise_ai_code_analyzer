@@ -4,6 +4,31 @@
 Không phải scan code Java/SQL. Công cụ chỉ quét thành phần phụ thuộc có trong snapshot
 (pom.xml, Gradle manifest/lock, JAR/WAR/EAR); không thực thi Maven/Gradle hoặc tải dependency.
 
+## Khắc phục CVE-2026-6785 / CVE-2026-6786 – lỗi URL vượt 1000 ký tự
+
+Phiên bản OWASP 12.1.6 (mặc định của script cũ) có giới hạn `reference.url`
+1000 ký tự. Đây là bug [#8466](https://github.com/dependency-check/DependencyCheck/issues/8466),
+được khắc phục ở bản **12.2.2** bằng migration H2 (#8467).
+Script mặc định hiện tại đã chuyển sang **13.0.0** và từ chối image dưới 12.2.2.
+
+**Không** xóa/sửa file H2 cũ theo cách thủ công, không cắt ngắn URL của CVE,
+không bỏ qua CVE lỗi. Để tránh sử dụng cache đang cập nhật dở của 12.1.6,
+đường dẫn mặc định mới là `C:\SecurityData\owasp-dependency-check-v13`.
+Cache cũ được giữ nguyên để có thể xử lý/đối chiếu riêng nếu cần.
+
+Trong PowerShell ở root repository, đóng các lượt cập nhật cũ, chạy:
+
+```powershell
+git switch feat/p10-java-analysis
+git pull --ff-only origin feat/p10-java-analysis
+.\scripts\dev\setup-p15-dependency-cache.ps1 `
+  -UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull
+```
+
+Nếu cập nhật không hoàn tất do NVD rate limit, kiểm tra log; cache mới vẫn chưa
+được công nhận. Không khởi động worker cho tới khi updater thoát exit code 0.
+Dừng backend cũ, khởi động lại từ **cùng PowerShell** sau khi thấy [READY].
+
 ## 1. Khởi tạo cơ sở dữ liệu NVD bằng script chính thức của dự án
 
 Cơ sở dữ liệu `odc.mv.db` **không được tạo thủ công**. OWASP Dependency-Check
