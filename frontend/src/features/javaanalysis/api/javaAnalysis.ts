@@ -120,3 +120,32 @@ export const findingSourceContext=(org:string,project:string,engine:string,
   return request<FindingSourceContext>(base(org,project)+'/remediation/source-context?'+
     query.toString(),{signal})
 }
+
+export type ExternalEngineId='sonarqube'|'dependency-check'
+export type ExternalEngineConfig={ready:boolean;reason:string;limitation:string}
+export type ExternalEngineRun={
+  id:string;snapshotId:string;engineId:ExternalEngineId;
+  status:'EXTERNAL_UNVERIFIED';findingCount:number;createdAt:string
+}
+export type ExternalEngineFinding={rule:string;path:string;severity:string;kind:string}
+const externalEngine=(org:string,project:string,engine:ExternalEngineId)=>
+  base(org,project)+'/external-engines/'+engine
+export const externalEngineConfig=(org:string,project:string,engine:ExternalEngineId,signal?:AbortSignal)=>
+  request<ExternalEngineConfig>(externalEngine(org,project,engine)+'/config',{signal})
+export const externalEngineRuns=(org:string,project:string,engine:ExternalEngineId,signal?:AbortSignal)=>
+  request<ExternalEngineRun[]>(externalEngine(org,project,engine)+'/runs',{signal})
+export const externalEngineFindings=(org:string,project:string,engine:ExternalEngineId,
+  runId:string,signal?:AbortSignal)=>
+  request<ExternalEngineFinding[]>(externalEngine(org,project,engine)+'/runs/'+
+    encodeURIComponent(runId)+'/findings',{signal})
+export async function syncSonarQube(org:string,project:string,snapshotId:string){
+  return request<ExternalEngineRun>(externalEngine(org,project,'sonarqube')+'/sync',{
+    method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},
+    body:JSON.stringify({snapshotId})})
+}
+export async function importDependencyCheck(org:string,project:string,snapshotId:string,
+  report:string){
+  return request<ExternalEngineRun>(externalEngine(org,project,'dependency-check')+
+    '/imports?snapshotId='+encodeURIComponent(snapshotId),{
+    method:'POST',headers:{'Content-Type':'application/json',...await csrfHeader()},body:report})
+}
