@@ -120,7 +120,7 @@ test('P10 compact engine UI keeps actions visible and history progressively disc
   assert.match(sourcePanel,/p10-source-card/)
   assert.match(sourcePanel,/<details className="p10-source-details">/)
   assert.match(sourcePanel,/Chi tiết, cấu hình và lịch sử/)
-  assert.match(sourcePanel,/disabled=\{!isReady\|\|running\}/)
+  assert.match(sourcePanel,/disabled=\{!isReady\|\|running\|\|scanRunning\}/)
   assert.match(sourceCss,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/)
   assert.match(sourceCss,/@media\(max-width:860px\)/)
   assert.match(engines,/p10-tool-unavailable/)
