@@ -19,7 +19,10 @@ $version = [version]$Matches[1]
 if ($version -lt [version]"12.2.2") {
   throw "Old OWASP image has Mozilla CVE URL bug (#8466). Use 12.2.2 or later."
 }
-if ($version.Major -ne 13 -and $DataDir -eq "C:\SecurityData\owasp-dependency-check-v13") {
+if ($version -eq [version]"13.0.0") {
+  throw "OWASP 13.0.0 has empty NVD API key regression (#8715). Use 12.2.2 or a later release containing PR #8716."
+}
+if ($version -ne [version]"12.2.2" -and $DataDir -eq "C:\SecurityData\owasp-dependency-check-v12.2.2") {
   throw "Use a separate -DataDir for versions other than 12.2.2 (incompatible H2 schema)."
 }
 if (-not [System.IO.Path]::IsPathFullyQualified($DataDir)) {
