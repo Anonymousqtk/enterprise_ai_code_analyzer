@@ -125,7 +125,24 @@ class SourceEngineReportParserTest {
              "start":{},"extra":{}}],"errors":[]}
             """,new ObjectMapper(),FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
-            .hasMessage("REPORT_FINDING_INVALID");
+            .hasMessage("SEMGREP_LINE_INVALID");
+    }
+    @Test void checkstyleRejectsInvalidRuleSeparatelyFromFileLocation(){
+        assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
+            <checkstyle version="14"><file name="/scan/src/A.java">
+              <error line="3" severity="error" source="bad rule!"/>
+            </file></checkstyle>
+            """,FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("CHECKSTYLE_RULE_INVALID");
+    }
+    @Test void semgrepRejectsInvalidRuleWithoutExposingRawFinding(){
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
+            {"errors":[],"results":[{"check_id":"bad rule!","path":"/scan/src/A.java",
+            "start":{"line":3},"extra":{"severity":"ERROR","message":"secret"}}]}
+            """,new ObjectMapper(),FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("SEMGREP_RULE_INVALID");
     }
     @Test void semgrepRejectsErrorOrUnrecognizedFile(){
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
