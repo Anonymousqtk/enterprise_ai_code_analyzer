@@ -33,7 +33,7 @@ public final class SourceEngineReportParser {
         return normalized;
     }
     public static Report checkstyle(String output,Set<String> allowed){
-        if(output.length()>MAX_REPORT_CHARS)
+        if(output==null||output.length()>MAX_REPORT_CHARS)
             throw new InvalidReport("REPORT_TOO_LARGE");
         // Checkstyle may append "Checkstyle ends with N errors." to XML stdout.
         // Never silently discard arbitrary output after the closing tag.
@@ -94,11 +94,14 @@ public final class SourceEngineReportParser {
         catch(Exception e){throw new InvalidReport("CHECKSTYLE_XML_MALFORMED");}
     }
     public static Report semgrep(String json,ObjectMapper mapper,Set<String> allowed){
-        if(json.length()>MAX_REPORT_CHARS)throw new InvalidReport("REPORT_TOO_LARGE");
-        var root=mapper.readTree(json);
-        if(!root.path("results").isArray()||!root.path("errors").isArray())
-            throw new IllegalArgumentException("Invalid Semgrep schema");
-        if(root.path("errors").size()>0)throw new IllegalArgumentException("Semgrep scan errors");
+        if(json==null||json.length()>MAX_REPORT_CHARS)
+            throw new InvalidReport("REPORT_TOO_LARGE");
+        final tools.jackson.databind.JsonNode root;
+        try{root=mapper.readTree(json);}
+        catch(RuntimeException e){throw new InvalidReport("SEMGREP_JSON_MALFORMED");}
+        if(root==null||!root.path("results").isArray()||!root.path("errors").isArray())
+            throw new InvalidReport("SEMGREP_SCHEMA_INVALID");
+        if(root.path("errors").size()>0)throw new InvalidReport("SEMGREP_SCAN_ERRORS");
         var items=new ArrayList<Signal>();var seen=new HashSet<String>();
         for(var finding:root.path("results")){
             String rule=finding.path("check_id").asText("");
@@ -115,9 +118,9 @@ public final class SourceEngineReportParser {
     private static void add(List<Signal> target,String rule,String file,int line,
             int priority,String kind){
         if(target.size()>=MAX_FINDINGS)throw new InvalidReport("REPORT_TOO_MANY_FINDINGS");
-        if(line<=0||rule.length()>160
-            ||!rule.matches("[A-Za-z][A-Za-z0-9_.:/-]{1,159}"))
-            throw new IllegalArgumentException("Invalid or excessive findings");
+        if(line<=0||rule==null||rule.length()>160
+            ||!rule.matches("[A-Za-z][A-Za-z0-9_.:/-]{0,159}"))
+            throw new InvalidReport("REPORT_FINDING_INVALID");
         if(target.stream().noneMatch(s->s.rule().equals(rule)
             &&s.path().equals(file)&&s.line()==line))
             target.add(new Signal(rule,file,line,priority,kind));
