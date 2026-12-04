@@ -120,9 +120,12 @@ public final class SourceEngineReportParser {
     private static void add(List<Signal> target,String rule,String file,int line,
             int priority,String kind){
         if(target.size()>=MAX_FINDINGS)throw new InvalidReport("REPORT_TOO_MANY_FINDINGS");
-        if(line<0||("SEMGREP_JSON".equals(kind)&&line==0)||rule==null
-            ||rule.length()>160||!rule.matches("[A-Za-z0-9_][A-Za-z0-9_.:/\\\\$-]{0,159}"))
-            throw new InvalidReport("REPORT_FINDING_INVALID");
+        String prefix="SEMGREP_JSON".equals(kind)?"SEMGREP":"CHECKSTYLE";
+        if(line<0||("SEMGREP".equals(prefix)&&line==0))
+            throw new InvalidReport(prefix+"_LINE_INVALID");
+        if(rule==null||rule.isBlank()||rule.length()>160
+            ||!rule.matches("[A-Za-z0-9_][A-Za-z0-9_.:/\\\\$-]{0,159}"))
+            throw new InvalidReport(prefix+"_RULE_INVALID");
         if(target.stream().noneMatch(s->s.rule().equals(rule)
             &&s.path().equals(file)&&s.line()==line))
             target.add(new Signal(rule,file,line,priority,kind));
