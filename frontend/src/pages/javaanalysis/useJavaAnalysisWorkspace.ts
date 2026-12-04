@@ -79,10 +79,10 @@ export function useJavaAnalysisWorkspace(){
   async function execute(){
     const chosen=profileList.find(item=>item.id===profile)
     if(!isUuid(org)||!isUuid(project)||!isUuid(snapshot)||!chosen){
-      setError('Chọn tổ chức, dự án, snapshot và chính sách trước khi chạy.');return
+      setError('Chọn tổ chức, dự án, snapshot và chính sách trước khi chạy.');return null
     }
     if(!index||index.snapshotId!==snapshot){
-      setError('Snapshot chưa được lập chỉ mục. Mở Source Explorer (P07) trước.');return
+      setError('Snapshot chưa được lập chỉ mục. Mở Source Explorer (P07) trước.');return null
     }
     setRunning(true);setError('');setNotice('')
     try{
@@ -90,7 +90,8 @@ export function useJavaAnalysisWorkspace(){
       setSelectedRun(run.id)
       setNotice('Đã ghi nhận lượt phân tích. Xem mục Kết quả và Việc cần làm để xác minh mức độ bao phủ.')
       setRefresh(value=>value+1)
-    }catch(err){setError('Không thể chạy Java Analysis: '+detail(err))}
+      return run
+    }catch(err){setError('Không thể chạy Java Analysis: '+detail(err));return null}
     finally{setRunning(false)}
   }
   function chooseRun(id:string){
