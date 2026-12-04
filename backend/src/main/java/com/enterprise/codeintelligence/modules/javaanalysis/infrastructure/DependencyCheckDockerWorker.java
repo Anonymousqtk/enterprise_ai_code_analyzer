@@ -69,7 +69,8 @@ public class DependencyCheckDockerWorker {
             Path output=Files.createDirectory(root.resolve("report"));
             var staged=reader.stage(org,project,snapshot,scan);
             if(staged.artifacts()==0)
-                return new Outcome("BLOCKED","NO_DEPENDENCY_ARTIFACTS",0,List.of());
+                return new Outcome("BLOCKED",staged.manifests()>0
+                    ?"DEPENDENCY_MANIFESTS_ONLY":"NO_DEPENDENCY_ARTIFACTS",0,List.of());
             List<String> cmd=new ArrayList<>(List.of(
                 "docker","run","--rm","--name",container,"--pull=never","--network=none",
                 "--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
@@ -116,7 +117,7 @@ public class DependencyCheckDockerWorker {
                 if(root==null||!root.path("dependencies").isArray())
                     return new Outcome("FAILED","DEPENDENCY_REPORT_INVALID",artifacts,List.of());
                 if(root.path("dependencies").isEmpty())
-                    return new Outcome("BLOCKED","NO_DEPENDENCIES_DETECTED",artifacts,List.of());
+                    return new Outcome("BLOCKED","NO_COMPONENT_IDENTITIES",artifacts,List.of());
                 var issues=ExternalReportParser.dependencyCheck(body,json);
                 return new Outcome("SUCCEEDED",null,artifacts,issues);
             }catch(RuntimeException bad){
