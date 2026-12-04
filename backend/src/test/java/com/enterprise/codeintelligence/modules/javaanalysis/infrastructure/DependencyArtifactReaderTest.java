@@ -29,8 +29,15 @@ class DependencyArtifactReaderTest {
     }
     @Test void stagesKnownManifestButNeverExecutesJavaCode()throws IOException{
         var result=DependencyArtifactReader.fromZip(archive("module/pom.xml"),dir);
+        assertThat(result.artifacts()).isZero();
+        assertThat(result.manifests()).isEqualTo(1);
+        assertThat(Files.exists(dir.resolve("module/pom.xml"))).isFalse();
+    }
+    @Test void stagesResolvedJarButNotOnlyItsPom()throws IOException{
+        var result=DependencyArtifactReader.fromZip(archive("target/dependency/log4j-core.jar"),dir);
         assertThat(result.artifacts()).isEqualTo(1);
-        assertThat(Files.readString(dir.resolve("module/pom.xml"))).isEqualTo("sample");
+        assertThat(result.manifests()).isZero();
+        assertThat(Files.exists(dir.resolve("target/dependency/log4j-core.jar"))).isTrue();
     }
     @Test void rejectsPathTraversalBeforeCreatingFile()throws IOException{
         assertThatThrownBy(()->DependencyArtifactReader.fromZip(
