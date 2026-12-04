@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-ENGINE-RUN-PROGRESS-UX",
+  "taskId": "P10-CHECKSTYLE-REPORT-COMPATIBILITY-SEMGREP-SCOPE",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "cross-tool-progress-bar-real-terminal-states-committed-ci-and-local-acceptance-pending",
+  "step": "checkstyle-native-exit-and-parser-fixes-committed; operator-windows-retest-required",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -65,7 +65,13 @@
     "P10 progress UI uses one shared page-level tracker for AST, PMD, Checkstyle and Semgrep, with indeterminate animated bar, real elapsed timer and success/partial/error state from actual API responses",
     "Progress survives tool/tab switching while Java Analysis page remains mounted; running engine has compact return-to-tool strip and is prevented from duplicate submission",
     "Success/partial/error never inferred from elapsed time; no fabricated per-file percentage; browser refresh and synchronous API caveat documented",
-    "Front-end static UI source assertions reconciled: 160/160 matched before final documentation; full npm check and browser tests still required"
+    "Front-end static UI source assertions reconciled: 160/160 matched before final documentation; full npm check and browser tests still required",
+    "Fix Checkstyle native CLI multi-error exit status and XML postamble parsing, while rejecting unexpected stdout and preserving XXE protection",
+    "Support 5000 report findings (previously 500), 8MB cap and precise report failure codes rather than INVALID_ENGINE_REPORT fallback",
+    "Backend source engine findings retrieval aligned with parser cap; UI loads error explanations and pages findings in sets of 25",
+    "Semgrep Community Edition limitation is now Vietnamese informational scope instead of appearing as an error",
+    "Real Docker Checkstyle CI recognized 77 native severity errors and nonzero exit; backend regression 98/98 PASS at related source commit",
+    "Split frontend Java Analysis CSS and UI tests to honor 350/200 LOC caps; foundation checks PASS on post-split commits"
   ],
   "pending": [
     "Exact latest CI backend/browser acceptance to be verified",
@@ -79,12 +85,14 @@
     "P10 user visual acceptance of single selected engine and focused tab navigation on Windows",
     "Current commit frontend TypeScript build and browser smoke require new Actions run; prior CI PASS belongs to previous commit",
     "Verify true per-file progress via async job status endpoint before representing numeric percentage in P10",
-    "P10 browser and frontend build test on latest commit, followed by user Windows acceptance"
+    "P10 browser and frontend build test on latest commit, followed by user Windows acceptance",
+    "Verify latest exact-head P10 full GitHub Actions including browser screenshot and native Checkstyle smoke",
+    "Owner restarts Windows backend with trusted image and reruns Checkstyle; historical failed run remains immutable"
   ],
   "approvalRequired": [
     "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "Owner git pull feat/p10-java-analysis; restart frontend and check PMD, Checkstyle, Semgrep, AST progress while running and when completed; verify CI. P11 remains blocked.",
+  "nextAction": "git pull feat/p10-java-analysis; restart backend and rerun Checkstyle on indexed Java snapshot. Check new run status and specific error code if still fails. Do NOT progress P11.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -114,7 +122,9 @@
     "p10FocusedUiCodeReady": true,
     "p10FocusedUiUserAccepted": false,
     "p10ProgressBarUiCodeReady": true,
-    "p10ProgressBarWindowsAccepted": false
+    "p10ProgressBarWindowsAccepted": false,
+    "p10CheckstyleReportFixCodeReady": true,
+    "p10CheckstyleWindowsAccepted": false
   },
-  "notes": "Progress bar uses indeterminate mode until synchronous backend API returns; elapsed time is real, progress percentages are intentionally omitted. Updates remain in parent only for current page lifetime; durable job state and percent require new backend API."
+  "notes": "Source from Checkstyle CLI official cmdline docs: native exit reflects audit error count capped 255. Parser additionally handles documented trailing footer, detailed fail codes and 5000 finding limit without false success."
 }
