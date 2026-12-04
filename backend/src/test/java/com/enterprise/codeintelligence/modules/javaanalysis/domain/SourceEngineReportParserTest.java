@@ -99,7 +99,7 @@ class SourceEngineReportParserTest {
     @Test void checkstyleInvalidFindingGetsSpecificReason(){
         assertThatThrownBy(()->SourceEngineReportParser.checkstyle("""
             <checkstyle version="14"><file name="/scan/src/A.java">
-              <error line="0" severity="error" source="p.InvalidCheck"/>
+              <error line="-1" severity="error" source="p.InvalidCheck"/>
             </file></checkstyle>
             """,FILES))
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
