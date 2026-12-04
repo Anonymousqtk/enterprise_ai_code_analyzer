@@ -482,3 +482,12 @@ color:#2b4d60;background:white;max-width:560px;width:100%}
 .p10-tool-workbench-toolbar button{border:1px solid #c8e3dc;border-radius:7px;background:#f1faf7;color:#14786a;padding:7px 10px;font-size:10px;font-weight:750;cursor:pointer}
 .p10-tool-workbench-toolbar button:hover{background:#e4f5ef;border-color:#90c7b7}
 @media(max-width:480px){.p10-tool-workbench-toolbar{align-items:flex-start;flex-direction:column}}
+
+
+.p10-pmd-report{border-top:1px solid #e5ecef;margin-top:13px;padding-top:11px}
+.p10-pmd-report>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:11px;color:#32756d;font-weight:800;padding:5px 0}
+.p10-pmd-report>summary::-webkit-details-marker{display:none}
+.p10-pmd-report>summary::after{content:"⌄";font-size:17px;line-height:1;transition:transform .2s ease}
+.p10-pmd-report[open]>summary::after{transform:rotate(180deg)}
+.p10-pmd-report .p10-pmd-history{margin:13px 0 9px}
+@media(prefers-reduced-motion:reduce){.p10-pmd-report>summary::after{transition:none}}
