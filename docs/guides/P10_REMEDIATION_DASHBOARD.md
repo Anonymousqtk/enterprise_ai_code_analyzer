@@ -67,3 +67,61 @@ Bài kiểm thử:
 `frontend/tests/java-analysis.test.mjs`,
 `JavaAnalysisIntegrationTest`,
 `scripts/quality/p10_browser_smoke.py`.
+
+## P10 focused workspace update (2026-12-04)
+
+The Java Analysis page now has four **mutually exclusive** sections under a compact
+summary strip: **Vấn đề cần xử lý**, **Công cụ phân tích**, **Độ bao phủ**,
+**Lịch sử**. No more multiple full-height sections rendered in one long document.
+
+### Tool activation: click status → show exactly that tool
+
+- Open the **Công cụ phân tích** tab.
+- Left column is the live engine status list. Click the entire PMD,
+  Checkstyle, Semgrep or AST row to activate **one** working panel on the right.
+- **Only the chosen engine component is mounted.** No other engine runs or history
+  is shown until explicitly selected.
+- AST selected: shows the real organization/project/snapshot/policy controls
+  and the existing P10 AST run button.
+- PMD selected: shows current worker readiness and the PMD run button.
+  Historical findings are inside a closed disclosure, not a giant list.
+- Checkstyle/Semgrep selected: one run button, readiness diagnostics,
+  history/findings behind a disclosure.
+- Unavailable tools can still be selected to see their specific prerequisites,
+  but have **no executable button** or false SUCCESS claim.
+- After a scan or manual refresh, live readiness is reloaded.
+- The **Xem các vấn đề đã phát hiện** shortcut returns to actionable findings.
+
+### Professional navigation and accessibility
+
+- Desktop: compact status rail + one right-side workspace.
+- Mobile: engine choices form responsive tiles above the selected workspace.
+- The top tab row is keyboard accessible using Left/Right, Home, End.
+- Selected tools use a visual accent and `aria-pressed`; tabs expose
+  `aria-selected`, labelled tabpanels and focus states.
+- Subtle hover/entrance transitions use CSS only; animations switch off with
+  `prefers-reduced-motion:reduce`.
+- New engine selections do not destroy historical results; component state
+  reloads from the authorized APIs when revisited.
+- Issue-first view, exceptions-only coverage, safe code before/after review and
+  source-level remediation from earlier P10 remain unchanged.
+
+### Verify locally
+
+```powershell
+git switch feat/p10-java-analysis
+git pull --ff-only origin feat/p10-java-analysis
+npm run --prefix frontend test
+npm run --prefix frontend check
+```
+
+Open `http://127.0.0.1:5173/#java-analysis` and validate:
+1. Switching top tabs replaces the content rather than stacking panels.
+2. Clicking PMD opens only PMD, Checkstyle only Checkstyle, Semgrep only Semgrep.
+3. Clicking an unimplemented tool shows its prerequisites, without Run.
+4. Switching back to a tool reloads history; switching tabs retains current
+   project and snapshot selection.
+5. File success counts remain aggregate; only findings/skips are listed.
+6. On mobile no horizontal overflow; keyboard focus and reduced-motion remain usable.
+
+P10 is **not accepted** by this UI change. Keep P11 blocked.
