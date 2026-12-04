@@ -1,28 +1,34 @@
 import { useEffect,useState } from 'react'
 import { isUuid } from '../../features/iam/api/iam'
-import { EngineActivationGuide } from './EngineActivationGuide'
-import { capabilities,pmdConfig,sourceEngineConfig,type JavaEngineCapabilities } from '../../features/javaanalysis/api/javaAnalysis'
+import {
+  capabilities,pmdConfig,sourceEngineConfig,
+  type EngineCapability,type JavaEngineCapabilities
+} from '../../features/javaanalysis/api/javaAnalysis'
 
 const statusLabel={
-  IMPLEMENTED_LIMITED:'Có thể chạy · Giới hạn',
+  IMPLEMENTED_LIMITED:'Đang hoạt động · Giới hạn',
   EXPERIMENTAL_OPT_IN:'Thử nghiệm · Cần cấu hình',
   NOT_INTEGRATED:'Chưa tích hợp',
   FUTURE_PHASE:'Giai đoạn sau'
 }
 const engineBrief:Record<string,string>={
-  'java-ast':'Kiểm tra cấu trúc Java cơ bản',
-  'pmd-java':'Lỗi lập trình, thiết kế và hiệu năng',
-  checkstyle:'Quy ước và định dạng mã Java',
-  semgrep:'Dấu hiệu bảo mật theo quy tắc cục bộ',
-  spotbugs:'Phân tích lỗi dựa trên bytecode',
-  'find-security-bugs':'Quét bảo mật trên SpotBugs',
-  codeql:'Truy vết luồng dữ liệu và bảo mật',
-  sonarqube:'Chất lượng và Quality Gate dự án',
-  openrewrite:'Gợi ý refactor có kiểm duyệt',
+  'java-ast':'Cấu trúc Java cơ bản',
+  'pmd-java':'Logic, thiết kế và hiệu năng',
+  checkstyle:'Quy ước và định dạng',
+  semgrep:'Dấu hiệu bảo mật',
+  spotbugs:'Phân tích bytecode',
+  'find-security-bugs':'Kiểm tra bảo mật bytecode',
+  codeql:'Luồng dữ liệu liên phương thức',
+  sonarqube:'Chất lượng và Quality Gate',
+  openrewrite:'Refactor có kiểm duyệt',
   'dependency-check':'Rủi ro thư viện (P15)',
-  cyclonedx:'Báo cáo thành phần phần mềm (P15)'
+  cyclonedx:'Thành phần phần mềm (P15)'
 }
-export function JavaEngineReadiness({org,project}:{org:string;project:string}){
+type Props={
+  org:string;project:string;selectedId:string;
+  onSelect:(engine:EngineCapability)=>void
+}
+export function JavaEngineReadiness({org,project,selectedId,onSelect}:Props){
   const [data,setData]=useState<JavaEngineCapabilities|null>(null)
   const [error,setError]=useState('')
   const [workerReady,setWorkerReady]=useState<Record<string,boolean>>({})
@@ -30,81 +36,75 @@ export function JavaEngineReadiness({org,project}:{org:string;project:string}){
   useEffect(()=>{
     const controller=new AbortController()
     setData(null);setError('');setWorkerReady({})
-    if(!isUuid(org)||!isUuid(project))return
+    if(!isUuid(org)||!isUuid(project)){setLoading(false);return}
     setLoading(true)
-    Promise.all([capabilities(org,project,controller.signal),
+    // An unavailable optional worker must not hide the capabilities inventory.
+    capabilities(org,project,controller.signal).then(setData)
+      .catch(reason=>{
+        if(!controller.signal.aborted)setError(reason instanceof Error
+          ?reason.message:'Không tải được danh sách engine.')
+      }).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+    Promise.allSettled([
       pmdConfig(org,project,controller.signal),
       sourceEngineConfig(org,project,'checkstyle',controller.signal),
-      sourceEngineConfig(org,project,'semgrep',controller.signal)])
-      .then(([result,pmd,checkstyle,semgrep])=>{
-        if(controller.signal.aborted)return
-        setData(result)
-        setWorkerReady({'pmd-java':pmd.ready,checkstyle:checkstyle.ready,semgrep:semgrep.ready})
-      }).catch(reason=>{
-      if(!controller.signal.aborted)setError(
-        reason instanceof Error?reason.message:'Không tải được năng lực engine.')
-    }).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+      sourceEngineConfig(org,project,'semgrep',controller.signal)
+    ]).then(results=>{
+      if(controller.signal.aborted)return
+      setWorkerReady({
+        'pmd-java':results[0].status==='fulfilled'&&results[0].value.ready,
+        checkstyle:results[1].status==='fulfilled'&&results[1].value.ready,
+        semgrep:results[2].status==='fulfilled'&&results[2].value.ready
+      })
+    })
     return ()=>controller.abort()
   },[org,project])
-  const active=data?.engines.filter(item=>item.status==='IMPLEMENTED_LIMITED')??[]
-  const pending=data?.engines.filter(item=>item.status==='NOT_INTEGRATED')??[]
-  const future=data?.engines.filter(item=>item.status==='FUTURE_PHASE')??[]
-  const experimental=data?.engines.filter(item=>item.status==='EXPERIMENTAL_OPT_IN')??[]
-  return <section id="p10-engines" className="panel p10-engine-readiness"
-    aria-labelledby="p10-engine-title">
-    <div className="p10-section-head"><div>
-      <span className="micro-label">NĂNG LỰC PHÂN TÍCH / ENGINE READINESS</span>
-      <h2 id="p10-engine-title">Hệ thống thực sự kiểm tra được những gì?</h2>
-      <p>Phân biệt engine đang hoạt động với engine chưa triển khai. Không đồng nhất
-        “đã quét file” với “đã phân tích Java chuyên sâu”.</p>
-    </div><span className="p10-tag p10-tag--warn">Deep Scan chưa sẵn sàng</span></div>
+
+  const selectable=(data?.engines??[]).filter(engine=>
+    engine.status==='IMPLEMENTED_LIMITED'||engine.status==='EXPERIMENTAL_OPT_IN')
+  const unavailable=(data?.engines??[]).filter(engine=>
+    engine.status==='NOT_INTEGRATED'||engine.status==='FUTURE_PHASE')
+  function toolButton(engine:EngineCapability){
+    const selected=selectedId===engine.id
+    const available=engine.status==='IMPLEMENTED_LIMITED'||Boolean(workerReady[engine.id])
+    return <button type="button" className={'p10-tool-choice'+(selected?' is-selected':'')}
+      key={engine.id} onClick={()=>onSelect(engine)}
+      aria-pressed={selected} aria-controls="p10-tool-detail" title={engine.limitation}>
+      <span className="p10-tool-choice-main">
+        <strong>{engine.name}</strong>
+        <small>{engineBrief[engine.id]||engine.input}</small>
+      </span>
+      <span className="p10-tool-choice-right">
+        <span className={'p10-tool-status '+(available?'is-ready':
+          engine.status==='NOT_INTEGRATED'||engine.status==='FUTURE_PHASE'?'is-muted':'is-warning')}>
+          {available?'Sẵn sàng':statusLabel[engine.status]}</span>
+        <span className="p10-tool-arrow" aria-hidden="true">›</span>
+      </span>
+    </button>
+  }
+  return <aside id="p10-engines" className="p10-tool-sidebar"
+    aria-label="Trạng thái và lựa chọn công cụ phân tích">
+    <div className="p10-tool-sidebar-head">
+      <div>
+        <span className="micro-label">ANALYSIS ENGINES</span>
+        <h2>Chọn công cụ</h2>
+      </div>
+      <span className="p10-tool-sidebar-count">{selectable.length} có thể cấu hình</span>
+    </div>
     {!isUuid(org)||!isUuid(project)?
-      <div className="p10-empty">Chọn dự án để tải thông tin năng lực phân tích.</div>:
-      loading?<div className="p10-empty">Đang kiểm tra năng lực engine…</div>:
-      error?<div className="p10-alert" role="alert">{error}. Chưa thể xác minh năng lực phân tích.</div>:
-      !data?<div className="p10-empty">Chưa có dữ liệu trạng thái engine.</div>:
+      <p className="p10-tool-placeholder">Chọn dự án tại JavaParser AST để tải công cụ.</p>:
+      loading?<p className="p10-tool-placeholder">Đang tải trạng thái engine…</p>:
+      error?<div className="p10-alert" role="alert">{error}</div>:
+      !data?<p className="p10-tool-placeholder">Chưa có trạng thái engine.</p>:
       <>
-        <div className="p10-engine-banner">
-          <strong>{active.length} engine đang có</strong>
-          <span>{experimental.length} engine thử nghiệm · {pending.length} engine chưa tích hợp</span>
-          <small>Trạng thái hiện tại: {data.scanReadiness==='AST_ONLY'
-            ?'Chỉ AST bước đầu; chưa phải Deep Scan':data.scanReadiness}</small>
+        <div className="p10-tool-choices" aria-label="Công cụ hiện có">
+          {selectable.map(toolButton)}
         </div>
-        <div className="p10-engine-grid">
-          {data.engines.filter(engine=>engine.status==='IMPLEMENTED_LIMITED'
-            ||engine.status==='EXPERIMENTAL_OPT_IN').map(engine=>
-            <article className="p10-engine-item" key={engine.id}>
-            <div className="p10-engine-item-top">
-              <strong>{engine.name}</strong>
-              <span className={'p10-tag '+(engine.status==='IMPLEMENTED_LIMITED'
-                ||workerReady[engine.id]?'p10-tag--ok':engine.status==='EXPERIMENTAL_OPT_IN'
-                  ?'p10-tag--warn':'p10-tag--muted')}>
-                {workerReady[engine.id]?'Worker sẵn sàng · Chưa nghiệm thu Deep Scan':
-                  statusLabel[engine.status]}</span>
-            </div>
-            <p>{engineBrief[engine.id]||engine.limitation}</p>
-            <small>{engine.phase} · {engine.requiresBuild===true
-              ?'Cần bản biên dịch được cấp phép':engine.input}</small>
-            <EngineActivationGuide engine={engine}/>
-          </article>)}
-        </div>
-        <details className="p10-engine-pending">
-          <summary>{pending.length} engine chưa tích hợp · {future.length} giai đoạn sau · Xem chi tiết</summary>
-          <div className="p10-engine-pending-list">
-            {data.engines.filter(engine=>engine.status==='NOT_INTEGRATED'
-              ||engine.status==='FUTURE_PHASE').map(engine=>
-              <div className="p10-engine-pending-row" key={engine.id}>
-                <div>
-                  <strong>{engine.name}</strong>
-                  <small>{engine.phase} · {engineBrief[engine.id]||engine.limitation}</small>
-                </div>
-                <span className="p10-tag p10-tag--muted">{statusLabel[engine.status]}</span>
-                <EngineActivationGuide engine={engine}/>
-              </div>)}
-          </div>
+        <details className="p10-tool-unavailable" open={unavailable.some(item=>item.id===selectedId)}>
+          <summary>{unavailable.length} công cụ chưa sẵn sàng <span aria-hidden="true">⌄</span></summary>
+          <div className="p10-tool-choices">{unavailable.map(toolButton)}</div>
         </details>
-        <p className="p10-engine-footnote">Deep Scan chưa hoàn tất: các engine đang thiếu
-          không được tính vào độ bao phủ đã xác minh.</p>
+        <p className="p10-tool-footnote">Deep Scan chưa sẵn sàng.
+          Chọn công cụ để xem điều kiện và sử dụng; chỉ công cụ được chọn hiển thị.</p>
       </>}
-  </section>
+  </aside>
 }
