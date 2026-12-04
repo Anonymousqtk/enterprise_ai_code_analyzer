@@ -78,10 +78,12 @@ public final class SourceEngineReportParser {
                     String rule=source.substring(source.lastIndexOf('.')+1);
                     if(rule.isBlank())rule="Checkstyle";
                     int line;
-                    try{line=Integer.parseInt(violation.getAttribute("line"));}
-                    catch(NumberFormatException e){throw new InvalidReport("CHECKSTYLE_LINE_MISSING");}
+                    String location=violation.getAttribute("line");
+                    try{line=location.isBlank()?0:Integer.parseInt(location);}
+                    catch(NumberFormatException e){throw new InvalidReport("CHECKSTYLE_LINE_INVALID");}
                     int priority="error".equalsIgnoreCase(violation.getAttribute("severity"))?2:4;
-                    add(items,rule,name,line,priority,"CHECKSTYLE_XML");
+                    add(items,rule,name,line,priority,
+                        line==0?"CHECKSTYLE_FILE":"CHECKSTYLE_XML");
                 }
             }
             if(footerErrors>=0&&footerErrors!=errors)
@@ -118,8 +120,8 @@ public final class SourceEngineReportParser {
     private static void add(List<Signal> target,String rule,String file,int line,
             int priority,String kind){
         if(target.size()>=MAX_FINDINGS)throw new InvalidReport("REPORT_TOO_MANY_FINDINGS");
-        if(line<=0||rule==null||rule.length()>160
-            ||!rule.matches("[A-Za-z][A-Za-z0-9_.:/-]{0,159}"))
+        if(line<0||("SEMGREP_JSON".equals(kind)&&line==0)||rule==null
+            ||rule.length()>160||!rule.matches("[A-Za-z0-9_][A-Za-z0-9_.:/\\\\$-]{0,159}"))
             throw new InvalidReport("REPORT_FINDING_INVALID");
         if(target.stream().noneMatch(s->s.rule().equals(rule)
             &&s.path().equals(file)&&s.line()==line))
