@@ -42,3 +42,10 @@ p10:
   semgrep:
     enabled: ${P10_SEMGREP_ENABLED:false}
     image: ${P10_SEMGREP_IMAGE:}
+
+  # Read-only SonarQube remote evidence. Operator-managed credentials only.
+  sonar:
+    url: ${P10_SONAR_URL:}
+    token: ${P10_SONAR_TOKEN:}
+    project-key: ${P10_SONAR_PROJECT_KEY:}
+    snapshot-sha256: ${P10_SONAR_SNAPSHOT_SHA256:}
