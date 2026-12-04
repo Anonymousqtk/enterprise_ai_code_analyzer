@@ -125,3 +125,44 @@ Open `http://127.0.0.1:5173/#java-analysis` and validate:
 6. On mobile no horizontal overflow; keyboard focus and reduced-motion remain usable.
 
 P10 is **not accepted** by this UI change. Keep P11 blocked.
+
+
+## Tiến độ chạy theo từng engine (2026-12-04)
+
+- Áp dụng cho JavaParser AST, PMD, Checkstyle và Semgrep.
+- Bấm **Chạy**: hiện progress bar dạng **indeterminate** (vạch sáng chuyển động),
+  thời gian thực tế đã trôi qua và tên engine đang chạy. Nút của engine đó
+  bị khóa để tránh chạy trùng.
+- Nếu chọn công cụ hoặc tab khác khi request vẫn chờ, trạng thái tiến độ
+  được giữ ở cấp trang P10; một thanh gọn cho phép **Mở công cụ** đang chạy.
+- Khi HTTP request trả về kết quả thực, hiển thị:
+  **Đã hoàn thành** khi thành công;
+  **Đã kết thúc · Phạm vi chưa đầy đủ** với Java AST `PARTIAL`;
+  **Phân tích không thành công** khi engine FAILED/TIMED_OUT hoặc API lỗi.
+  Luôn giữ số giây/phút đã chạy và lý do từ kết quả nếu có.
+- Không giả lập 10%, 70%, 90% bằng timer hoặc thời gian trung bình.
+  Endpoint `POST /runs` hiện xử lý **đồng bộ**; chưa có sự kiện
+  `processedFiles/totalFiles` theo thời gian thực. Thanh hiển thị
+  **không có % trong lúc chạy**, và chỉ hiển thị trạng thái kết thúc khi
+  API thực sự phản hồi.
+- Browser refresh/navigate rời toàn bộ ứng dụng có thể làm mất
+  thông tin về request đang chạy: để hỗ trợ chạy bền vững và % chính xác
+  phải bổ sung backend async job + status endpoint, persistence và polling/SSE
+  ở P10 trước khi nghiệm thu enterprise.
+- Accessibility: `role=progressbar`, thanh không xác định bỏ `aria-valuenow`;
+  sau thành công mới có `aria-valuenow=100`; elapsed timer không
+  khiến screen reader đọc lại mỗi giây; hỗ trợ reduced-motion.
+
+### Kiểm tra nhanh
+
+1. Chọn snapshot Java hợp lệ, mở tab **Công cụ phân tích**, chọn PMD.
+2. Bấm chạy, thấy PMD **Đang phân tích mã nguồn**, thanh chuyển động và
+   **Đã chạy X giây**; nút PMD tạm khóa.
+3. Chuyển sang tab **Vấn đề cần xử lý**, thấy thanh PMD thu gọn cùng
+   nút **Mở công cụ**; quay lại PMD không phát sinh job thứ hai.
+4. Sau khi request trả kết quả, xem trạng thái Đã hoàn thành/Thất bại;
+   lỗi không bị coi là 100% đã quét.
+5. Thực hiện tương tự cho Checkstyle, Semgrep, JavaParser AST; với
+   AST kiểm tra trường hợp `PARTIAL`.
+6. Xác minh với snapshot nhiều file và engine trả lỗi; không hiện
+   phần trăm ước đoán như tiến độ thực.
