@@ -8,8 +8,11 @@ const names:Record<SourceEngineId,string>={
   checkstyle:'Checkstyle – Chuẩn coding convention',
   semgrep:'Semgrep – Phát hiện dấu hiệu bảo mật'
 }
-export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunComplete}:{
-  engine:SourceEngineId;org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void
+export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunComplete,
+  scanRunning=false,onScanStart,onScanFinish}:{
+  engine:SourceEngineId;org:string;project:string;snapshot:string;javaCount:number;onRunComplete?:()=>void;
+  scanRunning?:boolean;onScanStart?:()=>void;
+  onScanFinish?:(outcome:'success'|'error',detail:string)=>void
 }){
   const [config,setConfig]=useState<SourceEngineConfig|null>(null)
   const [history,setHistory]=useState<SourceEngineRun[]>([])
@@ -48,15 +51,21 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
     return ()=>controller.abort()
   },[engine,org,project,runId,active])
   async function scan(){
-    if(!config?.ready||javaCount===0||!isUuid(snapshot)||running)return
-    setRunning(true);setError('');setNotice('')
+    if(!config?.ready||javaCount===0||!isUuid(snapshot)||running||scanRunning)return
+    setRunning(true);setError('');setNotice('');onScanStart?.()
     try{
       const result=await api.startSourceEngine(org,project,engine,snapshot)
       setHistory(prev=>[result,...prev]);setRunId(result.id)
+      onScanFinish?.(result.status==='SUCCEEDED'?'success':'error',
+        result.status==='SUCCEEDED'?'Báo cáo có '+result.findingCount+' tín hiệu.':
+          result.failureReason||'Engine kết thúc với trạng thái '+result.status)
       onRunComplete?.()
       setNotice(result.status==='SUCCEEDED'?'Đã nhận báo cáo thực tế của engine.':
         'Engine chưa quét thành công: '+(result.failureReason||result.status))
-    }catch(e){setError(e instanceof Error?e.message:String(e))}
+    }catch(e){
+      const message=e instanceof Error?e.message:String(e)
+      setError(message);onScanFinish?.('error',message)
+    }
     finally{setRunning(false)}
   }
   const chosen=history.find(item=>item.id===runId)
@@ -84,7 +93,7 @@ export function SourceEnginePanel({engine,org,project,snapshot,javaCount,onRunCo
         {config&&!config.ready&&<span className="p10-source-blocker">{config.reasonCode}</span>}
       </div>
       <button type="button" className="p10-primary p10-source-run"
-        disabled={!isReady||running} onClick={()=>void scan()}>
+        disabled={!isReady||running||scanRunning} onClick={()=>void scan()}>
         {running?'Đang quét…':'Chạy '+names[engine].split(' – ')[0]}
       </button>
     </div>
