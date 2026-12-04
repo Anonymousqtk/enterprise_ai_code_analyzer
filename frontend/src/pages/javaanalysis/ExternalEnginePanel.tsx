@@ -12,6 +12,7 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
   const [selected,setSelected]=useState('')
   const [findings,setFindings]=useState<ExternalEngineFinding[]>([])
   const [busy,setBusy]=useState(false)
+  const [scanMode,setScanMode]=useState<'scan'|'import'>('scan')
   const [error,setError]=useState('')
   const [message,setMessage]=useState('')
   const [file,setFile]=useState<File|null>(null)
@@ -47,13 +48,18 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     try{
       let run:ExternalEngineRun
       if(engine==='sonarqube')run=await api.syncSonarQube(org,project,snapshot)
+      else if(scanMode==='scan')run=await api.runDependencyCheck(org,project,snapshot)
       else{
         if(!file)throw new Error('Chọn báo cáo JSON từ OWASP Dependency-Check.')
         if(file.size>2_000_000)throw new Error('Báo cáo vượt giới hạn 2 MB.')
         run=await api.importDependencyCheck(org,project,snapshot,await file.text())
       }
       setRuns(current=>[run,...current]);setSelected(run.id)
-      setMessage('Đã ghi nhận bằng chứng ngoài. Chưa xác minh độ bao phủ snapshot.')
+      setMessage(run.status==='SUCCEEDED_LIMITED'
+        ?'Đã chạy engine thực tế trên dependency artifacts. Chưa chứng nhận đầy đủ thư viện.'
+        :run.status==='BLOCKED'||run.status==='FAILED'||run.status==='TIMED_OUT'
+          ?'Không thể hoàn tất: '+(run.failureReason||run.status)
+          :'Đã tiếp nhận bằng chứng ngoài; chưa xác minh độ bao phủ snapshot.')
     }catch(err){setError(err instanceof Error?err.message:String(err))}
     finally{setBusy(false)}
   }
@@ -62,21 +68,28 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
   return <section className="panel p10-source-card" aria-label={sonar?'SonarQube Java':'OWASP Dependency-Check'}>
     <div className="p10-source-top">
       <h3>{sonar?'SonarQube Java':'OWASP Dependency-Check'}</h3>
-      <span className="p10-tag p10-tag--warn">External evidence · Chưa xác minh</span>
+      <span className="p10-tag p10-tag--warn">Phụ thuộc · Giới hạn xác minh</span>
       <p>{sonar?'Đồng bộ issues từ SonarQube Server đã chạy phân tích ngoài hệ thống.'
-        :'Nhập kết quả CVE JSON từ lần chạy OWASP Dependency-Check bên ngoài.'}</p>
+        :'Chạy engine an toàn trên dependency artifacts của snapshot hoặc nhập báo cáo JSON bên ngoài.'}</p>
     </div>
     <p className="p10-source-explanation">{config?.limitation||
       'Đang tải khả năng tích hợp.'}</p>
     {!config?.ready&&<p role="status">{config?.reason||'Chưa cấu hình'}</p>}
-    {!sonar&&<label className="p10-source-history-label">
-      Báo cáo Dependency-Check (.json)
-      <input type="file" accept=".json,application/json"
-        onChange={e=>setFile(e.target.files?.[0]||null)}/>
-    </label>}
+    {!sonar&&<div className="p10-source-history-label">
+      <label><input type="radio" name="dependency-mode" checked={scanMode==='scan'}
+        onChange={()=>setScanMode('scan')}/> Quét dependency artifacts từ snapshot</label>
+      <label><input type="radio" name="dependency-mode" checked={scanMode==='import'}
+        onChange={()=>setScanMode('import')}/> Nhập báo cáo JSON có sẵn</label>
+      {scanMode==='import'&&<label>Báo cáo Dependency-Check (.json)
+        <input type="file" accept=".json,application/json"
+          onChange={e=>setFile(e.target.files?.[0]||null)}/></label>}
+    </div>}
     <button type="button" className="p10-primary p10-source-run"
-      disabled={!enabled||busy||(!sonar&&!file)} onClick={()=>void execute()}>
-      {busy?'Đang tiếp nhận…':sonar?'Đồng bộ SonarQube':'Nhập báo cáo Dependency-Check'}
+      disabled={busy||!active||!isUuid(snapshot)||
+        (sonar?!config?.ready:scanMode==='scan'?!config?.ready:!file)}
+      onClick={()=>void execute()}>
+      {busy?'Đang chạy, chờ kết quả engine…':sonar?'Đồng bộ SonarQube':
+        scanMode==='scan'?'Chạy OWASP Dependency-Check':'Nhập báo cáo JSON'}
     </button>
     {error&&<p role="alert" className="p10-source-feedback p10-source-feedback--error">{error}</p>}
     {message&&<p role="status" className="p10-source-feedback">{message}</p>}
@@ -89,10 +102,12 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
           <option value="">Chưa có lượt được chọn</option>
           {runs.filter(run=>run.snapshotId===snapshot).map(run=>
             <option key={run.id} value={run.id}>
-              {new Date(run.createdAt).toLocaleString('vi-VN')} · {run.findingCount} tín hiệu
+              {new Date(run.createdAt).toLocaleString('vi-VN')} · {run.status} · {run.findingCount} tín hiệu
             </option>)}
         </select>
-        <p>Chỉ hiển thị findings của báo cáo ngoài. Không cộng vào số file Java đã quét.</p>
+        <p>Chỉ ghi nhận CVE và dependency artifacts đã cung cấp; không cộng vào số file Java đã quét.</p>
+        {runs.find(run=>run.id===selected)?.failureReason&&
+          <p role="status">{runs.find(run=>run.id===selected)?.failureReason}</p>}
         <div className="p10-table-scroll"><table className="p10-table">
           <thead><tr><th>Rule / CVE</th><th>Mức độ</th><th>Thành phần</th></tr></thead>
           <tbody>{findings.slice(0,100).map((item,i)=><tr key={i}>
