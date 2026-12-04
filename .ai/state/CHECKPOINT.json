@@ -3,10 +3,10 @@
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "version": "4.0",
   "phase": "P10",
-  "taskId": "P10-REMEDIATION-FIRST-DASHBOARD",
+  "taskId": "P10-FOCUSED-SINGLE-TOOL-WORKSPACE",
   "status": "ready-for-review",
   "workflow": "Lean-SDD-L3",
-  "step": "full-page-actionable-issues-aggregation-context-remediation-integrated; exact CI and owner review pending",
+  "step": "interactive-dashboard-tabs-single-selected-engine-committed-owner-visual-acceptance-open",
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -56,7 +56,12 @@
     "Finding source context is bounded to 9 lines and tenant/run/finding authorization, with redaction for likely secrets",
     "Specific rule-based code before/after remediation examples for JDBC, secrets, resources, complexity, imports, Semgrep rules; safe exact unused-import line removal preview",
     "Explicit copy of source-scoped request for VS Code AI Agent, no automatic editing or fabricated patch approval",
-    "P10 full-page remediation guide and tests added; pending user acceptance"
+    "P10 full-page remediation guide and tests added; pending user acceptance",
+    "P10 UI: single-view workspace tabs for actionable findings, engine tools, coverage and history; only one tab content mounts at a time",
+    "Engine catalog selects one tool at a time; selected PMD/Checkstyle/Semgrep/AST receives dedicated work area with live readiness; unavailable engines only show prerequisites",
+    "PMD history/findings collapsed by default, with accessible tool selection and keyboard-friendly tabs",
+    "Professional CSS: compact summary, responsive sidebar/workbench, low-motion animated transitions, reduced-motion support",
+    "Reviewed 135 static P10 UI test regex assertions against current source without failures; full CI/local build pending"
   ],
   "pending": [
     "Exact latest CI backend/browser acceptance to be verified",
@@ -66,12 +71,14 @@
     "P10.3 actual file×rule×engine coverage, P09 binding and P10.5 owner acceptance",
     "Owner verifies full-page layout with actual results in authenticated local Windows browser",
     "P10 exact latest CI run including source context integration test to pass",
-    "Automated exact patch generation, build/test verification and safe approval remain future P10 milestones"
+    "Automated exact patch generation, build/test verification and safe approval remain future P10 milestones",
+    "P10 user visual acceptance of single selected engine and focused tab navigation on Windows",
+    "Current commit frontend TypeScript build and browser smoke require new Actions run; prior CI PASS belongs to previous commit"
   ],
   "approvalRequired": [
     "P10.5 explicit owner acceptance required before P11"
   ],
-  "nextAction": "Review latest P10 CI then pull feat/p10-java-analysis, open #java-analysis, verify only affected files and source-level remediation; do NOT start P11.",
+  "nextAction": "Owner pull feat/p10-java-analysis, restart frontend, Ctrl+F5, test one-tool selection and tab navigation. Keep P10 open and P11 blocked.",
   "verification": {
     "p09OwnerPolicyV1": true,
     "p10TechnicalCiPassed": true,
@@ -97,7 +104,9 @@
     "p10SemgrepCiSourceSmoke": true,
     "p10SourceEnginesWindowsAccepted": false,
     "p10RemediationUiOwnerAccepted": false,
-    "p10RemediationUiCodeReady": true
+    "p10RemediationUiCodeReady": true,
+    "p10FocusedUiCodeReady": true,
+    "p10FocusedUiUserAccepted": false
   },
-  "notes": "Issue solutions are reviewed template examples unless source-specific deterministic import removal preview; never auto-edit original source. Coverage counters remain AST-only until per-engine file attestation exists."
+  "notes": "No automatic source modification or false Deep Scan claims; PMD/Checkstyle/Semgrep remain opt-in experimental. New Github Actions were not yet observed for the latest 2026-12-04 commits."
 }
