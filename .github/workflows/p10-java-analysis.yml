@@ -57,6 +57,14 @@ jobs:
           } catch {
             if ($_.Exception.Message -notmatch 'Use 12.2.2 or later') { throw }
           }
+          try {
+            & ./scripts/dev/setup-p15-dependency-cache.ps1 `
+              -ImageTag 'owasp/dependency-check:13.0.0' `
+              -DataDir 'C:\SecurityData\owasp-dependency-check-v13'
+            throw 'Failed to block Dependency-Check 13.0.0 empty-key regression'
+          } catch {
+            if ($_.Exception.Message -notmatch 'empty NVD API key regression') { throw }
+          }
   pmd-real-engine-smoke:
     runs-on: ubuntu-latest
     steps:
