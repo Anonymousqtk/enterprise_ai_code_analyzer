@@ -22,20 +22,23 @@ public class ExternalAnalysisService {
     private final SourceIndexRepository index;
     private final ExternalEvidenceRepository repo;
     private final SonarQubeReportClient sonar;
+    private final DependencyCheckDockerWorker dependency;
     private final TransactionTemplate tx;
     private final tools.jackson.databind.ObjectMapper json;
     public ExternalAnalysisService(AuthorizationGate gate,AuthenticatedIdentity identities,
         SourceIndexRepository index,ExternalEvidenceRepository repo,
-        SonarQubeReportClient sonar,TransactionTemplate tx,
+        SonarQubeReportClient sonar,DependencyCheckDockerWorker dependency,TransactionTemplate tx,
         tools.jackson.databind.ObjectMapper json){
         this.gate=gate;this.identities=identities;this.index=index;this.repo=repo;
-        this.sonar=sonar;this.tx=tx;this.json=json;
+        this.sonar=sonar;this.dependency=dependency;this.tx=tx;this.json=json;
     }
     public Config config(Authentication actor,UUID org,UUID project,String engine){
         check(engine);gate.require(actor,org,project,"project:read");
         if("dependency-check".equals(engine))
-            return new Config(true,"REPORT_IMPORT_ONLY",
-                "P15: import existing Dependency-Check JSON. No scanner, CVE database update or source execution.");
+            return new Config(dependency.readiness().ready(),
+                dependency.readiness().reason(),
+                "P15: offline Docker scan of dependency artifacts in indexed snapshot. "+ 
+                "NVD database must be preloaded, no build/dependency resolution or network; limited scope.");
         return new Config(sonar.configured(),sonar.configured()
             ?"READY_EXTERNAL_SYNC":"SONAR_CONFIG_REQUIRED",
             "Read-only SonarQube issues from a completed external analysis; no Java scan or snapshot coverage proof.");
@@ -45,6 +48,29 @@ public class ExternalAnalysisService {
         gate.require(actor,org,project,"plugin:run");
         return save(actor,org,project,snapshot,"dependency-check",
             ExternalReportParser.dependencyCheck(report,json));
+    }
+    public ExternalEvidenceRepository.Run scanDependency(Authentication actor,UUID org,
+        UUID project,UUID snapshot){
+        gate.require(actor,org,project,"plugin:run");
+        var indexed=requiredIndex(org,project,snapshot);
+        var principal=identities.resolve(actor);
+        if(principal==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        DependencyCheckDockerWorker.Outcome outcome;
+        try{outcome=dependency.execute(org,project,snapshot);}
+        catch(java.io.IOException e){
+            outcome=new DependencyCheckDockerWorker.Outcome(
+                "FAILED","DEPENDENCY_STAGING_FAILED",0,List.of());
+        }
+        UUID id=UUID.randomUUID();
+        var result=outcome;
+        return tx.execute(transaction->{
+            repo.saveWorker(id,org,project,snapshot,indexed.sha256(),
+                result.status().equals("SUCCEEDED")?"SUCCEEDED_LIMITED":result.status(),
+                result.artifacts(),result.issues(),result.reason(),
+                principal.issuer(),principal.subject());
+            return repo.runs(org,project,"dependency-check").stream()
+                .filter(run->run.id().equals(id)).findFirst().orElseThrow();
+        });
     }
     public ExternalEvidenceRepository.Run syncSonar(Authentication actor,UUID org,
         UUID project,UUID snapshot){
