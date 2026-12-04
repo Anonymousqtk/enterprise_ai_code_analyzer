@@ -105,6 +105,28 @@ class SourceEngineReportParserTest {
             .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
             .hasMessage("REPORT_FINDING_INVALID");
     }
+    @Test void checkstyleRetainsFileLevelFindingWithoutInventingLine(){
+        var report=SourceEngineReportParser.checkstyle("""
+          <checkstyle version="14.5.0"><file name="/scan/src/A.java">
+            <error severity="error" source="com.example.FileRule"/>
+            <error line="4" severity="error" source="com.example.LineRule"/>
+          </file></checkstyle>
+          Checkstyle ends with 2 errors.
+          """,FILES);
+        assertThat(report.auditErrors()).isEqualTo(2);
+        assertThat(report.findings()).hasSize(2);
+        assertThat(report.findings().getFirst().line()).isZero();
+        assertThat(report.findings().getFirst().kind()).isEqualTo("CHECKSTYLE_FILE");
+        assertThat(report.findings().get(1).line()).isEqualTo(4);
+    }
+    @Test void semgrepStillRejectsMissingLine(){
+        assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
+            {"results":[{"check_id":"p10.java.rule","path":"/scan/src/A.java",
+             "start":{},"extra":{}}],"errors":[]}
+            """,new ObjectMapper(),FILES))
+            .isInstanceOf(SourceEngineReportParser.InvalidReport.class)
+            .hasMessage("REPORT_FINDING_INVALID");
+    }
     @Test void semgrepRejectsErrorOrUnrecognizedFile(){
         assertThatThrownBy(()->SourceEngineReportParser.semgrep("""
           {"errors":[{"message":"parse error"}],"results":[]}
