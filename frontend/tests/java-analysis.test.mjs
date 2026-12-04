@@ -104,8 +104,8 @@ test('P10 PMD informs operators when Docker is not ready',()=>{
 const sourcePanel=readFileSync(new URL('../src/pages/javaanalysis/SourceEnginePanel.tsx',import.meta.url),'utf8')
 test('Checkstyle and Semgrep have real source-only run controls and truthful coverage',()=>{
   assert.match(page,/SourceEnginePanel/)
-  assert.match(page,/engine="checkstyle"/)
-  assert.match(page,/engine="semgrep"/)
+  assert.match(page,/selectedTool==='checkstyle'/)
+  assert.match(page,/selectedTool==='semgrep'/)
   assert.match(sourcePanel,/sourceEngineConfig/)
   assert.match(sourcePanel,/startSourceEngine/)
   assert.match(sourcePanel,/KHÔNG phải chứng nhận toàn bộ mã Java/)
@@ -123,7 +123,7 @@ test('P10 compact engine UI keeps actions visible and history progressively disc
   assert.match(sourcePanel,/disabled=\{!isReady\|\|running\}/)
   assert.match(sourceCss,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/)
   assert.match(sourceCss,/@media\(max-width:860px\)/)
-  assert.match(engines,/p10-engine-pending/)
+  assert.match(engines,/p10-tool-unavailable/)
   assert.match(engines,/engine.status==='EXPERIMENTAL_OPT_IN'/)
 })
 
@@ -198,4 +198,14 @@ test('P10 focused page uses tabs, subtle motion and reduced motion support',()=>
   assert.match(sourceCss, /@media\(prefers-reduced-motion:reduce\)/)
   assert.match(sourceCss,/p10-tool-workbench/)
   assert.match(page,/Chạy phân tích/)
+})
+
+test('P10 tools render PMD history on demand and support arrow-key accessible tabs',()=>{
+  assert.match(pmdPanel,/className="p10-pmd-report"/)
+  assert.match(page,/onKeyDown=\{handleTabKeys\}/)
+  assert.match(page,/event.key==='ArrowRight'/)
+  assert.match(page,/event.key==='ArrowLeft'/)
+  assert.match(page,/event.key==='Home'/)
+  assert.match(page,/tabIndex=\{activeTab===tab.id\?0:-1\}/)
+  assert.match(page,/Xem các vấn đề đã phát hiện/)
 })
