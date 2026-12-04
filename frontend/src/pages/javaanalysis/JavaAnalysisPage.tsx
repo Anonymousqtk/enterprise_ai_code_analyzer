@@ -138,7 +138,7 @@ export function JavaAnalysisPage(){
 
       {activeTab==='tools'&&<div id="p10-tools" className="p10-tool-workbench">
         <JavaEngineReadiness org={w.org} project={w.project}
-          selectedId={selectedTool} onSelect={openTool}/>
+          refreshToken={w.reloadCount} selectedId={selectedTool} onSelect={openTool}/>
         <section key={selectedTool} id="p10-tool-detail" className="p10-tool-detail"
           aria-label="Khu vực sử dụng công cụ được chọn">
           <div className="p10-tool-workbench-toolbar">
