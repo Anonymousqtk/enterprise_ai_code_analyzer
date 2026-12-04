@@ -4,46 +4,62 @@
 Không phải scan code Java/SQL. Công cụ chỉ quét thành phần phụ thuộc có trong snapshot
 (pom.xml, Gradle manifest/lock, JAR/WAR/EAR); không thực thi Maven/Gradle hoặc tải dependency.
 
-## 1. Chuẩn bị Docker Desktop và ảnh đã phê duyệt
+## 1. Khởi tạo cơ sở dữ liệu NVD bằng script chính thức của dự án
 
-Từ PowerShell tại root repository:
+Cơ sở dữ liệu `odc.mv.db` **không được tạo thủ công**. OWASP Dependency-Check
+tạo cache H2 khi chạy CLI `--updateonly --data /data`.
+Backend scan vẫn chạy offline và không cập nhật NVD trong yêu cầu quét.
+
+Trên Windows, từ PowerShell tại root repository, sau khi khởi động Docker Desktop:
 
 ```powershell
-docker version
-docker pull owasp/dependency-check:12.1.6
-$image = docker image inspect --format '{{index .RepoDigests 0}}' owasp/dependency-check:12.1.6
-$image
+.\\scripts\\dev\\setup-p15-dependency-cache.ps1 `
+  -UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull
 ```
 
-Chỉ dùng digest image đã kiểm duyệt; tag số phiên bản trên chỉ là ví dụ, không là cam kết
-đó là phiên bản mới nhất. Cần chọn tag tương thích với bộ dữ liệu CVE.
+Script chỉ cập nhật khi operator cấp quyền truy cập mạng qua
+`-ApproveNetworkUpdate`; không tự cập nhật ở backend hoặc âm thầm khi bấm Quét.
+Bản cập nhật đầu tiên có thể mất thời gian và gặp giới hạn NVD nếu không có API key.
+Không đóng Docker trong lúc updater đang chạy. Dùng phiên bản OWASP image thống nhất
+cho cập nhật dữ liệu và quét (H2 schema có thể khác giữa các phiên bản).
 
-## 2. Cơ sở dữ liệu NVD phải tồn tại trước khi scan
+Theo mặc định script đặt cache vào:
+`C:\\SecurityData\\owasp-dependency-check\\odc.mv.db`.
+Có thể thay đổi `-DataDir` bằng đường dẫn tuyệt đối của riêng bạn.
 
-Worker của platform sử dụng `--network=none` và `--noupdate`.
-Không có cơ chế tải CVE trong lần scan. Chuẩn bị cơ sở dữ liệu bằng công việc cập nhật
-**riêng**, trên môi trường tin cậy có kết nối Internet và kiểm soát API key NVD.
-Tham khảo tài liệu chính thức:
-https://dependency-check.github.io/DependencyCheck/data/index.html
+Nếu máy **đã có** cache hợp lệ và Docker image đã cài đặt, chỉ cần:
+
+```powershell
+.\\scripts\\dev\\setup-p15-dependency-cache.ps1
+```
+
+Sau khi báo `[READY]`, script cấu hình ba biến môi trường
+`P10_DEPENDENCY_CHECK_ENABLED`, `P10_DEPENDENCY_CHECK_IMAGE`,
+`P10_DEPENDENCY_CHECK_DATA_DIR` cho phiên PowerShell hiện tại.
+
+## 2. Khởi động backend trong đúng PowerShell
+
+```powershell
+.\\scripts\\dev\\start-backend.ps1
+```
+
+Hãy dừng backend cũ trước để tránh instance chưa nhận cấu hình.
+Không tự tạo file `odc.mv.db` rỗng để bỏ qua kiểm tra.
+
+## 3. Cập nhật định kỳ và bảo vệ NVD cache
+
+Để cập nhật cache sau này, dừng backend OWASP scans, chạy lại script
+với `-UpdateDatabase -ApproveNetworkUpdate`, sau đó khởi động lại backend.
+
+Script cập nhật không sử dụng API key. Nếu NVD giới hạn tốc độ hoặc môi trường
+sử dụng NVD API key, sử dụng phương án updater được phê duyệt theo
+tài liệu OWASP, tránh ghi token vào code/git/shell history và log.
+Không chia sẻ một H2 database giữa updater và nhiều worker đồng thời;
+phần worker hiện tại chỉ cho phép một lượt scan mỗi backend instance.
+
+Tài liệu chính thức:
 https://dependency-check.github.io/DependencyCheck/data/cacheh2.html
-
-Trên Windows, copy toàn bộ thư mục data đã cập nhật về một đường dẫn cục bộ,
-ví dụ `C:\SecurityData\owasp-dependency-check`. File
-`odc.mv.db` phải tồn tại tại thư mục đó. H2 có thể cần ghi file lock nên thư mục
-phải có quyền đọc/ghi cho Docker Desktop. Không dùng cache không rõ nguồn gốc;
-không để hai worker dùng chung database H2 cùng lúc.
-
-## 3. Bật worker trong terminal khởi động backend
-
-```powershell
-$env:P10_DEPENDENCY_CHECK_ENABLED = "true"
-$env:P10_DEPENDENCY_CHECK_IMAGE = $image
-$env:P10_DEPENDENCY_CHECK_DATA_DIR = "C:\SecurityData\owasp-dependency-check"
-.\scripts\dev\start-backend.ps1
-```
-
-Không ghi NVD API key vào source code hoặc biến cấu hình của worker; quá trình quét
-không yêu cầu key vì sử dụng database đã chuẩn bị.
+https://dependency-check.github.io/DependencyCheck/dependency-check-cli/arguments.html
 
 ## 4. Quét trực tiếp
 
