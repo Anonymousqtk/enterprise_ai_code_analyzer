@@ -117,14 +117,21 @@ public final class SourceEngineReportParser {
         }
         return new Report("configured",seen.size(),List.copyOf(items),0);
     }
+    private static boolean validRule(String rule,boolean semgrep){
+        if(rule==null||rule.isBlank()||rule.length()>160)return false;
+        if(semgrep)return rule.matches("[A-Za-z0-9_][A-Za-z0-9_.:/\\\\$-]{0,159}");
+        // Checkstyle source identifiers can contain plugin-specific symbols.
+        // Keep the native ID (no synthetic replacement), reject non-printable content.
+        return rule.codePoints().noneMatch(cp->Character.isISOControl(cp)
+            ||Character.isWhitespace(cp)||Character.isSurrogate((char)cp));
+    }
     private static void add(List<Signal> target,String rule,String file,int line,
             int priority,String kind){
         if(target.size()>=MAX_FINDINGS)throw new InvalidReport("REPORT_TOO_MANY_FINDINGS");
         String prefix="SEMGREP_JSON".equals(kind)?"SEMGREP":"CHECKSTYLE";
         if(line<0||("SEMGREP".equals(prefix)&&line==0))
             throw new InvalidReport(prefix+"_LINE_INVALID");
-        if(rule==null||rule.isBlank()||rule.length()>160
-            ||!rule.matches("[A-Za-z0-9_][A-Za-z0-9_.:/\\\\$-]{0,159}"))
+        if(!validRule(rule,"SEMGREP".equals(prefix)))
             throw new InvalidReport(prefix+"_RULE_INVALID");
         if(target.stream().noneMatch(s->s.rule().equals(rule)
             &&s.path().equals(file)&&s.line()==line))
