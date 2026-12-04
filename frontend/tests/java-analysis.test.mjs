@@ -160,3 +160,15 @@ test('P10 source-context is authenticated and all engine findings stay snapshot-
   assert.match(page,/useUnifiedJavaIssues/)
 })
 
+
+const externalPanel=readFileSync(new URL('../src/pages/javaanalysis/ExternalEnginePanel.tsx',import.meta.url),'utf8')
+test('P10 external adapters are selectable but never masquerade as Java scan',()=>{
+  assert.match(page,/ExternalEnginePanel/)
+  assert.match(engines,/externalEngineConfig/)
+  assert.match(externalPanel,/EXTERNAL_UNVERIFIED|Chưa xác minh|Chưa xác minh độ bao phủ/)
+  assert.match(externalPanel,/importDependencyCheck/)
+  assert.match(externalPanel,/syncSonarQube/)
+  assert.match(externalPanel,/<details className="p10-source-details">/)
+  assert.match(api,/csrfHeader\(\)/)
+  assert.match(api,/external-engines/)
+})
