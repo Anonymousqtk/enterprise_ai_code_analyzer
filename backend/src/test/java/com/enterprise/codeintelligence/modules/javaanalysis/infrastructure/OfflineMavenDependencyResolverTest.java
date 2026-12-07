@@ -16,6 +16,22 @@ class OfflineMavenDependencyResolverTest {
         assertThat(result.artifacts()).isZero();
     }
 
+    @Test void selectsUniqueNestedRootPom() throws Exception {
+        Path scan=Files.createDirectory(dir.resolve("project"));
+        Path backend=Files.createDirectory(scan.resolve("backend"));
+        Path pom=Files.writeString(backend.resolve("pom.xml"),"<project/>");
+        assertThat(OfflineMavenDependencyResolver.findPom(scan)).isEqualTo(pom);
+    }
+
+    @Test void refusesAmbiguousSiblingPomFiles() throws Exception {
+        Path scan=Files.createDirectory(dir.resolve("project"));
+        Files.createDirectories(scan.resolve("serviceA"));
+        Files.createDirectories(scan.resolve("serviceB"));
+        Files.writeString(scan.resolve("serviceA/pom.xml"),"<project/>");
+        Files.writeString(scan.resolve("serviceB/pom.xml"),"<project/>");
+        assertThat(OfflineMavenDependencyResolver.findPom(scan)).isNull();
+    }
+
     @Test void requiresDigestPinnedImageBeforeRunningContainer() throws Exception {
         Path scan=Files.createDirectory(dir.resolve("scan"));
         Files.writeString(scan.resolve("pom.xml"),"<project/>");
