@@ -50,8 +50,10 @@ p10:
     project-key: ${P10_SONAR_PROJECT_KEY:}
     snapshot-sha256: ${P10_SONAR_SNAPSHOT_SHA256:}
 
-  # P15 early worker: no network, no dependency resolution and no NVD updates.
+  # Offline OWASP scan; optional Maven resolution requires approved local image/cache.
   dependency-check:
     enabled: ${P10_DEPENDENCY_CHECK_ENABLED:false}
     image: ${P10_DEPENDENCY_CHECK_IMAGE:}
     data-dir: ${P10_DEPENDENCY_CHECK_DATA_DIR:}
+    maven-image: ${P10_DEPENDENCY_CHECK_MAVEN_IMAGE:}
+    maven-cache-dir: ${P10_DEPENDENCY_CHECK_MAVEN_CACHE_DIR:}
