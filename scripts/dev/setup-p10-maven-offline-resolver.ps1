@@ -1,7 +1,7 @@
 # Explicit operator bootstrap for the offline P10 Maven dependency resolver.
 [CmdletBinding()]
 param(
-  [string]$ProjectDir = ".\\backend",
+  [string]$ProjectDir,
   [string]$ImageTag = "maven:3.9.11-eclipse-temurin-21",
   [string]$CacheDir = "C:\\SecurityData\\p10-maven-repository",
   [switch]$ApproveBuildExecution,
@@ -19,6 +19,7 @@ if (-not $ApproveNetworkAccess) {
 if ($CacheDir -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+(?:[\\/]|$))') {
   throw "-CacheDir must be an absolute Windows path."
 }
+if ([string]::IsNullOrWhiteSpace($ProjectDir)) { throw "Specify -ProjectDir for the exact project used to create the snapshot. Never prewarm a different project cache." }
 $project = (Resolve-Path -LiteralPath $ProjectDir).ProviderPath
 if (-not (Test-Path -LiteralPath (Join-Path $project "pom.xml") -PathType Leaf)) {
   throw "Only Maven projects with a root pom.xml are currently supported."
