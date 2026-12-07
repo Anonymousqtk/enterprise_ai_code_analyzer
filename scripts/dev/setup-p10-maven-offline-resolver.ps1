@@ -21,9 +21,30 @@ if ($CacheDir -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+(?:[\\/]|
 }
 if ([string]::IsNullOrWhiteSpace($ProjectDir)) { throw "Specify -ProjectDir for the exact project used to create the snapshot. Never prewarm a different project cache." }
 $project = (Resolve-Path -LiteralPath $ProjectDir).ProviderPath
-if (-not (Test-Path -LiteralPath (Join-Path $project "pom.xml") -PathType Leaf)) {
-  throw "Only Maven projects with a root pom.xml are currently supported."
+# Accept a repository root with a Maven project nested within it (e.g. backend/pom.xml).
+# Avoid choosing an arbitrary project when multiple POM files exist at the same depth.
+$rootPom = Join-Path $project "pom.xml"
+if (Test-Path -LiteralPath $rootPom -PathType Leaf) {
+  $pom = $rootPom
+} else {
+  $candidates = @(Get-ChildItem -LiteralPath $project -Filter "pom.xml" -File -Recurse |
+    Where-Object { $_.FullName -notmatch '[\\/](?:target|build|\.git)[\\/]' } |
+    Sort-Object @{Expression={($_.FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count}},FullName})
+  if ($candidates.Count -eq 0) {
+    throw "No pom.xml found under ProjectDir: $project. Select the Maven project directory."
+  }
+  $depth = ($candidates[0].FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count
+  if ($candidates.Count -gt 1) {
+    $nextDepth = ($candidates[1].FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count
+    if ($nextDepth -eq $depth) {
+      throw "Multiple Maven projects at the same depth. Specify -ProjectDir for the intended module."
+    }
+  }
+  $pom = $candidates[0].FullName
 }
+$relativePom = $pom.Substring($project.Length).TrimStart('\\','/').Replace('\\','/')
+$containerPom = "/scan/" + $relativePom
+Write-Host "[INFO] Using Maven project POM: $pom"
 if ($ImageTag -notmatch '^(?:docker\\.io/)?(?:library/)?maven:[a-zA-Z0-9][a-zA-Z0-9._-]*$' -or $ImageTag.EndsWith(":latest")) {
   throw "Use an explicit versioned official Maven image tag."
 }
@@ -50,7 +71,7 @@ try {
     "--mount","type=bind,source=$cache,target=/m2",
     "--mount","type=bind,source=$temp,target=/out",
     "--entrypoint","mvn",$digest,"-B","-ntp","-Dmaven.repo.local=/m2",
-    "-f","/scan/pom.xml","org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
+    "-f",$containerPom,"org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
     "-DincludeScope=runtime","-DoutputDirectory=/out")
   & docker @args
   if ($LASTEXITCODE -ne 0) { throw "Maven dependency prewarm failed." }
@@ -66,7 +87,7 @@ try {
     "--mount","type=bind,source=$cache,target=/m2,readonly",
     "--mount","type=bind,source=$temp,target=/out",
     "--entrypoint","mvn",$digest,"-B","-o","-ntp","-Dmaven.repo.local=/m2",
-    "-f","/scan/pom.xml","org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
+    "-f",$containerPom,"org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
     "-DincludeScope=runtime","-DoutputDirectory=/out")
   Write-Host "Verifying offline resolve using read-only cache and no network..."
   & docker @offlineArgs
