@@ -76,7 +76,9 @@ if ($null -ne $parentNode) {
     $parentGroup = $groupNode.InnerText.Trim()
     $parentArtifact = $artifactNode.InnerText.Trim()
     $parentVersion = $versionNode.InnerText.Trim()
-    if ($parentGroup -notmatch '[\$\{\}]' -and $parentVersion -notmatch '[\$\{\}]') {
+    $relativePathNode = $parentNode.SelectSingleNode("*[local-name()='relativePath']")
+    # An explicitly empty relativePath requires resolution from a Maven repository.
+    if ($null -ne $relativePathNode -and [string]::IsNullOrWhiteSpace($relativePathNode.InnerText) -and $parentGroup -notmatch '[\$\{\}]' -and $parentVersion -notmatch '[\$\{\}]') {
       $groupPath = $parentGroup.Replace('.', [System.IO.Path]::DirectorySeparatorChar)
       $parentPomPath = Join-Path $cache (Join-Path $groupPath (Join-Path $parentArtifact (Join-Path $parentVersion "$parentArtifact-$parentVersion.pom")))
       Write-Host "[INFO] Maven parent: ${parentGroup}:${parentArtifact}:${parentVersion}"
