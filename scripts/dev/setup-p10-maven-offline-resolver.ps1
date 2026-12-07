@@ -29,20 +29,20 @@ if (Test-Path -LiteralPath $rootPom -PathType Leaf) {
 } else {
   $candidates = @(Get-ChildItem -LiteralPath $project -Filter "pom.xml" -File -Recurse |
     Where-Object { $_.FullName -notmatch '[\\/](?:target|build|\.git)[\\/]' } |
-    Sort-Object @{Expression={($_.FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count}},FullName})
+    Sort-Object @{Expression={($_.FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count}},FullName})
   if ($candidates.Count -eq 0) {
     throw "No pom.xml found under ProjectDir: $project. Select the Maven project directory."
   }
-  $depth = ($candidates[0].FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count
+  $depth = ($candidates[0].FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count
   if ($candidates.Count -gt 1) {
-    $nextDepth = ($candidates[1].FullName.Substring($project.Length).TrimStart('\\','/') -split '[\\/]').Count
+    $nextDepth = ($candidates[1].FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count
     if ($nextDepth -eq $depth) {
       throw "Multiple Maven projects at the same depth. Specify -ProjectDir for the intended module."
     }
   }
   $pom = $candidates[0].FullName
 }
-$relativePom = $pom.Substring($project.Length).TrimStart('\\','/').Replace('\\','/')
+$relativePom = $pom.Substring($project.Length).TrimStart([char]92,[char]47).Replace([char]92,[char]47)
 $containerPom = "/scan/" + $relativePom
 Write-Host "[INFO] Using Maven project POM: $pom"
 if ($ImageTag -notmatch '^(?:docker\\.io/)?(?:library/)?maven:[a-zA-Z0-9][a-zA-Z0-9._-]*$' -or $ImageTag.EndsWith(":latest")) {
