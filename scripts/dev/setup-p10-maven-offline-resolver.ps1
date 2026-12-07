@@ -1,0 +1,66 @@
+# Explicit operator bootstrap for the offline P10 Maven dependency resolver.
+[CmdletBinding()]
+param(
+  [string]$ProjectDir = ".\\backend",
+  [string]$ImageTag = "maven:3.9.11-eclipse-temurin-21",
+  [string]$CacheDir = "C:\\SecurityData\\p10-maven-repository",
+  [switch]$ApproveBuildExecution,
+  [switch]$ApproveNetworkAccess,
+  [switch]$ApproveImagePull
+)
+$ErrorActionPreference = "Stop"
+Set-StrictMode -Version Latest
+if (-not $ApproveBuildExecution) {
+  throw "Explicit -ApproveBuildExecution is required: Maven plugins may execute untrusted code."
+}
+if (-not $ApproveNetworkAccess) {
+  throw "Explicit -ApproveNetworkAccess is required to fetch dependency metadata and artifacts."
+}
+if ($CacheDir -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+(?:[\\/]|$))') {
+  throw "-CacheDir must be an absolute Windows path."
+}
+$project = (Resolve-Path -LiteralPath $ProjectDir).ProviderPath
+if (-not (Test-Path -LiteralPath (Join-Path $project "pom.xml") -PathType Leaf)) {
+  throw "Only Maven projects with a root pom.xml are currently supported."
+}
+if ($ImageTag -notmatch '^(?:docker\\.io/)?(?:library/)?maven:[a-zA-Z0-9][a-zA-Z0-9._-]*$' -or $ImageTag.EndsWith(":latest")) {
+  throw "Use an explicit versioned official Maven image tag."
+}
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker CLI not found." }
+if ($ApproveImagePull) {
+  & docker pull $ImageTag
+  if ($LASTEXITCODE -ne 0) { throw "Maven image pull failed." }
+}
+$digest = (& docker image inspect --format "{{index .RepoDigests 0}}" $ImageTag)
+if ($LASTEXITCODE -ne 0 -or $digest -notmatch '^(?:docker\\.io/)?(?:library/)?maven@sha256:[a-f0-9]{64}$') {
+  throw "Official Maven image digest is unavailable. Use -ApproveImagePull."
+}
+$digest = $digest.Trim()
+New-Item -ItemType Directory -Path $CacheDir -Force | Out-Null
+$cache = (Resolve-Path -LiteralPath $CacheDir).ProviderPath
+$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("p10-resolve-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $temp | Out-Null
+try {
+  Write-Warning "Running reviewed Maven build metadata with network access INSIDE Docker to prewarm offline cache."
+  $args = @("run","--rm","--pull=never","--network=bridge","--read-only",
+    "--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=128",
+    "--memory=2048m","--cpus=1","--tmpfs=/tmp:rw,nosuid,size=256m",
+    "--mount","type=bind,source=$project,target=/scan,readonly",
+    "--mount","type=bind,source=$cache,target=/m2",
+    "--mount","type=bind,source=$temp,target=/out",
+    "--entrypoint","mvn",$digest,"-B","-ntp","-Dmaven.repo.local=/m2",
+    "-f","/scan/pom.xml","org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
+    "-DincludeScope=runtime","-DoutputDirectory=/out")
+  & docker @args
+  if ($LASTEXITCODE -ne 0) { throw "Maven dependency prewarm failed." }
+  $count = @(Get-ChildItem -LiteralPath $temp -Filter "*.jar" -File -Recurse).Count
+  if ($count -eq 0) { throw "No resolved JARs; check project dependencies and scopes." }
+  $env:P10_DEPENDENCY_CHECK_MAVEN_IMAGE = $digest
+  $env:P10_DEPENDENCY_CHECK_MAVEN_CACHE_DIR = $cache
+  Write-Host "[READY] Resolved JARs: $count"
+  Write-Host "[READY] Maven image: $digest"
+  Write-Host "[READY] Offline cache: $cache"
+  Write-Host "Restart backend from this same PowerShell session; OWASP uses the offline cache."
+} finally {
+  Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
+}
