@@ -63,6 +63,26 @@ if ($LASTEXITCODE -ne 0 -or $digest -notmatch '^(?:docker\\.io/)?(?:library/)?ma
 $digest = $digest.Trim()
 New-Item -ItemType Directory -Path $CacheDir -Force | Out-Null
 $cache = (Resolve-Path -LiteralPath $CacheDir).ProviderPath
+# Report exact parent coordinates and cache location without leaking source or credentials.
+# This diagnosis runs only on the operator-approved local project.
+[xml]$pomXml = Get-Content -LiteralPath $pom -Raw
+$parentNode = $pomXml.SelectSingleNode("/*[local-name()='project']/*[local-name()='parent']")
+$parentPomPath = $null
+if ($null -ne $parentNode) {
+  $groupNode = $parentNode.SelectSingleNode("*[local-name()='groupId']")
+  $artifactNode = $parentNode.SelectSingleNode("*[local-name()='artifactId']")
+  $versionNode = $parentNode.SelectSingleNode("*[local-name()='version']")
+  if ($null -ne $groupNode -and $null -ne $artifactNode -and $null -ne $versionNode) {
+    $parentGroup = $groupNode.InnerText.Trim()
+    $parentArtifact = $artifactNode.InnerText.Trim()
+    $parentVersion = $versionNode.InnerText.Trim()
+    if ($parentGroup -notmatch '[\$\{\}]' -and $parentVersion -notmatch '[\$\{\}]') {
+      $groupPath = $parentGroup.Replace('.', [System.IO.Path]::DirectorySeparatorChar)
+      $parentPomPath = Join-Path $cache (Join-Path $groupPath (Join-Path $parentArtifact (Join-Path $parentVersion "$parentArtifact-$parentVersion.pom")))
+      Write-Host "[INFO] Maven parent: ${parentGroup}:${parentArtifact}:${parentVersion}"
+    }
+  }
+}
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("p10-resolve-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $temp | Out-Null
 try {
@@ -80,6 +100,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Maven dependency prewarm failed." }
   $count = @(Get-ChildItem -LiteralPath $temp -Filter "*.jar" -File -Recurse).Count
   if ($count -eq 0) { throw "No resolved JARs; check project dependencies and scopes." }
+  if ($null -ne $parentPomPath -and -not (Test-Path -LiteralPath $parentPomPath -PathType Leaf)) {
+    throw "Parent POM is still absent after online prewarm: $parentPomPath. Confirm that Maven online resolution completed and that the chosen project matches the scanned snapshot."
+  }
   # Verify the exact offline execution mode used by the backend. A successful
   # online prewarm alone is not proof that Maven can resolve from this cache.
   Get-ChildItem -LiteralPath $temp -File -Recurse | Remove-Item -Force
