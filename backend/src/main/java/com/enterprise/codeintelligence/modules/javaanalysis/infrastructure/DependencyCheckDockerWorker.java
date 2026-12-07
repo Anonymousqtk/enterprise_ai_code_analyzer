@@ -112,8 +112,8 @@ public class DependencyCheckDockerWorker {
         throws IOException{
         Path errors=Files.createTempFile("p15-owasp-",".err");
         try{
-            var process=new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(errors.toFile()).start();
+            var process=new ProcessBuilder(command).redirectErrorStream(true)
+                .redirectOutput(errors.toFile()).start();
             if(!process.waitFor(300,TimeUnit.SECONDS)){
                 process.destroyForcibly();cleanupContainer(container);
                 return new Outcome("TIMED_OUT","WORKER_TIMEOUT",artifacts,List.of());
