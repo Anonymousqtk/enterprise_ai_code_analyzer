@@ -10,6 +10,12 @@ const dependencyReasons:Record<string,string>={
   DEPENDENCY_DATABASE_REQUIRED:'Chưa cấu hình thư mục dữ liệu NVD.',
   DEPENDENCY_DATABASE_NOT_POPULATED:'Chưa có cơ sở dữ liệu CVE odc.mv.db. Cần chuẩn bị cache NVD.',
   DEPENDENCY_DATABASE_UNAVAILABLE:'Không đọc được cơ sở dữ liệu CVE.',
+  DEPENDENCY_DATABASE_LOCKED:'OWASP không mở được cơ sở dữ liệu CVE vì đang bị khóa. Kiểm tra có lượt cập nhật NVD hoặc OWASP khác đang dùng chung cache.',
+  DEPENDENCY_DATABASE_OPEN_FAILED:'OWASP không mở được cơ sở dữ liệu CVE. Kiểm tra tương thích phiên bản NVD cache, tình trạng file H2 và log worker.',
+  DEPENDENCY_ENGINE_PERMISSION_DENIED:'OWASP bị từ chối quyền truy cập file hoặc thư mục Docker. Kiểm tra đường dẫn mount và quyền ghi trên NVD cache/output.',
+  DEPENDENCY_ENGINE_OUT_OF_MEMORY:'OWASP đã hết bộ nhớ JVM. Kiểm tra giới hạn RAM Docker và JVM.',
+  DEPENDENCY_ENGINE_UNSUPPORTED_OPTION:'Phiên bản OWASP không hỗ trợ một tùy chọn của worker. Kiểm tra phiên bản image được ghim.',
+  DEPENDENCY_ENGINE_LOG_LIMIT:'Log lỗi OWASP quá lớn nên bị giới hạn; kiểm tra trực tiếp log của phiên chạy cô lập.',
   DEPENDENCY_IMAGE_NOT_LOCAL:'Docker chưa có image OWASP được phê duyệt.',
   DOCKER_UNAVAILABLE:'Không kết nối được Docker Desktop.',
   NO_DEPENDENCY_ARTIFACTS:'Snapshot không chứa POM/JAR/WAR/Gradle để quét.',
@@ -36,7 +42,8 @@ const dependencyReasons:Record<string,string>={
   WORKER_TIMEOUT:'OWASP vượt thời gian xử lý cho phép.',
   DEPENDENCY_WORKER_UNAVAILABLE:'Worker không thể chuẩn bị dữ liệu hoặc thực thi.',
   DEPENDENCY_REPORT_MISSING:'Engine không tạo báo cáo JSON.',
-  DEPENDENCY_REPORT_INVALID:'Báo cáo Dependency-Check trả về không hợp lệ.'
+  DEPENDENCY_REPORT_INVALID:'Báo cáo Dependency-Check trả về không hợp lệ.',
+  DEPENDENCY_ENGINE_EXIT_14:'OWASP đã kết thúc với exit code 14 nhưng chưa phân loại được lỗi. Không được coi đây là lỗi Maven hay CVE; cần chẩn đoán stderr trong container.',
 }
 const explain=(code:string|null|undefined)=>code
   ?dependencyReasons[code]||code:'Không rõ nguyên nhân'
