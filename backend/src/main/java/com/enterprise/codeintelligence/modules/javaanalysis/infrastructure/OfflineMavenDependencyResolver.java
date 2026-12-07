@@ -14,7 +14,7 @@ final class OfflineMavenDependencyResolver {
         if (!Files.isRegularFile(scan.resolve("pom.xml"))) {
             return new Result(0, "MAVEN_ROOT_POM_REQUIRED");
         }
-        if (image == null || !image.matches("^(docker\\.io/)?library/maven@sha256:[a-f0-9]{64}$")) {
+        if (image == null || !image.matches("^(docker\\.io/)?(library/)?maven@sha256:[a-f0-9]{64}$")) {
             return new Result(0, "MAVEN_RESOLVER_IMAGE_DIGEST_REQUIRED");
         }
         if (cache == null || cache.isBlank()) {
