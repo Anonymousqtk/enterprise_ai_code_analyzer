@@ -10,10 +10,24 @@ final class OfflineMavenDependencyResolver {
     record Result(int artifacts, String reason) {}
     private OfflineMavenDependencyResolver() {}
 
-    static Result resolve(Path scan, Path output, String image, String cache) throws IOException {
-        if (!Files.isRegularFile(scan.resolve("pom.xml"))) {
-            return new Result(0, "MAVEN_ROOT_POM_REQUIRED");
+    /** Choose a unique shallowest POM; ambiguity must not silently scan one module. */
+    static Path findPom(Path scan) throws IOException {
+        try (var paths = Files.walk(scan, 12)) {
+            var poms = paths.filter(Files::isRegularFile)
+                .filter(p -> p.getFileName().toString().equals("pom.xml"))
+                .sorted(Comparator.comparingInt((Path p) -> scan.relativize(p).getNameCount())
+                    .thenComparing(Path::toString)).toList();
+            if (poms.isEmpty()) return null;
+            int depth = scan.relativize(poms.get(0)).getNameCount();
+            if (poms.size() > 1 && scan.relativize(poms.get(1)).getNameCount() == depth)
+                return null;
+            return poms.get(0);
         }
+    }
+
+    static Result resolve(Path scan, Path output, String image, String cache) throws IOException {
+        Path pom = findPom(scan);
+        if (pom == null) return new Result(0, "MAVEN_ROOT_POM_REQUIRED");
         if (image == null || !image.matches("^(docker\\.io/)?(library/)?maven@sha256:[a-f0-9]{64}$")) {
             return new Result(0, "MAVEN_RESOLVER_IMAGE_DIGEST_REQUIRED");
         }
@@ -34,7 +48,7 @@ final class OfflineMavenDependencyResolver {
             "--mount", "type=bind,source=" + output + ",target=/out",
             "--mount", "type=bind,source=" + repository + ",target=/m2,readonly",
             "--entrypoint", "mvn", image, "-B", "-o", "-ntp",
-            "-Dmaven.repo.local=/m2", "-f", "/scan/pom.xml",
+            "-Dmaven.repo.local=/m2", "-f", "/scan/" + scan.relativize(pom).toString().replace('\\', '/'),
             "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
             "-DincludeScope=runtime", "-DoutputDirectory=/out"
         );
