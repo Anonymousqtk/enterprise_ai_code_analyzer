@@ -86,6 +86,44 @@ Tài liệu chính thức:
 https://dependency-check.github.io/DependencyCheck/data/cacheh2.html
 https://dependency-check.github.io/DependencyCheck/dependency-check-cli/arguments.html
 
+## P10 Maven manifest-only: resolve offline không cần ZIP JAR
+
+Nếu snapshot chỉ có `pom.xml` và các POM module, worker có thể resolve trực tiếp
+trong container Maven riêng (không thực thi plugin trên máy host). **Mặc định tắt.**
+Chỉ bật với dự án đã review và cache Maven do operator chủ động chuẩn bị.
+
+Trong PowerShell tại root repo, Docker Desktop Linux containers đã chạy:
+
+```powershell
+.\scripts\dev\setup-p15-dependency-cache.ps1
+.\scripts\dev\setup-p10-maven-offline-resolver.ps1 `
+  -ProjectDir .\backend `
+  -ApproveBuildExecution -ApproveNetworkAccess -ApproveImagePull
+.\scripts\dev\start-backend.ps1
+```
+
+Nếu cache NVD chưa có, chạy `setup-p15-dependency-cache.ps1` cùng
+`-UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull` theo mục 1.
+
+Script chuẩn bị Maven riêng chỉ sử dụng mạng với sự chấp thuận của operator.
+Khi nhấn **Chạy OWASP**, resolver mới chạy với Docker `--network=none`,
+Docker image đã ghim digest, bind mount POM read-only, Maven cache read-only,
+giới hạn CPU/RAM/PID/thời gian. Các JAR đã resolve được đặt trong thư mục
+tạm riêng bên ngoài giới hạn ZIP upload 20 MB, sau đó worker OWASP quét offline.
+
+**Giới hạn hiện tại:** cần `pom.xml` tại root của snapshot; cache phải chứa
+đủ parent POM, Maven plugin và các dependency (kể cả transitive). Không tự
+quét Gradle manifest-only; với Gradle hãy dùng Dependency-Check Gradle plugin
+trong pipeline build tin cậy và nhập JSON. Không chứng nhận độ đầy đủ của
+dependency tree chỉ dựa vào số JAR. Cache NVD riêng vẫn phải hợp lệ.
+Không đổi sang P11 hoặc đánh dấu P10 hoàn tất nếu thiếu runtime evidence.
+
+Lỗi mới có mã cụ thể: `MAVEN_RESOLVER_IMAGE_DIGEST_REQUIRED`,
+`MAVEN_OFFLINE_CACHE_REQUIRED`, `MAVEN_ROOT_POM_REQUIRED`,
+`MAVEN_OFFLINE_RESOLUTION_FAILED`, `MAVEN_RESOLVED_ZERO_ARTIFACTS`.
+Trường hợp cache không đủ phải báo BLOCKED; tuyệt đối không biến thành
+SUCCEEDED 0 findings.
+
 ## Vì sao chỉ có pom.xml / build.gradle mà kết quả lại BLOCKED?
 
 OWASP Dependency-Check CLI không tự chạy Maven/Gradle để resolve dependency tree
