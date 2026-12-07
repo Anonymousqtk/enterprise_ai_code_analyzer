@@ -6,9 +6,12 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Offline, fail-closed check for an external parent POM explicitly selected by Maven. */
 final class MavenParentCacheVerifier {
+    private static final Logger LOG = LoggerFactory.getLogger(MavenParentCacheVerifier.class);
     private MavenParentCacheVerifier() {}
 
     static String check(Path pom, Path cache) throws IOException {
@@ -44,8 +47,11 @@ final class MavenParentCacheVerifier {
             candidate = candidate.resolve(artifact).resolve(version)
                 .resolve(artifact + "-" + version + ".pom").normalize();
             if (!candidate.startsWith(cache)) return "MAVEN_PARENT_COORDINATES_UNRESOLVED";
-            return Files.isRegularFile(candidate) && !Files.isSymbolicLink(candidate)
-                ? null : "MAVEN_PARENT_CACHE_MISSING";
+            if (Files.isRegularFile(candidate) && !Files.isSymbolicLink(candidate)) return null;
+            // Only validated Maven coordinates, never raw XML or credentials.
+            LOG.warn("P10 Maven parent POM missing: coordinates={}:{}:{}, expectedFile={}, snapshotPom={}",
+                group, artifact, version, candidate, pom);
+            return "MAVEN_PARENT_CACHE_MISSING";
         } catch (Exception error) {
             if (error instanceof IOException io) throw io;
             return "MAVEN_PARENT_POM_INVALID";
