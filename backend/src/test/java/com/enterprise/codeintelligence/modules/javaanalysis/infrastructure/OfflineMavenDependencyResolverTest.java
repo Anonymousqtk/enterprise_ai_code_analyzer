@@ -32,6 +32,23 @@ class OfflineMavenDependencyResolverTest {
         assertThat(OfflineMavenDependencyResolver.findPom(scan)).isNull();
     }
 
+    @Test void classifiesOfflineFailuresWithoutRevealingDependencyNames() {
+        assertThat(OfflineMavenDependencyResolver.classifyFailure(
+            "Non-resolvable parent POM for example:parent")).isEqualTo("MAVEN_PARENT_POM_MISSING");
+        assertThat(OfflineMavenDependencyResolver.classifyFailure(
+            "Plugin org.apache.maven.plugins:maven-dependency-plugin has not been downloaded"))
+            .isEqualTo("MAVEN_OFFLINE_PLUGIN_MISSING");
+        assertThat(OfflineMavenDependencyResolver.classifyFailure(
+            "Artifact has not been downloaded from it before"))
+            .isEqualTo("MAVEN_OFFLINE_DEPENDENCY_MISSING");
+        assertThat(OfflineMavenDependencyResolver.classifyFailure(
+            "java.nio.file.AccessDeniedException: /m2"))
+            .isEqualTo("MAVEN_CACHE_PERMISSION_DENIED");
+        assertThat(OfflineMavenDependencyResolver.classifyFailure(
+            "Non-parseable POM"))
+            .isEqualTo("MAVEN_INVALID_POM");
+    }
+
     @Test void requiresDigestPinnedImageBeforeRunningContainer() throws Exception {
         Path scan=Files.createDirectory(dir.resolve("scan"));
         Files.writeString(scan.resolve("pom.xml"),"<project/>");
