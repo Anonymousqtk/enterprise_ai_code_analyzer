@@ -31,7 +31,7 @@ class DependencyArtifactReaderTest {
         var result=DependencyArtifactReader.fromZip(archive("module/pom.xml"),dir);
         assertThat(result.artifacts()).isZero();
         assertThat(result.manifests()).isEqualTo(1);
-        assertThat(Files.exists(dir.resolve("module/pom.xml"))).isFalse();
+        assertThat(Files.readString(dir.resolve("module/pom.xml"))).isEqualTo("sample");
     }
     @Test void stagesResolvedJarButNotOnlyItsPom()throws IOException{
         var result=DependencyArtifactReader.fromZip(archive("target/dependency/log4j-core.jar"),dir);
