@@ -18,6 +18,10 @@ import tools.jackson.databind.ObjectMapper;
 public class DependencyCheckDockerWorker {
     public record Status(boolean ready,String reason){}
     public record Outcome(String status,String reason,int artifacts,List<Issue> issues){}
+    @Value("${p10.dependency-check.maven-image:}")
+    private String mavenImage = "";
+    @Value("${p10.dependency-check.maven-cache-dir:}")
+    private String mavenCacheDir = "";
     private final boolean enabled;
     private final String image;
     private final Path database;
@@ -68,9 +72,17 @@ public class DependencyCheckDockerWorker {
             Path scan=Files.createDirectory(root.resolve("scan"));
             Path output=Files.createDirectory(root.resolve("report"));
             var staged=reader.stage(org,project,snapshot,scan);
-            if(staged.artifacts()==0)
-                return new Outcome("BLOCKED",staged.manifests()>0
-                    ?"DEPENDENCY_MANIFESTS_ONLY":"NO_DEPENDENCY_ARTIFACTS",0,List.of());
+            int artifacts = staged.artifacts();
+            if(artifacts==0 && staged.manifests()>0){
+                Path resolved=Files.createDirectory(root.resolve("resolved"));
+                var result=OfflineMavenDependencyResolver.resolve(scan,resolved,mavenImage,mavenCacheDir);
+                if(result.artifacts()==0)
+                    return new Outcome("BLOCKED",result.reason(),0,List.of());
+                scan=resolved;
+                artifacts=result.artifacts();
+            }
+            if(artifacts==0)
+                return new Outcome("BLOCKED","NO_DEPENDENCY_ARTIFACTS",0,List.of());
             List<String> cmd=new ArrayList<>(List.of(
                 "docker","run","--rm","--name",container,"--pull=never","--network=none",
                 "--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
@@ -83,7 +95,7 @@ public class DependencyCheckDockerWorker {
                 image,"--scan","/scan","--out","/report","--format","JSON",
                 "--data","/data","--noupdate","--disableCentral","--disableOssIndex",
                 "--disableHostedSuppressions","--disableNodeJS","--disableAssembly"));
-            var outcome=run(cmd,output,container,staged.artifacts());
+            var outcome=run(cmd,output,container,artifacts);
             return outcome;
         }finally{
             cleanupContainer(container);
