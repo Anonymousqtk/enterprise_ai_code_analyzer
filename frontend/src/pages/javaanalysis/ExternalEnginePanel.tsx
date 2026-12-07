@@ -19,7 +19,7 @@ const dependencyReasons:Record<string,string>={
   MAVEN_OFFLINE_CACHE_REQUIRED:'Chưa có Maven cache offline. Chạy script setup-p10-maven-offline-resolver.ps1 trên dự án đã kiểm tra.',
   MAVEN_OFFLINE_RESOLUTION_FAILED:'Maven offline thất bại, chưa phân loại được. Chạy script chuẩn bị cache trên đúng dự án có trong snapshot và xem lỗi Maven khi kiểm tra offline.',
   MAVEN_PARENT_POM_MISSING:'Maven báo không resolve được POM cha. Kiểm tra POM snapshot có cùng phiên bản với dự án chuẩn bị cache và xem lỗi chi tiết từ lệnh prewarm.',
-  MAVEN_PARENT_CACHE_MISSING:'Đã xác nhận POM cha khai báo với relativePath rỗng chưa tồn tại trong Maven cache cấu hình. Phải tải POM cha từ repository được phê duyệt bằng đúng dự án và phiên bản snapshot, rồi xác minh offline.',
+  MAVEN_PARENT_CACHE_MISSING:'Parent POM của chính snapshot đang chọn không có trong cache của backend. Xem dòng “P10 Maven parent POM missing” trong cửa sổ backend để biết coordinates và expectedFile. So khớp với cache đã tải trên ổ C/F; không tải lại POM khác khi chưa xác minh.',
   MAVEN_PARENT_COORDINATES_UNRESOLVED:'POM khai báo tọa độ parent Maven chưa xác định được; kiểm tra biến phiên bản, groupId và artifactId.',
   MAVEN_PARENT_POM_INVALID:'Không phân tích an toàn được POM cha. Kiểm tra cấu trúc XML/DOCTYPE của snapshot.',
   MAVEN_MODULE_POM_MISSING:'Snapshot thiếu POM module được khai báo trong POM gốc. Tạo snapshot đầy đủ các POM module.',
@@ -142,6 +142,8 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
     </div>}
     {error&&<p role="alert" className="p10-source-feedback p10-source-feedback--error">{error}</p>}
     {message&&<p role="status" className="p10-source-feedback">{message}</p>}
+    {!sonar&&runs.find(run=>run.id===selected)?.failureReason==='MAVEN_PARENT_CACHE_MISSING'&&
+      <p className="p10-source-feedback">Lượt quét này đã dừng trước khi chạy Maven. Kiểm tra log backend mới nhất với cụm <code>P10 Maven parent POM missing</code>, dùng <code>expectedFile</code> để xác định chính xác parent POM và cache còn thiếu.</p>}
     <details className="p10-source-details">
       <summary>Chi tiết, kết quả và lịch sử</summary>
       <div className="p10-source-detail-body">
