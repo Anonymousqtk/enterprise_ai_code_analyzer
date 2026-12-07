@@ -1,6 +1,7 @@
 package com.enterprise.codeintelligence.modules.javaanalysis.infrastructure;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -23,6 +24,27 @@ final class OfflineMavenDependencyResolver {
                 return null;
             return poms.get(0);
         }
+    }
+
+    /** Return only fixed diagnostic codes; never expose untrusted Maven logs. */
+    static String classifyFailure(String log) {
+        String value = log.toLowerCase(Locale.ROOT);
+        if (value.contains("non-resolvable parent") || value.contains("parent.relativepath"))
+            return "MAVEN_PARENT_POM_MISSING";
+        if (value.contains("child module") || value.contains("module") && value.contains("does not exist"))
+            return "MAVEN_MODULE_POM_MISSING";
+        if (value.contains("plugin") && (value.contains("has not been downloaded") ||
+            value.contains("could not be resolved")))
+            return "MAVEN_OFFLINE_PLUGIN_MISSING";
+        if (value.contains("has not been downloaded") || value.contains("cannot access") && value.contains("offline") ||
+            value.contains("could not resolve dependencies"))
+            return "MAVEN_OFFLINE_DEPENDENCY_MISSING";
+        if (value.contains("permission denied") || value.contains("read-only file system") ||
+            value.contains("accessdeniedexception"))
+            return "MAVEN_CACHE_PERMISSION_DENIED";
+        if (value.contains("non-parseable pom") || value.contains("malformed pom"))
+            return "MAVEN_INVALID_POM";
+        return "MAVEN_OFFLINE_RESOLUTION_FAILED";
     }
 
     static Result resolve(Path scan, Path output, String image, String cache) throws IOException {
@@ -52,16 +74,19 @@ final class OfflineMavenDependencyResolver {
             "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
             "-DincludeScope=runtime", "-DoutputDirectory=/out"
         );
+        Path diagnostic = Files.createTempFile("p10-maven-diagnostic-", ".log");
         try {
             Process process = new ProcessBuilder(command)
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+                .redirectErrorStream(true)
+                .redirectOutput(diagnostic.toFile()).start();
             if (!process.waitFor(180, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 return new Result(0, "MAVEN_RESOLVE_TIMEOUT");
             }
             if (process.exitValue() != 0) {
-                return new Result(0, "MAVEN_OFFLINE_RESOLUTION_FAILED");
+                if (Files.size(diagnostic) > 1_000_000)
+                    return new Result(0, "MAVEN_LOG_LIMIT_EXCEEDED");
+                return new Result(0, classifyFailure(Files.readString(diagnostic, StandardCharsets.UTF_8)));
             }
             try (var paths = Files.walk(output)) {
                 long count = paths.filter(Files::isRegularFile)
@@ -75,6 +100,7 @@ final class OfflineMavenDependencyResolver {
             Thread.currentThread().interrupt();
             return new Result(0, "MAVEN_RESOLVE_INTERRUPTED");
         } finally {
+            Files.deleteIfExists(diagnostic);
             try {
                 Process cleanup = new ProcessBuilder("docker", "rm", "-f", container)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
