@@ -88,6 +88,25 @@ if ($null -ne $parentNode) {
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("p10-resolve-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $temp | Out-Null
 try {
+  # Parent POM with <relativePath/> must be in the Maven repository. Resolve
+  # it independently from the scanned project so a missing parent cannot block
+  # Maven before the dependency plugin is invoked.
+  if ($null -ne $parentPomPath -and -not (Test-Path -LiteralPath $parentPomPath -PathType Leaf)) {
+    Write-Host "[INFO] Fetching approved Maven parent POM: ${parentGroup}:${parentArtifact}:${parentVersion}"
+    $parentArgs = @("run","--rm","--pull=never","--network=bridge","--read-only",
+      "--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=128",
+      "--memory=2048m","--cpus=1","--tmpfs=/tmp:rw,nosuid,size=256m",
+      "--mount","type=bind,source=$cache,target=/m2",
+      "--workdir","/tmp","--entrypoint","mvn",$digest,"-B","-U","-ntp",
+      "-Dmaven.repo.local=/m2",
+      "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:get",
+      "-Dartifact=${parentGroup}:${parentArtifact}:${parentVersion}:pom",
+      "-Dtransitive=false")
+    & docker @parentArgs
+    if ($LASTEXITCODE -ne 0) {
+      throw "Parent POM fetch failed. Check the approved Maven repository, artifact coordinates and network access."
+    }
+  }
   Write-Warning "Running reviewed Maven build metadata with network access INSIDE Docker to prewarm offline cache."
   $args = @("run","--rm","--pull=never","--network=bridge","--read-only",
     "--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=128",
@@ -95,7 +114,7 @@ try {
     "--mount","type=bind,source=$project,target=/scan,readonly",
     "--mount","type=bind,source=$cache,target=/m2",
     "--mount","type=bind,source=$temp,target=/out",
-    "--entrypoint","mvn",$digest,"-B","-ntp","-Dmaven.repo.local=/m2",
+    "--entrypoint","mvn",$digest,"-B","-U","-ntp","-Dmaven.repo.local=/m2",
     "-f",$containerPom,"org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
     "-DincludeScope=runtime","-DoutputDirectory=/out")
   & docker @args
