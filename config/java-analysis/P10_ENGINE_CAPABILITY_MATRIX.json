@@ -226,14 +226,14 @@
       "name": "OWASP Dependency-Check",
       "phase": "P15 (early evidence adapter)",
       "status": "EXPERIMENTAL_OPT_IN",
-      "input": "Resolved dependency JAR/WAR/EAR files from indexed ZIP snapshot, or pre-generated OWASP JSON report; POM/Gradle manifests are discovery metadata only",
-      "requiresBuild": false,
+      "input": "Resolved JAR/WAR/EAR snapshot artifacts, or approved offline Maven resolver output from a unique pom.xml, or imported OWASP JSON report; Gradle manifest-only needs external report",
+      "requiresBuild": null,
       "domains": [
         "sca",
         "dependency-cve"
       ],
       "rules": [],
-      "limitation": "P15 early opt-in offline Docker worker scans resolved Java archives only. It does not execute Maven/Gradle or resolve dependency manifests; manifest-only snapshots are BLOCKED. Requires approved digest-pinned image and preloaded NVD DB. No live CVE updates or full SBOM coverage. JSON import remains available."
+      "limitation": "Opt-in Docker worker and separate offline Maven resolver; digest-pinned images, preloaded Maven/NVD caches and operator approval required. Maven resolution unverified on Windows; Gradle manifest-only cannot automatically resolve. No NVD network during scan, no full SBOM or transitive coverage attestation. JSON import remains available."
     },
     {
       "id": "cyclonedx",
