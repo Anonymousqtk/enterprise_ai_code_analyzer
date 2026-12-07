@@ -60,6 +60,8 @@ final class OfflineMavenDependencyResolver {
         if (!Files.isDirectory(repository) || Files.isSymbolicLink(repository)) {
             return new Result(0, "MAVEN_OFFLINE_CACHE_REQUIRED");
         }
+        String parentIssue = MavenParentCacheVerifier.check(pom, repository);
+        if (parentIssue != null) return new Result(0, parentIssue);
         String container = "p10-maven-" + UUID.randomUUID().toString().replace("-", "");
         List<String> command = List.of(
             "docker", "run", "--rm", "--name", container, "--pull=never", "--network=none",
