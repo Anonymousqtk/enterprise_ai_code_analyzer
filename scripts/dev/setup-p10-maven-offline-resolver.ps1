@@ -55,9 +55,28 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Maven dependency prewarm failed." }
   $count = @(Get-ChildItem -LiteralPath $temp -Filter "*.jar" -File -Recurse).Count
   if ($count -eq 0) { throw "No resolved JARs; check project dependencies and scopes." }
+  # Verify the exact offline execution mode used by the backend. A successful
+  # online prewarm alone is not proof that Maven can resolve from this cache.
+  Get-ChildItem -LiteralPath $temp -File -Recurse | Remove-Item -Force
+  $offlineArgs = @("run","--rm","--pull=never","--network=none","--read-only",
+    "--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=128",
+    "--memory=2048m","--cpus=1","--tmpfs=/tmp:rw,nosuid,size=256m",
+    "--mount","type=bind,source=$project,target=/scan,readonly",
+    "--mount","type=bind,source=$cache,target=/m2,readonly",
+    "--mount","type=bind,source=$temp,target=/out",
+    "--entrypoint","mvn",$digest,"-B","-o","-ntp","-Dmaven.repo.local=/m2",
+    "-f","/scan/pom.xml","org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies",
+    "-DincludeScope=runtime","-DoutputDirectory=/out")
+  Write-Host "Verifying offline resolve using read-only cache and no network..."
+  & docker @offlineArgs
+  if ($LASTEXITCODE -ne 0) {
+    throw "Offline cache validation FAILED. The actual Maven error is printed above. Check permissions, parent POM, project profiles or missing transitive artifacts."
+  }
+  $offlineCount = @(Get-ChildItem -LiteralPath $temp -Filter "*.jar" -File -Recurse).Count
+  if ($offlineCount -eq 0) { throw "Offline validation produced no JARs." }
   $env:P10_DEPENDENCY_CHECK_MAVEN_IMAGE = $digest
   $env:P10_DEPENDENCY_CHECK_MAVEN_CACHE_DIR = $cache
-  Write-Host "[READY] Resolved JARs: $count"
+  Write-Host "[READY] Online resolved JARs: $count; offline validated JARs: $offlineCount"
   Write-Host "[READY] Maven image: $digest"
   Write-Host "[READY] Offline cache: $cache"
   Write-Host "Restart backend from this same PowerShell session; OWASP uses the offline cache."
