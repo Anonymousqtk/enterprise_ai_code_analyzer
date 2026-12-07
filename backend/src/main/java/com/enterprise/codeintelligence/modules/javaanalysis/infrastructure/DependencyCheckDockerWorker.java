@@ -11,11 +11,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Offline, digest-pinned OWASP Dependency-Check execution; no build or NVD download. */
 @Component
 @Profile("rbac")
 public class DependencyCheckDockerWorker {
+    private static final Logger LOG = LoggerFactory.getLogger(DependencyCheckDockerWorker.class);
     public record Status(boolean ready,String reason){}
     public record Outcome(String status,String reason,int artifacts,List<Issue> issues){}
     @Value("${p10.dependency-check.maven-image:}")
@@ -115,9 +118,16 @@ public class DependencyCheckDockerWorker {
                 process.destroyForcibly();cleanupContainer(container);
                 return new Outcome("TIMED_OUT","WORKER_TIMEOUT",artifacts,List.of());
             }
-            if(process.exitValue()!=0)
-                return new Outcome("FAILED","DEPENDENCY_ENGINE_EXIT_"+process.exitValue(),
-                    artifacts,List.of());
+            if(process.exitValue()!=0){
+                String reason = "DEPENDENCY_ENGINE_EXIT_" + process.exitValue();
+                // The engine's stderr is untrusted and may include local paths, tokens
+                // or source-derived text. Do not log or expose raw lines.
+                String diagnostic = classifyEngineError(errors);
+                if (diagnostic != null) reason = diagnostic;
+                LOG.warn("P10 OWASP Dependency-Check failed: exitCode={}, diagnostic={}, artifacts={}",
+                    process.exitValue(), diagnostic == null ? "UNCLASSIFIED" : diagnostic, artifacts);
+                return new Outcome("FAILED",reason,artifacts,List.of());
+            }
             Path report=output.resolve("dependency-check-report.json");
             if(!Files.isRegularFile(report)||Files.isSymbolicLink(report))
                 return new Outcome("FAILED","DEPENDENCY_REPORT_MISSING",artifacts,List.of());
@@ -140,6 +150,26 @@ public class DependencyCheckDockerWorker {
             return new Outcome("FAILED","WORKER_INTERRUPTED",artifacts,List.of());
         }finally{Files.deleteIfExists(errors);}
     }
+    /** Fixed diagnostic codes only; raw engine logs must not escape the worker. */
+    static String classifyEngineError(Path errors) throws IOException {
+        if (Files.size(errors) > 1_000_000) return "DEPENDENCY_ENGINE_LOG_LIMIT";
+        String value = Files.readString(errors, StandardCharsets.UTF_8).toLowerCase(Locale.ROOT);
+        if (value.contains("database is locked") || value.contains("database may be already in use")
+            || value.contains("file is locked")) return "DEPENDENCY_DATABASE_LOCKED";
+        if (value.contains("unable to connect to the database") || value.contains("database connection")
+            || value.contains("database is corrupt") || value.contains("wrong database version"))
+            return "DEPENDENCY_DATABASE_OPEN_FAILED";
+        if (value.contains("permission denied") || value.contains("read-only file system")
+            || value.contains("accessdeniedexception") || value.contains("access is denied"))
+            return "DEPENDENCY_ENGINE_PERMISSION_DENIED";
+        if (value.contains("outofmemoryerror") || value.contains("java heap space"))
+            return "DEPENDENCY_ENGINE_OUT_OF_MEMORY";
+        if (value.contains("unrecognized option") || value.contains("unrecognized argument")
+            || value.contains("error parsing command line"))
+            return "DEPENDENCY_ENGINE_UNSUPPORTED_OPTION";
+        return null;
+    }
+
     private static void cleanupContainer(String name){
         try{
             var p=new ProcessBuilder("docker","rm","-f",name)
