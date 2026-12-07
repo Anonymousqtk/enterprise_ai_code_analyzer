@@ -13,7 +13,15 @@ const dependencyReasons:Record<string,string>={
   DEPENDENCY_IMAGE_NOT_LOCAL:'Docker chưa có image OWASP được phê duyệt.',
   DOCKER_UNAVAILABLE:'Không kết nối được Docker Desktop.',
   NO_DEPENDENCY_ARTIFACTS:'Snapshot không chứa POM/JAR/WAR/Gradle để quét.',
-  DEPENDENCY_MANIFESTS_ONLY:'Snapshot chỉ có pom.xml/Gradle manifest. Dependency-Check CLI không tự phân giải cây dependency từ các file khai báo này. Hãy tạo và đưa các JAR/WAR/EAR đã resolve vào snapshot rồi quét lại.',
+  DEPENDENCY_MANIFESTS_ONLY:'Snapshot chỉ có manifest. Cần bật Maven resolver offline hoặc nhập báo cáo OWASP JSON đã quét.',
+  MAVEN_ROOT_POM_REQUIRED:'Chưa có pom.xml ở thư mục gốc snapshot hoặc đây là dự án Gradle. Maven resolver hiện chỉ hỗ trợ root POM; Gradle dùng báo cáo plugin JSON.',
+  MAVEN_RESOLVER_IMAGE_DIGEST_REQUIRED:'Chưa cấu hình P10_DEPENDENCY_CHECK_MAVEN_IMAGE bằng digest Docker image Maven được phê duyệt.',
+  MAVEN_OFFLINE_CACHE_REQUIRED:'Chưa có Maven cache offline. Chạy script setup-p10-maven-offline-resolver.ps1 trên dự án đã kiểm tra.',
+  MAVEN_OFFLINE_RESOLUTION_FAILED:'Maven không phân giải được dependencies từ cache offline. Hãy kiểm tra parent POM, plugins, profiles, dependencies và cập nhật cache đã phê duyệt.',
+  MAVEN_RESOLVE_TIMEOUT:'Maven resolve vượt giới hạn thời gian.',
+  MAVEN_RESOLVE_INTERRUPTED:'Maven resolve bị gián đoạn.',
+  MAVEN_RESOLVED_ZERO_ARTIFACTS:'Maven chạy xong nhưng không xuất được JAR/WAR/EAR dependency để quét.',
+  MAVEN_RESOLVED_ARTIFACT_LIMIT:'Số dependencies vượt giới hạn an toàn của worker.',
   NO_COMPONENT_IDENTITIES:'Engine đã quét các JAR/WAR/EAR nhưng không trích xuất được danh tính thư viện. Hãy cung cấp JAR dependency gốc có metadata Maven (pom.properties/pom.xml) hoặc báo cáo JSON từ Maven/Gradle plugin.',
   WORKER_TIMEOUT:'OWASP vượt thời gian xử lý cho phép.',
   DEPENDENCY_WORKER_UNAVAILABLE:'Worker không thể chuẩn bị dữ liệu hoặc thực thi.',
@@ -89,7 +97,7 @@ export function ExternalEnginePanel({engine,org,project,snapshot}:{
       <h3>{sonar?'SonarQube Java':'OWASP Dependency-Check'}</h3>
       <span className="p10-tag p10-tag--warn">Phụ thuộc · Giới hạn xác minh</span>
       <p>{sonar?'Đồng bộ issues từ SonarQube Server đã chạy phân tích ngoài hệ thống.'
-        :'Chạy engine an toàn trên dependency artifacts của snapshot hoặc nhập báo cáo JSON bên ngoài.'}</p>
+        :'Tự động resolve Maven offline từ pom.xml khi được cấu hình, quét artifacts hoặc nhập báo cáo OWASP JSON. Gradle hiện cần báo cáo plugin.'}</p>
     </div>
     <p className="p10-source-explanation">{config?.limitation||
       'Đang tải khả năng tích hợp.'}</p>
