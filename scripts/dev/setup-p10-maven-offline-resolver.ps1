@@ -28,19 +28,22 @@ if (Test-Path -LiteralPath $rootPom -PathType Leaf) {
   $pom = $rootPom
 } else {
   $candidates = @(Get-ChildItem -LiteralPath $project -Filter "pom.xml" -File -Recurse |
-    Where-Object { $_.FullName -notmatch '[\\/](?:target|build|\.git)[\\/]' } |
-    Sort-Object @{Expression={($_.FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count}},FullName})
+    Where-Object { $_.FullName -notmatch '[\\/](target|build|\.git)[\\/]' })
   if ($candidates.Count -eq 0) {
     throw "No pom.xml found under ProjectDir: $project. Select the Maven project directory."
   }
-  $depth = ($candidates[0].FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count
-  if ($candidates.Count -gt 1) {
-    $nextDepth = ($candidates[1].FullName.Substring($project.Length).TrimStart([char]92,[char]47) -split '[\\/]').Count
-    if ($nextDepth -eq $depth) {
-      throw "Multiple Maven projects at the same depth. Specify -ProjectDir for the intended module."
+  $ranked = @(
+    foreach ($candidate in $candidates) {
+      $relative = $candidate.FullName.Substring($project.Length).TrimStart([char]92, [char]47)
+      $segments = @($relative -split '[\\/]')
+      [pscustomobject]@{ Path = $candidate.FullName; Depth = $segments.Count }
     }
+  )
+  $ranked = @($ranked | Sort-Object -Property Depth, Path)
+  if ($ranked.Count -gt 1 -and $ranked[0].Depth -eq $ranked[1].Depth) {
+    throw "Multiple Maven projects at the same depth. Specify -ProjectDir for the intended module."
   }
-  $pom = $candidates[0].FullName
+  $pom = $ranked[0].Path
 }
 $relativePom = $pom.Substring($project.Length).TrimStart([char]92,[char]47).Replace([char]92,[char]47)
 $containerPom = "/scan/" + $relativePom
