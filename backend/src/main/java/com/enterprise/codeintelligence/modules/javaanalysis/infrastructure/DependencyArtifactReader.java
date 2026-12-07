@@ -37,7 +37,11 @@ public class DependencyArtifactReader {
         Files.createDirectories(destination);
         if("ZIP".equals(payload.kind())||"GITHUB".equals(payload.kind()))
             return fromZip(bytes,destination);
-        if(isManifest(payload.name()))return new Staged(0,0,1);
+        if(isManifest(payload.name())){
+            Files.write(destination.resolve(Path.of(payload.name()).getFileName().toString()),bytes,
+                StandardOpenOption.CREATE_NEW);
+            return new Staged(0,bytes.length,1);
+        }
         if(!isBinary(payload.name()))return new Staged(0,0,0);
         String filename=Path.of(payload.name()).getFileName().toString();
         Files.write(destination.resolve(filename),bytes,StandardOpenOption.CREATE_NEW);
@@ -63,13 +67,13 @@ public class DependencyArtifactReader {
                 Path file=dest.resolve(name).normalize();
                 if(selected&&(!file.startsWith(dest)||!accepted.add(name)))
                     throw new IOException("DUPLICATE_OR_UNSAFE_ARTIFACT");
-                if(selected)Files.createDirectories(file.getParent());
-                try(OutputStream out=selected?Files.newOutputStream(file,StandardOpenOption.CREATE_NEW)
+                if(selected||isManifest(name))Files.createDirectories(file.getParent());
+                try(OutputStream out=(selected||isManifest(name))?Files.newOutputStream(file,StandardOpenOption.CREATE_NEW)
                     :OutputStream.nullOutputStream()){
                     int n;while((n=zip.read(buffer))!=-1){
                         sum+=n;
                         if(sum>MAX_EXPANDED)throw new IOException("ZIP_EXPANSION_LIMIT");
-                        if(selected)out.write(buffer,0,n);
+                        if(selected||isManifest(name))out.write(buffer,0,n);
                     }
                 }
                 if(selected)count++;
