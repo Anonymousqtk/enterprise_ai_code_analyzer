@@ -97,13 +97,15 @@ Trong PowerShell tại root repo, Docker Desktop Linux containers đã chạy:
 ```powershell
 .\scripts\dev\setup-p15-dependency-cache.ps1
 .\scripts\dev\setup-p10-maven-offline-resolver.ps1 `
-  -ProjectDir .\backend `
+  -ProjectDir 'C:\\path\\to\\the-project-being-scanned' `
   -ApproveBuildExecution -ApproveNetworkAccess -ApproveImagePull
 .\scripts\dev\start-backend.ps1
 ```
 
 Nếu cache NVD chưa có, chạy `setup-p15-dependency-cache.ps1` cùng
 `-UpdateDatabase -ApproveNetworkUpdate -ApproveImagePull` theo mục 1.
+
+**Bắt buộc chọn đúng dự án mà snapshot được tạo từ đó.** Không dùng `-ProjectDir .\\backend` nếu đang quét source dự án khác: cache của backend không tự chứa thư viện của dự án đang quét. Script phải in `[READY]` sau khi xác minh offline bằng chính cache read-only; nếu thất bại, lỗi Maven chi tiết hiện trong PowerShell và chưa bật resolver.
 
 Script chuẩn bị Maven riêng chỉ sử dụng mạng với sự chấp thuận của operator.
 Khi nhấn **Chạy OWASP**, resolver mới chạy với Docker `--network=none`,
