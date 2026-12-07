@@ -45,6 +45,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/setup-p10-source-engines.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/setup-p15-dependency-cache.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/prepare-owasp-maven-dependencies.ps1",[ref]$tokens,[ref]$errors) | Out-Null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/dev/setup-p10-maven-offline-resolver.ps1",[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count -gt 0) {
             $errors | Format-List
             exit 1
