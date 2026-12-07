@@ -3,7 +3,8 @@
     "P10.5 explicit owner acceptance required before P11"
   ],
   "checkpointNotes": [
-    "Reapplied L1 PowerShell 5.1 path guard compatibility after HEAD advanced to 5d1fc4c and current committed script again contained unsupported IsPathFullyQualified. Preserved new 12.2.2 image/cache defaults. PowerShell 5.1 AST syntax and 11 path cases PASS; unsupported method calls 0; git diff --check PASS. No Docker/NVD operations executed."
+    "Reapplied L1 PowerShell 5.1 path guard compatibility after HEAD advanced to 5d1fc4c and current committed script again contained unsupported IsPathFullyQualified. Preserved new 12.2.2 image/cache defaults. PowerShell 5.1 AST syntax and 11 path cases PASS; unsupported method calls 0; git diff --check PASS. No Docker/NVD operations executed.",
+    "Added Maven manifest staging, opt-in digest-pinned offline Maven container, operator cache bootstrap and UI reason codes. No runtime Docker or NVD scan was executed in this chat; cannot claim resolved or P10 accepted."
   ],
   "completed": [
     "Owner confirmed P09 policy profile v1 successfully persisted",
@@ -72,7 +73,7 @@
   ],
   "lastVerifiedBranch": "feat/p10-java-analysis",
   "lastVerifiedCommit": "5d1fc4c8f92c05e76d9661cfc17d12e293cd956c",
-  "nextAction": "git pull feat/p10-java-analysis; restart backend and rerun Checkstyle on indexed Java snapshot. Check new run status and specific error code if still fails. Do NOT progress P11.",
+  "nextAction": "Inspect exact-head CI; run setup-p15-dependency-cache.ps1 and setup-p10-maven-offline-resolver.ps1 with reviewed project, restart backend; rescan same Maven manifest-only snapshot; verify real transitive artifact coverage and no false SUCCEEDED. Gradle manifest-only still requires external report import. Do not start P11.",
   "notes": "Source from Checkstyle CLI official cmdline docs: native exit reflects audit error count capped 255. Parser additionally handles documented trailing footer, detailed fail codes and 5000 finding limit without false success.",
   "pending": [
     "Exact latest CI backend/browser acceptance to be verified",
@@ -88,14 +89,16 @@
     "Verify true per-file progress via async job status endpoint before representing numeric percentage in P10",
     "P10 browser and frontend build test on latest commit, followed by user Windows acceptance",
     "Verify latest exact-head P10 full GitHub Actions including browser screenshot and native Checkstyle smoke",
-    "Owner restarts Windows backend with trusted image and reruns Checkstyle; historical failed run remains immutable"
+    "Owner restarts Windows backend with trusted image and reruns Checkstyle; historical failed run remains immutable",
+    "P10 OWASP offline Maven resolver exact-head CI and real Docker+NVD end-to-end Windows verification pending",
+    "Gradle manifest-only automatic resolver not implemented; import plugin JSON remains supported"
   ],
   "phase": "P10",
   "project": "Enterprise AI Code Intelligence & Risk Analysis Platform",
   "schemaVersion": 1,
   "status": "ready-for-review",
-  "step": "checkstyle-native-exit-and-parser-fixes-committed; operator-windows-retest-required",
-  "taskId": "P10-CHECKSTYLE-REPORT-COMPATIBILITY-SEMGREP-SCOPE",
+  "step": "implementation-committed-ci-and-operator-docker-evidence-pending",
+  "taskId": "P10-DEPENDENCY-MANIFEST-OFFLINE-MAVEN-RESOLVER",
   "updatedAtUtc": "2026-12-04T06:17:37.078424+00:00",
   "verification": {
     "p09OwnerPolicyV1": true,
@@ -128,7 +131,9 @@
     "p10TechnicalCiPassed": true,
     "p10UxCiPassed": false,
     "p10UxOwnerAccepted": false,
-    "productionReady": false
+    "productionReady": false,
+    "p10OwaspManifestResolverCodeReady": true,
+    "p10OwaspManifestResolverRuntimeAccepted": false
   },
   "version": "4.0",
   "workflow": "Lean-SDD-L3"
